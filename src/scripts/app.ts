@@ -26,7 +26,7 @@ import { loadAddresses } from "@/scripts/geo-index";
 import { initMap } from "@/scripts/map";
 import { initSheet } from "@/scripts/sheet";
 import { startTimeTicker } from "@/scripts/ui/time";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/scripts/ui/toast";
 import { ARCHIVE } from "@/consts";
 
 initMap("map");

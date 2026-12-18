@@ -19,7 +19,7 @@ import {
 import { $, clearError, debounce, showError } from "@/scripts/ui/dom";
 import { flashField } from "@/scripts/ui/flash";
 import { hidePickHint, showPickHint } from "@/scripts/ui/pick-hint";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/scripts/ui/toast";
 
 /**
  * Dirección escrita, sugerencias, pin arrastrable y clic en el mapa: la mitad

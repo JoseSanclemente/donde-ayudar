@@ -123,7 +123,6 @@ primeros funcionan sin red.
 | `pnpm zones:build` | Regenera las zonas afectadas (`scripts/build-affected-zones.mjs`)  |
 | `pnpm wa:avatar` | Genera el avatar del bot de WhatsApp                                |
 | `pnpm pets:seed` | Publica una tanda de mascotas desde `scripts/pets-seed.json` (ver `supabase/README.md`) |
-| `pnpm pets:royi` | Baja las mascotas de Royi; hoy no funciona: `API_KEY` está vacío en `scripts/fetch-royi-pets.mjs` |
 
 `geo:build` consulta la API de Overpass y **no** corre como parte de `pnpm build`: los
 índices de `public/geo/` están versionados en el repositorio, así que el sitio funciona

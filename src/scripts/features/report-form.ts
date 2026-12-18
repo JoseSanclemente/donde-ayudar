@@ -8,7 +8,7 @@ import {
   onTabChange,
   openReportPanel,
 } from "@/scripts/sheet";
-import { isValidPhone } from "@/lib/contact";
+import { isValidPhone } from "@/scripts/contact";
 import { $, clearError, showError } from "@/scripts/ui/dom";
 import { flashField } from "@/scripts/ui/flash";
 import { createLocationPicker } from "@/scripts/features/location-picker";

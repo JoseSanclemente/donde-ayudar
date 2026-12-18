@@ -10,7 +10,7 @@ import {
   setUserMarker,
 } from "@/scripts/map";
 import { $ } from "@/scripts/ui/dom";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/scripts/ui/toast";
 
 /**
  * Dónde está quien mira el mapa: la vista inicial, el punto azul y el botón

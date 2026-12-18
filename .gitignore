@@ -12,16 +12,13 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-
 # environment variables
 .env
-.env.production
+.env.*
+!.env.example
 
-# la tanda de mascotas que se siembra a mano; el ejemplo sí va versionado
+# hand-seeded pet batches (the example is versioned)
 scripts/pets-seed*.json
-
-# lo que baja `pets:royi`: las fotos del origen y el archivo que va acumulando
-# los ids ya publicados
 scripts/pets-royi.json
 scripts/.royi-photos/
 
@@ -32,7 +29,3 @@ scripts/.royi-photos/
 .idea/
 .vscode/
 .claude/
-.githooks/
-
-# permisos locales de agentes
-.claude/settings.local.json

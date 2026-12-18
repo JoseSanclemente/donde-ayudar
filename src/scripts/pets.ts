@@ -9,7 +9,7 @@ import {
 } from "@/scripts/features/pets-grid";
 import { initPetSheet } from "@/scripts/pet-sheet";
 import { startTimeTicker } from "@/scripts/ui/time";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/scripts/ui/toast";
 
 /**
  * El arranque de `/mascotas`, el gemelo de `app.ts` para la otra página. Nada

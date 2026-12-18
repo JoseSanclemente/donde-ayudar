@@ -11,7 +11,7 @@ import { flyTo } from "@/scripts/map";
 import { categoryChip, categoryTitle } from "@/scripts/resources";
 import { closeSheet, setTabDot } from "@/scripts/sheet";
 import { CHIP_SHAPE } from "@/scripts/ui/resource-chip";
-import { isValidPhone } from "@/lib/contact";
+import { isValidPhone } from "@/scripts/contact";
 import { buildContactCta } from "@/scripts/ui/contact-cta";
 import { $, clearError, scheduleRender, showError } from "@/scripts/ui/dom";
 import { paintTime } from "@/scripts/ui/time";

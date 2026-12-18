@@ -7,7 +7,7 @@ import {
 } from "@/scripts/data/volunteers";
 import { createChipGroup } from "@/scripts/ui/chip-group";
 import { CHIP_SHAPE } from "@/scripts/ui/resource-chip";
-import { instagramHandle, isValidInstagram, isValidPhone } from "@/lib/contact";
+import { instagramHandle, isValidInstagram, isValidPhone } from "@/scripts/contact";
 import { buildContactCta, buildInstagramCta } from "@/scripts/ui/contact-cta";
 import { $, clearError, scheduleRender, showError } from "@/scripts/ui/dom";
 import { paintTime } from "@/scripts/ui/time";

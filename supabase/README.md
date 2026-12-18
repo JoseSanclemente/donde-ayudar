@@ -184,33 +184,6 @@ así que cada visita revalidaba cada foto; `/render/image/public/` responde
 llave lleva un uuid y esos bytes no cambian nunca, pero el CDN de transformación
 fija su hora igual: lo que se ganó es la hora, no el año.
 
-## La tanda de Royi
-
-`scripts/fetch-royi-pets.mjs` baja las mascotas que Royi publica en su propio
-sitio (https://royipets.netlify.app) y deja el archivo que come el seeder. El
-sitio es una página estática sobre Firestore y su colección `pets` se lee con la
-llave web que la propia página trae en el HTML, así que no hay que raspar
-marcado: se le piden los documentos a la API REST. La foto tampoco es un archivo
-allá — vive en otra colección como data url en base64 —, y de acá sale un jpeg
-por mascota en `scripts/.royi-photos/`.
-
-Tres cosas que el recolector decide y conviene saber:
-
-- **Solo las que todavía buscan familia**: se descarta `archivado`, el `estado`
-  «Adoptado» o «Encontró sus dueños», y la `ubicacion` que dice lo mismo — hay
-  filas con «Disponible» y ubicación «Adoptado», y entre las dos gana la que
-  cierra.
-- **Solo Cali.** Royi también recibe animales de fuera y el `lugarSector` lo
-  dice; publicar un perro de Jamundí acá es ponerlo en una cuadrícula que quien
-  lo busca no va a mirar. La dirección es texto libre y a veces nombra el
-  municipio con el sector todavía en Cali: eso no se descarta solo, se avisa al
-  final para revisarlo a ojo.
-- **El contacto no se lee del origen.** Los teléfonos de Royi están en una
-  colección privada que no es pública, así que la tanda entera lleva el usuario
-  de WhatsApp que ellos dieron (`contact_username`), el `place_name` de quien
-  responde y el `ref_code` de cada animal, que es lo que distingue un mensaje de
-  otro. Las filas las firma el usuario del bot, como toda tanda sembrada.
-
 ## Las mascotas por WhatsApp
 
 `pets` tiene un segundo escritor: `supabase/functions/whatsapp-pets`, el único

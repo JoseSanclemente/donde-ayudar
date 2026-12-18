@@ -5,7 +5,7 @@ import {
   telUrl,
   whatsappUrl,
   whatsappUsernameUrl,
-} from "@/lib/contact";
+} from "@/scripts/contact";
 import { escapeHtml, INSTAGRAM_ICON, PHONE_ICON } from "@/scripts/ui/html";
 
 export const CONTACT_CTA =

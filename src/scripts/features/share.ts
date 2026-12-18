@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/consts";
 import { getShareCard } from "@/scripts/map";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/scripts/ui/toast";
 
 /**
  * El dibujante de la tarjeta se pide al primer toque de «Compartir», no en el
