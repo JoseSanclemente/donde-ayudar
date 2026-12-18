@@ -67,6 +67,9 @@ export function loadStreets(): Promise<StreetIndex> {
     }
     return index;
   });
+  streets.catch(() => {
+    streets = null;
+  });
   return streets;
 }
 
@@ -86,6 +89,9 @@ export function loadAddresses(): Promise<AddressIndex> {
       else index.set(key, [entry]);
     }
     return index;
+  });
+  addresses.catch(() => {
+    addresses = null;
   });
   return addresses;
 }

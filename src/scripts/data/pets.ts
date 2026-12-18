@@ -47,7 +47,7 @@ export type PetContact = {
 
 type Row = {
   id: string;
-  user_id: string;
+  user_id?: string;
   kind: string;
   sex: string | null;
   photo_path: string;
@@ -65,8 +65,7 @@ const BUCKET = "pets";
  * anon key any more, and `select("*")` asks for every column the table has, so
  * it would come back a permission error instead of a grid.
  */
-const COLUMNS =
-  "id, user_id, kind, sex, photo_path, place_name, ref_code, contact_type, created_at";
+const COLUMNS = `id, ${ARCHIVE ? "" : "user_id, "}kind, sex, photo_path, place_name, ref_code, contact_type, created_at`;
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const PHOTO_TYPES: Record<string, string> = {
@@ -112,7 +111,7 @@ function isRow(value: unknown): value is Row {
   return (
     !!r &&
     typeof r.id === "string" &&
-    typeof r.user_id === "string" &&
+    (r.user_id === undefined || typeof r.user_id === "string") &&
     typeof r.kind === "string" &&
     (r.sex === null || r.sex === undefined || typeof r.sex === "string") &&
     typeof r.photo_path === "string" &&
@@ -174,7 +173,7 @@ function fromRow(row: Row): Pet {
     refCode: row.ref_code ?? null,
     contactType: contactType(row.contact_type),
     createdAt: row.created_at,
-    userId: row.user_id,
+    userId: row.user_id ?? "",
   };
 }
 

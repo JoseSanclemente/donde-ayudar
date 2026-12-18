@@ -72,7 +72,7 @@ if (!ARCHIVE) initSyncBadge();
 
 startTimeTicker();
 
-void loadAddresses();
+if (!ARCHIVE) void loadAddresses();
 
 onError(showToast);
 

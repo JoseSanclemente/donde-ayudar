@@ -28,7 +28,7 @@ const { prefix, label, placeholder } = Astro.props;
     autocomplete="off"
     maxlength="120"
     placeholder={placeholder}
-    class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-slate-400"
+    class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-slate-400 focus-visible:ring-2 focus-visible:ring-slate-400/40"
   />
   <p id={`${prefix}-name-error`} class="mt-1 hidden text-xs font-medium text-red-600"></p>
 

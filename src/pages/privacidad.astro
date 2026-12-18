@@ -4,7 +4,7 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
 ---
 
 <Base title={PRIVACY_TITLE} description={PRIVACY_DESCRIPTION} scroll>
-  <main class="mx-auto max-w-2xl px-4 pb-16">
+  <main class="mx-auto max-w-prose px-4 pb-16 [text-wrap:pretty]">
     <header id="site-header" class="border-b border-slate-200/60 py-4">
       <a
         href="/"
@@ -17,7 +17,7 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
         {PRIVACY_NAME}
       </h1>
       <p class="mt-1 text-sm text-slate-600">
-        Última actualización: 14 de agosto de 2026
+        Última actualización: 18 de diciembre de 2026
       </p>
     </header>
 
@@ -26,41 +26,43 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
         class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
       >
         Lo más importante, y en una línea: <strong
-          >todo lo que publiques acá es público</strong
-        >. Cualquiera que abra el sitio ve tu reporte, tu foto y tu teléfono,
-        sin cuenta y sin permiso especial. No publiques lo que no quieras que
-        vea cualquiera.
+          >lo que se publicó acá es público</strong
+        >. El sitio ya es un archivo de solo lectura y no recibe datos nuevos.
+        Cualquiera que lo abra ve los reportes y las fotos ya publicados, sin
+        cuenta y sin permiso especial. Los teléfonos y demás datos de contacto
+        ya no se muestran.
       </p>
 
       <section class="space-y-2">
         <h2 class="text-base font-semibold text-slate-900">Qué se publica</h2>
         <p>
-          Este sitio es un tablero comunitario después del sismo. Lo que la
-          gente escribe se ve entero, al instante y para todo el mundo:
+          Este sitio fue un tablero comunitario después del sismo. Lo que la
+          gente escribió quedó a la vista de todo el mundo, sin los datos de
+          contacto, que dejaron de servirse:
         </p>
         <ul class="list-disc space-y-1 pl-5">
           <li>
-            <strong>Reportes</strong> — la dirección o el lugar, las coordenadas del
+            <strong>Reportes</strong>: la dirección o el lugar, las coordenadas del
             pin, los insumos que hacen falta y, si los escribes, el nombre de contacto,
             el teléfono y el Instagram.
           </li>
           <li>
-            <strong>Novedades</strong> — el texto que escribas sobre la ciudad.
+            <strong>Novedades</strong>: el texto que escribas sobre la ciudad.
           </li>
           <li>
-            <strong>Ofertas de ayuda</strong> — qué ofreces y cómo te ubican. Acá
+            <strong>Ofertas de ayuda</strong>: qué ofreces y cómo te ubican. Acá
             el teléfono es obligatorio: una oferta sin contacto no sirve para nada.
           </li>
           <li>
-            <strong>Inscripciones de voluntarios</strong> — tu nombre y tu teléfono
+            <strong>Inscripciones de voluntarios</strong>: tu nombre y tu teléfono
             o tu Instagram, para que quien necesite acompañamiento o asesoría te escriba.
           </li>
           <li>
-            <strong>Puntos de acopio</strong> — el nombre, la dirección, el horario
+            <strong>Puntos de acopio</strong>: el nombre, la dirección, el horario
             y el contacto del punto.
           </li>
           <li>
-            <strong>Mascotas encontradas</strong> — la foto y el teléfono de quien
+            <strong>Mascotas encontradas</strong>: la foto y el teléfono de quien
             la tiene.
           </li>
         </ul>
@@ -69,16 +71,16 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
       <section class="space-y-2">
         <h2 class="text-base font-semibold text-slate-900">No hay cuentas</h2>
         <p>
-          No te pedimos correo, ni contraseña, ni nombre real. Al abrir el
-          sitio, tu navegador recibe una <strong>sesión anónima</strong>: un
-          identificador al azar que se guarda en tu propio navegador y que solo
-          sirve para una cosa, dejarte borrar lo que tú publicaste. No lleva tu
-          nombre y no lo cruzamos con nada.
+          Nunca te pedimos correo, ni contraseña, ni nombre real. Mientras el
+          sitio estuvo abierto, tu navegador recibía una <strong
+            >sesión anónima</strong
+          >: un identificador al azar que se guardaba en tu propio navegador y
+          que solo servía para borrar lo que tú publicaste. Ya no se crean
+          sesiones nuevas ni hay botones para borrar.
         </p>
         <p>
-          Si limpias el navegador o cambias de teléfono, esa sesión se pierde y
-          ya no puedes borrar tus publicaciones por tu cuenta. Escríbenos y las
-          bajamos.
+          Si quieres que bajemos algo que publicaste, escríbenos (ver «Cómo
+          borrar algo»).
         </p>
       </section>
 
@@ -89,7 +91,7 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
         <p>
           La foto no se guarda dentro del sitio: va a un depósito de archivos
           <strong>público</strong>. Quien tenga el enlace la ve, aunque no pase
-          por esta página. Al borrar una mascota se borra también el archivo.
+          por esta página. Si bajamos una mascota, se borra también el archivo.
         </p>
       </section>
 
@@ -98,23 +100,25 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
           Las mascotas por WhatsApp
         </h2>
         <p>
-          Puedes mandar la foto de una mascota encontrada al WhatsApp del
-          proyecto. Lo que pasa entonces:
+          Antes del cierre se podía mandar la foto de una mascota encontrada al
+          WhatsApp del proyecto. Ya no: el número solo responde que el servicio
+          cerró y no guarda nada. Lo que pasaba entonces:
         </p>
         <ul class="list-disc space-y-1 pl-5">
           <li>
-            Mientras te preguntamos qué animal es, guardamos por un máximo de 24
-            horas el identificador del mensaje y tu número. Si no respondes, eso
-            se borra solo y la foto nunca se publica.
+            Mientras te preguntábamos qué animal era, guardábamos por un máximo
+            de 24 horas el identificador del mensaje y tu número. Los pedidos que
+            quedaron sin terminar se borraron al cerrar y esas fotos nunca se
+            publicaron.
           </li>
           <li>
-            Cuando tocas «Perro», «Gato» u «Otra», <strong
-              >ese toque es tu permiso</strong
-            >: ahí se publican la foto y tu número en la página de mascotas,
-            para que quien la perdió te escriba.
+            Cuando tocabas «Perro», «Gato» u «Otra», <strong
+              >ese toque era tu permiso</strong
+            >: ahí se publicaban la foto y tu número en la página de mascotas.
+            Las fotos publicadas siguen visibles; los números ya no se muestran.
           </li>
           <li>
-            No leemos ni guardamos tus otras conversaciones, y no usamos tu
+            No leíamos ni guardábamos tus otras conversaciones, y no usamos tu
             número para escribirte nada distinto de esa respuesta.
           </li>
         </ul>
@@ -140,22 +144,22 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
         </h2>
         <ul class="list-disc space-y-1 pl-5">
           <li>
-            <strong>Supabase</strong> — la base de datos y el depósito de fotos. Ahí
+            <strong>Supabase</strong>: la base de datos y el depósito de fotos. Ahí
             vive todo lo publicado.
           </li>
-          <li><strong>Netlify</strong> — el servidor que entrega la página.</li>
+          <li><strong>Netlify</strong>: el servidor que entrega la página.</li>
           <li>
-            <strong>CARTO</strong> — las teselas del mapa. Ve la dirección IP de quien
+            <strong>CARTO</strong>: las teselas del mapa. Ve la dirección IP de quien
             mira el mapa.
           </li>
           <li>
-            <strong>OpenStreetMap / Nominatim</strong> — convierte una dirección escrita
+            <strong>OpenStreetMap / Nominatim</strong>: convierte una dirección escrita
             en coordenadas, cuando la dirección no se resuelve con los datos que el
             sitio ya trae. Recibe ese texto y la IP.
           </li>
           <li>
-            <strong>WhatsApp (Meta)</strong> — solo si mandas una foto por ahí, y
-            bajo las condiciones de WhatsApp.
+            <strong>WhatsApp (Meta)</strong>: procesó los mensajes de quienes
+            mandaron una foto antes del cierre, bajo las condiciones de WhatsApp.
           </li>
         </ul>
         <p>
@@ -169,9 +173,10 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
       <section class="space-y-2">
         <h2 class="text-base font-semibold text-slate-900">Cuánto dura</h2>
         <p>
-          Lo publicado se queda hasta que alguien lo borre. Los puntos de acopio
-          de la comunidad se apagan solos a las 24 horas si nadie confirma que
-          siguen abiertos, pero eso los pinta en gris: la fila sigue ahí.
+          Lo ya publicado se queda en el archivo hasta que se pida bajarlo. Los
+          puntos de acopio de la comunidad se apagaban solos a las 24 horas si
+          nadie confirmaba que seguían abiertos; en el archivo ya no se
+          apagan.
         </p>
       </section>
 

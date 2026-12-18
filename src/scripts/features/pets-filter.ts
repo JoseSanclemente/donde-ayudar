@@ -48,7 +48,7 @@ const BUTTON_ON =
  * Only the place goes in: kind and sex are two taps on chips that are already on
  * screen, and a url carrying the whole filter is a url nobody can read.
  */
-const PLACE_PARAM = "lugar";
+export const PLACE_PARAM = "lugar";
 
 const NO_PLACE_PARAM = "sin-lugar";
 

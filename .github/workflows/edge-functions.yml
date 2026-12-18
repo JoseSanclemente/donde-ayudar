@@ -19,6 +19,9 @@ on:
   # dashboard, which the function reads only at boot.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # A second push while the first is deploying would race for the same isolate.
 concurrency:
   group: edge-functions
@@ -28,11 +31,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
         with:
-          version: latest
+          version: 3.7.0
 
       # `verify_jwt = false` is not passed here: it lives in
       # `supabase/config.toml`, so the flag travels with the code and a deploy

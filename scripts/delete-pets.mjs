@@ -65,15 +65,18 @@ if (!apply) {
 const deleted = await admin
   .from(TABLE)
   .delete()
-  .in(
-    "id",
-    pets.map((pet) => pet.id),
-  );
+  .eq("place_name", place)
+  .select("id, photo_path");
 if (deleted.error) fail(deleted.error.message);
-console.log(`✓ ${pets.length} filas retiradas.`);
+console.log(`✓ ${deleted.data.length} filas retiradas.`);
 
-const removed = await admin.storage
-  .from(BUCKET)
-  .remove(pets.map((pet) => pet.photo_path));
-if (removed.error) fail(removed.error.message);
-console.log(`✓ ${removed.data.length} fotos borradas del bucket.`);
+const paths = deleted.data.map((pet) => pet.photo_path);
+let removedCount = 0;
+for (let i = 0; i < paths.length; i += 100) {
+  const removed = await admin.storage
+    .from(BUCKET)
+    .remove(paths.slice(i, i + 100));
+  if (removed.error) fail(removed.error.message);
+  removedCount += removed.data.length;
+}
+console.log(`✓ ${removedCount} fotos borradas del bucket.`);

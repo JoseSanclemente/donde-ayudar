@@ -57,5 +57,8 @@ export function loadAffectedZones(): Promise<AffectedZone[]> {
         label,
       })),
     );
+  zones.catch(() => {
+    zones = null;
+  });
   return zones;
 }

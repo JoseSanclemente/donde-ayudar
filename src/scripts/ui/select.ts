@@ -28,7 +28,7 @@ export const SELECT_FIELD_WRAP = "relative flex items-center";
  * it, so without it a long option name runs under the arrow.
  */
 export const SELECT_FIELD =
-  "w-full min-w-0 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 pr-9 text-sm text-slate-700 shadow-sm outline-none focus:border-slate-400";
+  "w-full min-w-0 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 pr-9 text-sm text-slate-700 shadow-sm outline-none focus:border-slate-400 focus-visible:ring-2 focus-visible:ring-slate-400/40";
 
 /**
  * `flex-1` is what makes the whole pill open the menu. The chip stretches to

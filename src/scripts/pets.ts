@@ -1,7 +1,7 @@
 import { initPetsData } from "@/scripts/data/boot-pets";
 import { onError } from "@/scripts/data/errors";
 import { getPetsState, onPetsState } from "@/scripts/data/pets";
-import { initPetsFilter } from "@/scripts/features/pets-filter";
+import { initPetsFilter, PLACE_PARAM } from "@/scripts/features/pets-filter";
 import {
   initPetsGrid,
   PET_PARAM,
@@ -18,6 +18,7 @@ import { showToast } from "@/lib/toast";
  */
 
 initPetSheet();
+dropPlaceForPetLink();
 
 const grid = initPetsGrid();
 initPetsFilter(grid.setFilter);
@@ -58,4 +59,11 @@ function openPetFromUrl(pets: PetsGrid): void {
     stop();
     open();
   });
+}
+
+function dropPlaceForPetLink(): void {
+  const url = new URL(location.href);
+  if (!url.searchParams.has(PET_PARAM)) return;
+  url.searchParams.delete(PLACE_PARAM);
+  history.replaceState(history.state, "", url);
 }

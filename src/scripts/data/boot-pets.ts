@@ -48,10 +48,11 @@ export async function initPetsData(): Promise<void> {
   }
   setPetsState("loading");
   await resync(true);
-  if (ARCHIVE) return;
 
-  onReconnect(() => void resync(true));
-  startLive();
+  if (!ARCHIVE) {
+    onReconnect(() => void resync(true));
+    startLive();
+  }
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void resync(false);

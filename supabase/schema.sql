@@ -695,7 +695,7 @@ returns table (
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select p.contact_phone, p.contact_username, p.contact_instagram_url
   from public.pets p

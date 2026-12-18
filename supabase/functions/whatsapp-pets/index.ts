@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.112.3";
 
 /**
  * The WhatsApp intake for `/mascotas`.
@@ -246,12 +246,23 @@ async function replyClosed(payload: Webhook): Promise<void> {
         const sender = senderOf(message, change.value?.contacts);
         if (!sender || answered.has(sender.address)) continue;
         answered.add(sender.address);
-        await sendText(
-          sender,
-          "Gracias por escribir 🐾 Este servicio cerró: ya no publicamos " +
-            "mascotas nuevas. Las que se publicaron siguen en " +
-            "dondeayudar.com.co/mascotas como archivo.",
-        );
+        const now = Date.now();
+        for (const [address, at] of lastNudge) {
+          if (now - at > NUDGE_WINDOW_MS) lastNudge.delete(address);
+        }
+        if (now - (lastNudge.get(sender.address) ?? 0) < NUDGE_WINDOW_MS)
+          continue;
+        lastNudge.set(sender.address, now);
+        try {
+          await sendText(
+            sender,
+            "Gracias por escribir 🐾 Este servicio cerró: ya no publicamos " +
+              "mascotas nuevas. Las que se publicaron siguen en " +
+              "dondeayudar.com.co/mascotas como archivo.",
+          );
+        } catch (error) {
+          console.error("whatsapp-pets: reply failed", error);
+        }
       }
     }
   }
