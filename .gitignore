@@ -31,6 +31,8 @@ scripts/.royi-photos/
 # editor settings
 .idea/
 .vscode/
+.claude/
+.githooks/
 
 # permisos locales de agentes
 .claude/settings.local.json
