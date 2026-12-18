@@ -56,9 +56,19 @@ const HEART_ICON = {
           <span id="sync-label">Cargando…</span>
         </span>
         )}
-        <p class="mt-1 hidden text-sm text-slate-600 lg:block">
-          Mapa colaborativo de edificios afectados y los recursos que necesitan.
-        </p>
+        {
+          ARCHIVE ? (
+            <p class="mt-1 text-xs text-slate-600 lg:text-sm">
+              Lo que la comunidad reportó durante la emergencia: edificios
+              afectados, lo que necesitaban y dónde se recibían donaciones.
+            </p>
+          ) : (
+            <p class="mt-1 hidden text-sm text-slate-600 lg:block">
+              Mapa colaborativo de edificios afectados y los recursos que
+              necesitan.
+            </p>
+          )
+        }
 
         {!ARCHIVE && <AlertBanner />}
         <PickHint />
