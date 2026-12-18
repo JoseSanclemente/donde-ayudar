@@ -1,10 +1,10 @@
 /**
- * Dónde está quien abre el mapa. No es geocodificación: aquí no se traduce la
- * posición a una dirección ni a una ciudad, solo se devuelven las coordenadas
- * para que el mapa arranque donde la persona puede hacer algo.
+ * Where the person opening the map is. Not geocoding: the position is not
+ * translated to an address or city, only the coordinates are returned so the
+ * map starts where the person can act.
  *
- * Nada de esto falla hacia afuera: sin permiso, sin API o sin respuesta a
- * tiempo, el mapa se queda en Cali y la persona no ve ningún error.
+ * None of this fails outward: without permission, API or a timely answer, the
+ * map stays on Cali and the person sees no error.
  */
 
 export type Coords = { lat: number; lng: number };
@@ -35,9 +35,9 @@ export function locateUser(): Promise<Coords | null> {
 type CachedCoords = Coords & { at: number };
 
 /**
- * La posición de la visita anterior. Se aplica en el `setView` inicial, antes
- * de que el permiso conteste: así la segunda visita abre ya en su ciudad, sin
- * el salto desde Cali.
+ * The position from the previous visit. Applied in the initial `setView`,
+ * before the permission answers: the second visit opens already in their city,
+ * without the jump from Cali.
  */
 export function readCachedCoords(): Coords | null {
   try {

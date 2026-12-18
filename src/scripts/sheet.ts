@@ -4,12 +4,12 @@ import { clearSelection, refreshSize } from "@/scripts/map";
 import { isMobile, onBreakpointChange } from "@/scripts/ui/breakpoint";
 
 /**
- * Bottom sheet móvil: el panel (formulario + lista) se abre sobre el mapa a
- * pantalla completa y se cierra del todo.
- * Se abre desde el botón de menú (`#sheet-toggle`, encima del FAB) y se cierra
- * con la ✕ del encabezado, con el scrim o arrastrando hacia abajo.
- * En >=1024px el sheet es `display: contents` y este módulo no toca nada — el
- * layout de escritorio queda igual que siempre.
+ * Mobile bottom sheet: the panel (form + list) opens over the map at full
+ * screen and closes completely.
+ * Opens from the menu button (`#sheet-toggle`, above the FAB) and closes with
+ * the header's X, the scrim or by dragging down.
+ * At >=1024px the sheet is `display: contents` and this module touches nothing:
+ * the desktop layout stays as it always was.
  *
  * A third state sits between the two: `peek`, where the sheet keeps a bit more
  * than half its height on screen. Nothing reaches it on its own — it is what
@@ -39,31 +39,31 @@ let closedY = 0;
 
 let peekY = 0;
 
-/** Quien quiera saber qué panel está a la vista. Un `Set` y no el emisor de
- * `data/`: los módulos de dominio no dependen de esa capa. */
+/** Whoever wants to know which panel is in view. A `Set` and not the `data/`
+ * emitter: domain modules do not depend on that layer. */
 const tabWatchers = new Set<() => void>();
 
 function getState(): State {
   return (sheet.dataset.state as State) ?? "closed";
 }
 
-/** `true` si ese panel se está viendo: en escritorio siempre, en móvil solo
- * con el sheet fuera de su posición cerrada. */
+/** `true` if that panel is being viewed: always on desktop, on mobile only
+ * with the sheet out of its closed position. */
 export function isTabVisible(tab: string): boolean {
   if (!sheet || sheet.dataset.tab !== tab) return false;
 
   return !isMobile() || getState() !== "closed";
 }
 
-/** Pestañas con algo que mirar. The header dot is the panel's own mark; the
+/** Tabs with something to look at. The header dot is the panel's own mark; the
  * badge over the menu button is the union of them all, because with the sheet
  * closed the header is off screen and the button is the only thing left. */
 const flagged = new Set<string>();
 
 /**
- * Enciende o apaga el aviso de una pestaña. Los puntos viven acá y no en cada
- * feature: uno solo de ellos no sabe si otro panel también tiene algo, y el
- * badge del menú es justamente esa suma.
+ * Turns a tab's notice on or off. The dots live here and not in each feature:
+ * one of them does not know whether another panel also has something, and the
+ * menu badge is exactly that sum.
  */
 export function setTabDot(tab: string, on: boolean): void {
   if (on) flagged.add(tab);
@@ -84,11 +84,10 @@ function notifyTabWatchers() {
 }
 
 /**
- * El contenido siempre empieza arriba. El scroll vive en `#sheet-body`, que es
- * el mismo para todas las pestañas: sin esto, abrir el sheet o cambiar de panel
- * hereda el scroll del anterior y el nuevo arranca por la mitad. En escritorio
- * el elemento es `display: contents` y no tiene scroll propio, así que no pasa
- * nada.
+ * Content always starts at the top. Scroll lives in `#sheet-body`, the same for
+ * all tabs: without this, opening the sheet or switching panel inherits the
+ * previous scroll and the new one starts halfway. On desktop the element is
+ * `display: contents` and has no scroll of its own, so nothing happens.
  */
 function scrollToTop() {
   if (body) body.scrollTop = 0;
@@ -115,15 +114,15 @@ export function getSheetCover(): number {
 }
 
 /**
- * Los botones flotantes viven con el sheet cerrado: abierto los taparía y el
- * sheet ya trae su propia ✕. El FAB además se esconde con el formulario ya
- * a la vista — sería un botón que no lleva a ningún lado. Pero solo a la
- * vista: cerrar el sheet con el formulario abierto lo deja en `reportar` sin
- * que se vea nada, y ahí el FAB es justo lo que hace falta para volver.
+ * Floating buttons live while the sheet is closed: open, they would cover it
+ * and the sheet brings its own X. The FAB also hides with the form already in
+ * view (it would be a button leading nowhere). But only in view: closing the
+ * sheet with the form open leaves it on `reportar` with nothing visible, and
+ * there the FAB is just what is needed to go back.
  *
- * El de centrar no está acá: vive arriba a la derecha, con el zoom, y el sheet
- * no llega hasta allá. Esconderlo mientras los dos botones de encima se quedan
- * quietos se vería como una falla.
+ * The center button is not here: it lives top right, with the zoom, and the
+ * sheet does not reach there. Hiding it while the two buttons above stay put
+ * would look like a fault.
  */
 function paintControls() {
   const covered = isMobile() && getState() !== "closed";
@@ -244,9 +243,9 @@ function paintTabs() {
 }
 
 /**
- * Cambia de panel. En móvil el panel es exclusivo, así que abrir uno abre el
- * sheet; `open: false` cambia de panel sin tocar la posición — es lo que hace
- * falta al cerrar el formulario después de enviarlo, con el sheet ya cerrado.
+ * Switches panel. On mobile the panel is exclusive, so opening one opens the
+ * sheet; `open: false` switches panel without touching the position, which is
+ * needed when closing the form after submitting, with the sheet already closed.
  */
 function showTab(tab: string, open = true) {
   if (sheet.dataset.tab === "detalle" && tab !== "detalle") clearSelection();
@@ -282,8 +281,8 @@ export function openUpdatesPanel(): void {
 }
 
 /**
- * El detalle de un marcador. Es una pestaña sin botón en el tablist, como
- * `reportar`: no se llega desde el encabezado sino tocando un punto del mapa.
+ * A marker's detail. A tab with no button in the tablist, like `reportar`: it
+ * is reached by tapping a point on the map, not from the header.
  */
 export function openDetailPanel(): void {
   showTab("detalle");
@@ -296,9 +295,10 @@ export function closeDetailPanel(): void {
 }
 
 /**
- * El filtro del mapa. Otra pestaña sin botón en el tablist: se llega por el
- * embudo flotante y por nada más. En escritorio `showTab` no mueve el sheet —
- * solo cambia `data-tab`, que es lo que el stylesheet lee para sacar el popover.
+ * The map filter. Another tab with no button in the tablist: reached by the
+ * floating funnel and nothing else. On desktop `showTab` does not move the
+ * sheet, it only changes `data-tab`, which the stylesheet reads to show the
+ * popover.
  */
 export function openFilterPanel(): void {
   showTab("filtros");

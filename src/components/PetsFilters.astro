@@ -33,10 +33,10 @@ const ROW_LABEL =
     </Select>
   </div>
 
-  <!-- Los chips salen apagados: una fila sin nada marcado no pide nada, y tocar
-       «Perro» deja los perros en vez de quitarlos. Marcado toma el color que
-       tiene en la tarjeta, así que la fila es también la leyenda de la
-       cuadrícula. El estado vive en `aria-pressed`. -->
+  <!-- Chips start off: a row with nothing marked asks for nothing, and tapping
+       "Perro" leaves the dogs instead of removing them. Marked, it takes the
+       color it has on the card, so the row is also the grid legend. State lives
+       in `aria-pressed`. -->
   <div class="mt-4">
     <p class={ROW_LABEL}>Tipo</p>
     <div class="mt-2 flex flex-wrap gap-2">

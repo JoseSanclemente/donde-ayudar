@@ -1,13 +1,12 @@
 ---
 /**
- * Las dos cosas que alguien puede publicar en el mapa: una necesidad y un punto
- * de acopio. Son dos formularios largos, así que van en pestañas y no uno
- * debajo del otro — quien viene a reportar no debería pasar por encima del
- * formulario que no es suyo.
+ * The two things someone can publish on the map: a need and a collection
+ * point. Two long forms, so they go in tabs and not one under the other:
+ * whoever comes to report should not walk over the form that is not theirs.
  *
- * Es una pestaña dentro de la pestaña `reportar` del sheet, con su propio
- * estado en `data-report-tab`. La ✕ del encabezado sigue cerrando el panel
- * entero, y la mueve `sheet.ts` como siempre.
+ * A tab inside the sheet's `reportar` tab, with its own state in
+ * `data-report-tab`. The header X still closes the whole panel, moved by
+ * `sheet.ts` as always.
  */
 import CenterForm from "@/components/CenterForm.astro";
 import CenterHistory from "@/components/CenterHistory.astro";
@@ -62,8 +61,8 @@ import ReportHistory from "@/components/ReportHistory.astro";
 </div>
 
 <style>
-  /* Un formulario a la vez. Genérico como las reglas del sheet: una pestaña más
-     es un `data-report-panel` más en el HTML, no un selector más acá. */
+  /* One form at a time. Generic like the sheet rules: one more tab is one more
+     `data-report-panel` in the HTML, not one more selector here. */
   #report-tabs [data-report-panel] {
     display: none;
   }

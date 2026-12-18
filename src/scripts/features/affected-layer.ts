@@ -2,15 +2,14 @@ import { loadAffectedZones } from "@/scripts/affected-zones";
 import { setAffectedZones } from "@/scripts/map";
 
 /**
- * Las zonas afectadas en el mapa.
+ * Affected zones on the map.
  *
- * La más corta de las features: no hay store, ni realtime, ni repintado por
- * reloj como en `centers-layer.ts` —una zona no vence a las 24 horas—. Es un
- * archivo estático que se pide una vez y se dibuja una vez.
+ * The shortest feature: no store, no realtime, no clock repaint like
+ * `centers-layer.ts` — a zone does not expire after 24 hours. It is a static file
+ * fetched once and drawn once.
  *
- * Si el archivo no está no pasa nada: el mapa se queda sin la capa y el resto
- * del sitio funciona igual, que es justo lo contrario de dejar el arranque
- * colgado de un JSON curado.
+ * If the file is missing nothing breaks: the map lacks the layer and the rest of
+ * the site works, the opposite of hanging boot on a curated JSON.
  */
 export function initAffectedLayer(): void {
   void loadAffectedZones()

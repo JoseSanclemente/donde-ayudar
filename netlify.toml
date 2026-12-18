@@ -1,11 +1,11 @@
-# Sitio estático: no hay adapter ni funciones. El navegador habla directo con
-# Supabase. PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY y PUBLIC_CARTO_KEY se
-# configuran en Site settings -> Environment variables; tienen que existir en
-# build time porque Astro las inyecta en el bundle.
+# Static site: no adapter, no functions. The browser talks to Supabase directly.
+# PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY and PUBLIC_CARTO_KEY are set in
+# Site settings -> Environment variables; they must exist at build time because
+# Astro inlines them into the bundle.
 #
-# Las cabeceras no están acá: la CSP tiene que nombrar el host de Supabase, y
-# escrito en este archivo era el mismo dato en dos sitios. Lo genera
-# `scripts/headers.mjs` en `dist/_headers`, a partir de la misma variable.
+# Headers are not here: the CSP must name the Supabase host, which would
+# duplicate it. `scripts/headers.mjs` generates `dist/_headers` from the same
+# variable.
 [build]
   command = "pnpm build"
   publish = "dist"

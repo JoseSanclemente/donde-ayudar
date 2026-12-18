@@ -8,22 +8,21 @@ import {
 import { $, clearError, showError } from "@/scripts/ui/dom";
 
 /**
- * El selector de insumos del catálogo. Lo comparten el reporte de una necesidad
- * —qué falta en esa cuadra— y el registro de un punto de acopio —qué reciben
- * ahí—: los dos nombran la misma cosa, y por eso los dos guardan el mismo texto.
+ * The catalog supply picker. Shared by the need report — what is missing on that
+ * block — and the collection point registration — what they receive there: both
+ * name the same thing, so both store the same text.
  *
- * Es una fábrica, como `location-picker`, y por la misma razón: los dos
- * formularios están en el DOM al mismo tiempo, así que cada uno recibe su
- * prefijo de ids. Lo que no comparten es cuándo se pliega — eso lo decide cada
- * formulario desde su propia pestaña.
+ * A factory, like `location-picker`, for the same reason: both forms are in the
+ * DOM at once, so each gets an id prefix. What they do not share is when it
+ * folds — each form decides that from its own tab.
  */
 export type ResourcePicker = {
   values(): string[];
 
   clear(): void;
   /**
-   * Reemplaza la selección — llenar el formulario desde un punto ya registrado.
-   * Recorta en `max`, el mismo techo que respeta un toque.
+   * Replaces the selection — filling the form from an already-registered point.
+   * Truncates at `max`, the same ceiling a tap respects.
    */
   setValues(values: string[]): void;
 
@@ -34,9 +33,9 @@ export type ResourcePicker = {
 
 export type ResourcePickerOptions = {
   /**
-   * Cuántos insumos caben. Es el `check` de la columna donde van a parar:
-   * veinte en `reports.resources`, ochenta en `centers.donations`. Sin el freno
-   * acá, pasarse vuelve como «no se pudo guardar» y nadie sabe por qué.
+   * How many supplies fit. It is the column's `check`: twenty in
+   * `reports.resources`, eighty in `centers.donations`. Without the brake here,
+   * going over comes back as «no se pudo guardar» and nobody knows why.
    */
   max: number;
 };
@@ -111,9 +110,9 @@ export function createResourcePicker(
   }
 
   /**
-   * Toda la categoría de un toque. Quien reporta un edificio entero necesita
-   * media familia de insumos, no un chip: veinticinco toques con el celular en
-   * una mano no los da nadie en la calle.
+   * The whole category in one tap. Whoever reports a whole building needs half a
+   * family of supplies, not one chip: twenty-five taps with a phone in one hand is
+   * not something anyone does on the street.
    */
   function toggleCategory(categoryId: string) {
     const category = CATEGORIES.find((c) => c.id === categoryId);

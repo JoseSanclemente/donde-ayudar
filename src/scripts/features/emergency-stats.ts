@@ -11,16 +11,16 @@ import { escapeHtml } from "@/scripts/ui/html";
 import { absoluteTime } from "@/scripts/ui/time";
 
 /**
- * Las cifras de la emergencia: la tarjeta que baja del header al alejar el mapa.
+ * The emergency figures: the card that drops from the header when zooming out.
  *
- * Devuelve sus verbos en vez de escuchar los botones, porque los botones son de
- * otras features y una feature no importa otra: `app.ts` las une, igual que
- * `pets.ts` le pasa el `setFilter` de la grilla al filtro. La saca «ver toda la
- * emergencia»; la quitan la ✕ y «centrar en mí».
+ * Returns its verbs instead of listening to buttons, because the buttons belong to
+ * other features and a feature does not import another: `app.ts` wires them, as
+ * `pets.ts` passes the grid's `setFilter` to the filter. «Ver toda la emergencia»
+ * opens it; the ✕ and «centrar en mí» close it.
  *
- * Los números suben desde cero. No es adorno: son la respuesta a un gesto
- * —alejarse hasta que cabe todo— y contar es lo que hace que el gesto y la cifra
- * se lean como una sola cosa. Quien pidió menos movimiento los ve puestos de una.
+ * Numbers count up from zero. Not decoration: they answer a gesture — zooming out
+ * until everything fits — and counting makes gesture and figure read as one.
+ * Reduced-motion users see them set at once.
  */
 const reduceMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
@@ -31,34 +31,33 @@ const COUNT_SECONDS = 1.1;
 const SLIDE_IN_SECONDS = 0.45;
 
 /**
- * La subida de vuelta, más corta que la bajada. Entrar es una respuesta y se
- * mira; salir es un trámite y estorba — y acá estorba de verdad, porque «centrar
- * en mí» también la cierra y detrás viene un vuelo del mapa.
+ * The slide back up, shorter than the drop. Entering is an answer and gets
+ * watched; leaving is a chore and gets in the way — here for real, because
+ * «centrar en mí» also closes it and a map flight follows.
  */
 const SLIDE_OUT_SECONDS = 0.28;
 
 /**
- * El aire entre el header y la tarjeta, en píxeles — las `0.5rem` de la regla de
- * `#emergency-stats` en `global.css`. Se suma a la altura para calcular hasta
- * dónde sube: con solo la altura, el borde de arriba queda justo en el del
- * header y el último frame la deja asomada.
+ * The gap between header and card, in pixels — the `0.5rem` of the
+ * `#emergency-stats` rule in `global.css`. Added to the height to compute how far
+ * it rises: with height alone the top edge lands exactly on the header's and the
+ * last frame leaves it peeking out.
  */
 const SLIDE_GAP = 8;
 
 /**
- * Debajo del header (900) mientras se mueve, para que el viaje quede tapado.
+ * Below the header (900) while moving, so the travel is covered.
  *
- * En reposo la tarjeta va en 1060, encima de los botones flotantes, que están en
- * 1050: quieta tiene que ganarles. Pero entrando y saliendo tiene que perder
- * contra el header, o no saldría de atrás de él sino por encima. Son dos
- * respuestas a dos momentos distintos, y por eso el z-index se anima con el
- * resto.
+ * At rest the card sits at 1060, above the floating buttons at 1050: still, it must
+ * beat them. But entering and leaving it must lose to the header, or it would come
+ * from above it instead of from behind. Two answers for two moments, so the
+ * z-index animates with the rest.
  */
 const SLIDE_Z = 880;
 
 /**
- * El aire entre el borde de abajo de la tarjeta y el pin más al norte, para que
- * no queden pegados.
+ * The gap between the card's bottom edge and the northernmost pin, so they do not
+ * touch.
  */
 const RESERVE_AIR = 12;
 
@@ -67,13 +66,13 @@ function travel(card: HTMLElement): number {
 }
 
 /**
- * Entra deslizándose desde atrás del header, y solo en móvil.
+ * Slides in from behind the header, on mobile only.
  *
- * Ahí el header flota sobre el mapa, así que mientras la tarjeta sube por detrás
- * queda tapada de verdad: la animación no simula salir del header, sale. En
- * escritorio no hay de dónde salir —la tarjeta es la primera de la columna, en
- * el flujo, debajo de un header que no flota— y una bajada ahí sería un adorno
- * sin causa.
+ * There the header floats over the map, so as the card rises behind it, it is
+ * really covered: the animation does not fake leaving the header, it leaves. On
+ * desktop there is nowhere to come from — the card is first in the column, in
+ * flow, under a non-floating header — and a drop there would be causeless
+ * decoration.
  */
 function slideIn(card: HTMLElement): void {
   gsap.killTweensOf(card);
@@ -96,12 +95,11 @@ function slideIn(card: HTMLElement): void {
 }
 
 /**
- * Se va por donde vino: de vuelta detrás del header.
+ * Leaves the way it came: back behind the header.
  *
- * El `hidden` se pone al final y no al principio — un elemento escondido no se
- * anima—, así que hasta que termina la tarjeta sigue ahí. `killTweensOf` al
- * entrar es lo que evita que dos cierres seguidos, o un cierre encima de una
- * apertura, se peleen por el mismo `transform`.
+ * `hidden` is set at the end, not the start — a hidden element does not animate —
+ * so the card stays until it finishes. `killTweensOf` on entry keeps two closes in
+ * a row, or a close over an open, from fighting over the same `transform`.
  */
 function slideOut(card: HTMLElement, done: () => void): void {
   gsap.killTweensOf(card);
@@ -124,14 +122,14 @@ function slideOut(card: HTMLElement, done: () => void): void {
 }
 
 /**
- * Una cifra: la etiqueta debajo del número en las grandes, al lado en el resto.
+ * One figure: label below the number on big ones, beside it on the rest.
  *
- * El texto sale ya con su valor final y no en cero. Es lo que arregla que las
- * cifras se cayeran a cero solas: el store vuelve a emitir cuando llega un
- * evento de realtime o cuando `sync` relee al volver a la pestaña, y cada
- * emisión rearma este HTML. Naciendo en cero, ese repintado dejaba la tarjeta
- * abierta llena de ceros sin nadie que los animara de vuelta. El cero es cosa de
- * `countUp`, que lo escribe en el primer frame de la cuenta y lo llena enseguida.
+ * The text is rendered with its final value, not zero. This fixes figures
+ * dropping to zero by themselves: the store re-emits on a realtime event or when
+ * `sync` re-reads on tab return, and each emission rebuilds this HTML. Born at
+ * zero, that repaint left the open card full of zeros with nothing to animate
+ * them back. Zero is `countUp`'s business: it writes it on the first frame of the
+ * count and fills it right away.
  */
 function figureHtml(label: string, value: number, headline: boolean): string {
   const text = formatFigure(value);
@@ -190,20 +188,19 @@ function render(): void {
 }
 
 /**
- * Mide cuánto va a tapar la tarjeta, **sin mostrarla**.
+ * Measures how much the card will cover, **without showing it**.
  *
- * El vuelo necesita el número antes de arrancar —es el relleno que baja los
- * pines— y la tarjeta no aparece hasta que el vuelo aterriza. Escondida con
- * `hidden` no se puede medir: `display: none` no tiene rectángulo.
+ * The flight needs the number before starting — it is the padding that lowers the
+ * pins — and the card does not appear until the flight lands. `hidden` cannot be
+ * measured: `display: none` has no rectangle.
  *
- * Así que se destapa con `visibility: hidden`, que sí ocupa su lugar, se mide y
- * se vuelve a tapar. Las tres cosas en el mismo tick, sin ceder el hilo, así que
- * no hay frame intermedio y nunca se pinta. Cuesta un cálculo de layout forzado,
- * una vez por toque.
+ * So it is uncovered with `visibility: hidden`, which does take space, measured,
+ * and covered again. All three in the same tick without yielding, so no
+ * intermediate frame is ever painted. Costs one forced layout, once per tap.
  *
- * Se midió mostrándola de verdad y era peor: para poder medirla había que sacarla
- * antes del vuelo, y ahí se quedaba un segundo largo con los números en cero
- * esperando a que el mapa terminara de moverse.
+ * Actually showing it was tried and was worse: measuring needed it out before the
+ * flight, where it sat a full second with zeroed numbers while the map finished
+ * moving.
  */
 function measure(card: HTMLElement): number {
   if (!isMobile()) return 0;
@@ -217,10 +214,10 @@ function measure(card: HTMLElement): number {
 }
 
 /**
- * Cuenta desde cero hasta el valor que ya está escrito.
+ * Counts from zero to the value already written.
  *
- * Solo lo visible: un `<dd>` dentro del detalle plegado tiene el número puesto y
- * animarlo no lo vería nadie — y peor, al desplegar aparecería a mitad de camino.
+ * Visible only: a `<dd>` inside the folded detail has its number set and nobody
+ * would see it animate — worse, it would show mid-count when unfolded.
  */
 function countUp(card: HTMLElement): void {
   for (const el of card.querySelectorAll<HTMLElement>("[data-count]")) {
@@ -249,8 +246,8 @@ function countUp(card: HTMLElement): void {
 
 export type EmergencyStats = {
   /**
-   * Cuánto va a tapar la tarjeta desde arriba del mapa, medido sin mostrarla.
-   * Antes del vuelo, que lo usa de relleno. En escritorio, nada.
+   * How much the card will cover from the top of the map, measured without showing
+   * it. Before the flight, which uses it as padding. On desktop, nothing.
    */
   reservedTop: () => number;
 

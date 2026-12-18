@@ -16,9 +16,9 @@ import { loadUpdates } from "@/scripts/data/updates";
 import { loadVolunteers } from "@/scripts/data/volunteers";
 
 /**
- * Sesión anónima, carga inicial y realtime. Va una sola vez, en el boot: el
- * canal se abre después de que todos los stores registraron su tabla, y las
- * consultas no esperan a la sesión — solo a que se recupere la que ya hubiera.
+ * Anonymous session, initial load and realtime. Runs once, at boot: the channel
+ * opens after every store has registered its table, and the queries do not wait
+ * for the session, only for restoring an existing one.
  */
 export async function initData(): Promise<void> {
   if (!supabase) {

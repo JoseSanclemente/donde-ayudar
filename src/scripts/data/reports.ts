@@ -64,16 +64,16 @@ function emit(): void {
 }
 
 /**
- * Lo más reciente que se sabe de un reporte: se creó, le tocaron el estado o
- * alguien escribió una novedad sobre él. Es lo que decide si el punto sigue
- * vivo (`isRetired`) y lo que la lista pinta como «Actualizado hace X».
+ * The latest known activity on a report: created, status touched, or someone
+ * wrote an update about it. It decides whether the point is still alive
+ * (`isRetired`) and what the list shows as «Actualizado hace X».
  *
- * Vive acá y no en `status.ts` porque la respuesta cruza dos tablas: una
- * novedad cuelga de un reporte por `report_id`, y ninguna de las dos filas sabe
- * de la otra. Este es el único sitio donde un store lee otro store, y es lo que
- * evita que cada consumidor arme la mezcla por su cuenta —que era justo lo que
- * pasaba: el mapa retiraba un punto que la lista mostraba recién actualizado.
- * `latestUpdateFor` lee un índice ya armado, así que no cuesta recorrer nada.
+ * Lives here and not in `status.ts` because the answer crosses two tables: an
+ * update hangs off a report via `report_id`, and neither row knows about the
+ * other. This is the only place where one store reads another, and it keeps each
+ * consumer from building the merge itself — which is exactly what happened: the
+ * map retired a point that the list showed as freshly updated.
+ * `latestUpdateFor` reads a prebuilt index, so nothing is walked.
  */
 export function reportFreshAt(report: Report): string {
   return newestIso(
@@ -292,13 +292,13 @@ export function setResourceCovered(
 }
 
 /**
- * Cambia el estado de todos los reportes de una zona a la vez.
+ * Changes the status of every report in an area at once.
  *
- * Comunitario, igual que «cubierto»: quien pasa por el punto sabe si está lleno
- * o si ya no reciben, y quien lo reportó hace tres horas ya no está ahí. El
- * riesgo de que alguien cierre un punto ajeno se acota en otro lado — el punto
- * no desaparece del mapa, solo cambia de forma y entra al banner, así que un
- * cierre falso es más visible, no menos.
+ * Communal, like «cubierto»: whoever walks past the point knows whether it is full
+ * or no longer receiving, and whoever reported it three hours ago is no longer
+ * there. The risk of someone closing another person's point is bounded elsewhere:
+ * the point does not vanish from the map, it only changes shape and enters the
+ * banner, so a false closure is more visible, not less.
  */
 export function setReportStatus(ids: string[], status: ReportStatus): void {
   const target = new Set(ids);

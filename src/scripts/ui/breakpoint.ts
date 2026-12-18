@@ -1,7 +1,7 @@
 /**
- * El único lugar donde vive el corte entre móvil y escritorio. Lo consultan el
- * sheet y el mapa, y `map.ts` no puede preguntárselo a `sheet.ts` porque el
- * sheet ya importa del mapa — de ahí que el media query viva acá, en `ui/`.
+ * The one place where the mobile/desktop cut lives. Used by the sheet and the
+ * map, and `map.ts` cannot ask `sheet.ts` because the sheet already imports
+ * from the map, hence the media query lives here, in `ui/`.
  */
 
 const mobile = window.matchMedia("(max-width: 1023px)");

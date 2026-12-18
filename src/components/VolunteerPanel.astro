@@ -126,10 +126,10 @@ const FIELD =
       Personas inscritas
     </h3>
 
-    <!-- Los chips salen apagados: una fila sin nada marcado no pide nada, y
-         tocar «Jurídica» deja las abogadas en vez de quitarlas. Marcado toma el
-         color que tiene en la tarjeta, así que la fila es también la leyenda de
-         la lista. El estado vive en `aria-pressed`. -->
+    <!-- Chips start off: a row with nothing marked asks for nothing, and tapping
+         "Jurídica" leaves the lawyers instead of removing them. Marked, it takes
+         the color it has on the card, so the row is also the list legend. State
+         lives in `aria-pressed`. -->
     <div id="volunteer-filter" class="mt-3 flex flex-wrap gap-2">
       {
         VOLUNTEER_KIND_CHIPS.map((chip) => (

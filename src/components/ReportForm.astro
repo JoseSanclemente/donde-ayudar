@@ -4,9 +4,9 @@ import ResourcePicker from "@/components/ResourcePicker.astro";
 ---
 
 <form id="report-form" novalidate class="space-y-5">
-  <!-- El nombre va primero, como en el formulario de acopios: es lo que quien
-       reporta tiene en la cabeza. La dirección es la que lleva hasta el punto,
-       así que es la obligatoria y la que encabeza el detalle. -->
+  <!-- The name goes first, as in the collection form: it is what the reporter has
+       in mind. The address is what leads to the point, so it is the required one
+       and heads the detail. -->
   <div>
     <label for="place-name" class="block text-sm font-medium text-slate-700">
       Nombre del lugar <span class="font-normal text-slate-500">(opcional)</span>
@@ -73,8 +73,8 @@ import ResourcePicker from "@/components/ResourcePicker.astro";
     </div>
     <p id="contact-error" class="mt-1 hidden text-xs font-medium text-red-600"></p>
 
-    <!-- Mismo aviso azul que en «¿Tienes algo para donar?»: publicar un teléfono
-         es la misma decisión en los dos formularios, así que se ve igual. -->
+    <!-- Same blue notice as in "¿Tienes algo para donar?": publishing a phone is
+         the same decision in both forms, so it looks the same. -->
     <div
       class="mt-2 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs font-medium text-blue-700"
     >
@@ -119,9 +119,9 @@ import ResourcePicker from "@/components/ResourcePicker.astro";
 </form>
 
 <style>
-  /* Sin texto no hay error que mostrar. `clearError` ya pone la clase `hidden`,
-     pero el hueco tampoco debe aparecer si alguna vez se vacía el párrafo sin
-     pasar por ahí — el margen de un error invisible se ve igual. */
+  /* No text means no error to show. `clearError` already sets the `hidden` class,
+     but the gap must not appear either if the paragraph is ever emptied without
+     going through it: the margin of an invisible error still shows. */
   #contact-error:empty {
     display: none;
   }

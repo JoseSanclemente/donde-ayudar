@@ -1,6 +1,6 @@
 /**
- * Los popups de Leaflet se arman como string, así que todo lo que venga de la
- * red o de un formulario pasa por acá antes de entrar al HTML.
+ * Leaflet popups are built as strings, so everything from the network or a
+ * form passes through here before entering the HTML.
  */
 export function escapeHtml(value: string): string {
   return value.replace(
@@ -22,12 +22,12 @@ const TRAILING_PUNCTUATION = /[.,;:!?)\]]+$/;
 const LINK_TEXT_MAX = 40;
 
 /**
- * Un texto libre con sus URLs vueltas enlaces. Escapa todo —los tramos de texto
- * y la URL— antes de armar el HTML, así que sirve para lo mismo que
- * `escapeHtml`: lo que viene de la red o de un formulario.
+ * Free text with its URLs turned into links. Escapes everything (the text runs
+ * and the URL) before building the HTML, so it serves the same purpose as
+ * `escapeHtml`: what comes from the network or a form.
  *
- * Quién decide si un texto merece enlaces no se resuelve acá: `ui/` no sabe de
- * dominio. Hoy `map.ts` lo llama solo sobre un punto curado.
+ * Who decides whether a text deserves links is not resolved here: `ui/` knows
+ * no domain. Today `map.ts` calls it only on a curated point.
  */
 export function linkifyHtml(value: string): string {
   let out = "";
@@ -45,9 +45,9 @@ export function linkifyHtml(value: string): string {
 }
 
 /**
- * El mismo texto sin URLs, cada una reducida a su host. Para la tarjeta de
- * compartir: un enlace en un PNG no se puede tocar, y `wrap()` deja pasar una
- * palabra más ancha que la caja, así que la URL cruda se sale del dibujo.
+ * The same text without URLs, each reduced to its host. For the share card: a
+ * link in a PNG cannot be tapped, and `wrap()` lets through a word wider than
+ * the box, so the raw URL spills out of the drawing.
  */
 export function stripUrls(value: string): string {
   return value
@@ -81,9 +81,9 @@ export const PHONE_ICON = `<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fil
 export const INSTAGRAM_ICON = `<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg>`;
 
 /**
- * Ruta en Google Maps hasta el punto exacto. Va por coordenadas y no por nombre
- * porque varias direcciones curadas son aproximadas ("Torre 2 piso 4") y una
- * búsqueda por texto aterrizaría en otra parte.
+ * Google Maps route to the exact point. By coordinates and not by name because
+ * several curated addresses are approximate ("Torre 2 piso 4") and a text
+ * search would land elsewhere.
  */
 export function directionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;

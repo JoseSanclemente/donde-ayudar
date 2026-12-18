@@ -1,13 +1,13 @@
 ---
 /**
- * El catálogo de insumos, categoría por categoría. Lo comparten el reporte de
- * una necesidad y el registro de un punto de acopio: uno pregunta qué falta y el
- * otro qué reciben, pero los dos nombran la misma cosa — y por eso se pueden
- * comparar ítem por ítem.
+ * The item catalog, category by category. Shared by the need report and the
+ * collection point registration: one asks what is missing and the other what
+ * they receive, but both name the same thing, so they can be compared item by
+ * item.
  *
- * Los ids llevan prefijo porque los dos formularios viven a la vez en el DOM,
- * escondido uno detrás de la otra pestaña. `createResourcePicker(prefix)` en
- * `src/scripts/features/resource-picker.ts` es la mitad de este componente.
+ * The ids carry a prefix because both forms live in the DOM at once, one hidden
+ * behind the other tab. `createResourcePicker(prefix)` in
+ * `src/scripts/features/resource-picker.ts` is half of this component.
  */
 import { CATEGORIES, CHIP_OFF } from "@/scripts/resources";
 
@@ -38,13 +38,13 @@ const { prefix, label, hint } = Astro.props;
             class={`flex cursor-pointer list-none items-center gap-2 px-3 py-2 pr-32 text-sm font-medium transition hover:brightness-95 ${category.chip}`}
           >
             <span class="caret opacity-60 transition-transform">▸</span>
-            {/* Más grande que el texto y sin encogerse: el emoji es lo que se
-                busca al recorrer la lista de un vistazo. */}
+            {/* Larger than the text and non-shrinking: the emoji is what the eye
+                seeks when scanning the list. */}
             <span class="shrink-0 text-lg leading-none">{category.emoji}</span>
             <span class="flex-1">{category.label}</span>
-            {/* Sin color propio, como el contador: el encabezado ya va tintado
-                con el de la categoría. Va dentro del `summary` para que se
-                alcance sin desplegar — que es justo de lo que se trata. */}
+            {/* No color of its own, like the counter: the header is already tinted
+                with the category's. Inside the `summary` so it is reachable
+                without expanding, which is the point. */}
             <span data-count={category.id} class="text-xs opacity-70">
               {category.items.length}
             </span>
@@ -94,9 +94,9 @@ const { prefix, label, hint } = Astro.props;
     transform: rotate(90deg);
   }
 
-  /* Sin texto no hay error que mostrar. `clearError` ya pone la clase `hidden`,
-     pero el hueco tampoco debe aparecer si alguna vez se vacía el párrafo sin
-     pasar por ahí — el margen de un error invisible se ve igual. */
+  /* No text means no error to show. `clearError` already sets the `hidden` class,
+     but the gap must not appear either if the paragraph is ever emptied without
+     going through it: the margin of an invisible error still shows. */
   p[id$="-resources-error"]:empty {
     display: none;
   }

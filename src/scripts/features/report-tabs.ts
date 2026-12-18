@@ -1,14 +1,14 @@
 import { $ } from "@/scripts/ui/dom";
 
 /**
- * Las dos pestañas de `ReportTabs.astro`: reportar una necesidad o registrar un
- * punto de acopio.
+ * The two tabs of `ReportTabs.astro`: report a need or register a collection
+ * point.
  *
- * Vive aparte de `sheet.ts` a propósito. Aquello gobierna qué panel del sheet se
- * ve; esto es estado de un solo panel, y meterlo allá obligaría a que el sheet
- * supiera de formularios. Lo único que sí importa afuera es el aviso: el pin
- * arrastrable y el modo «clic en el mapa» son únicos, así que el formulario que
- * se va tiene que soltarlos.
+ * Separate from `sheet.ts` on purpose. That governs which sheet panel shows; this
+ * is single-panel state, and putting it there would make the sheet know about
+ * forms. The only thing that matters outside is the notice: the draggable pin and
+ * the «click on the map» mode are unique, so the form that leaves must drop
+ * them.
  */
 
 export type ReportTab = "necesidad" | "acopio";

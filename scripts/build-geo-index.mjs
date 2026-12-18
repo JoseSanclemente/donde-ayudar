@@ -1,13 +1,13 @@
 /**
- * Descarga de OpenStreetMap la malla vial y las direcciones de Cali, y las
- * guarda en public/geo/ como índices compactos que la app carga una sola vez.
+ * Downloads Cali's street grid and addresses from OpenStreetMap and saves them
+ * in public/geo/ as compact indexes the app loads once.
  *
  *   node scripts/build-geo-index.mjs
  *
- * No corre en cada build: los datos de OSM cambian lento y la consulta tarda
- * ~90 s. Se ejecuta a mano cuando se quiera refrescar el índice.
+ * Not run on every build: OSM data changes slowly and the query takes ~90 s.
+ * Run by hand to refresh the index.
  *
- * Datos © colaboradores de OpenStreetMap, bajo ODbL.
+ * Data (c) OpenStreetMap contributors, ODbL.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
@@ -15,12 +15,11 @@ import { gzipSync } from "node:zlib";
 const ENDPOINT = "https://overpass-api.de/api/interpreter";
 
 /**
- * Relación de "Cali ciudad" — el casco urbano, sin los corregimientos rurales.
+ * Relation for "Cali ciudad": the urban area, without the rural districts.
  *
- * Acotar por bbox metía a Yumbo, que tiene su propia Calle 15 y su propia
- * Carrera 31: direcciones del todo válidas que caen a 10 km de las de Cali y
- * envenenan la desambiguación. Buscar el área por nombre agota el timeout;
- * por id tarda dos segundos.
+ * A bbox pulled in Yumbo, which has its own Calle 15 and Carrera 31: valid
+ * addresses 10 km from Cali's that poison disambiguation. Looking the area up
+ * by name times out; by id it takes two seconds.
  */
 const CALI = 8811628;
 const AREA = `rel(${CALI});map_to_area->.cali;`;

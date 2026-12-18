@@ -6,12 +6,11 @@ import { getUserId } from "@/scripts/data/session";
 import { fetchAll } from "@/scripts/data/fetch-all";
 
 /**
- * Novedades: la bitácora de la ciudad. Una línea corta, con hora, en orden.
+ * Updates: the city's logbook. One short line, with a time, in order.
  *
- * Es la forma en que la gente consume esto de verdad — sale de un grupo de
- * WhatsApp — y es lo que mantiene fresco un punto sin que nadie tenga que
- * volver a reportarlo. Sin `update` en la base a propósito: una bitácora que se
- * puede reescribir deja de ser bitácora.
+ * It is how people actually consume this — it comes from a WhatsApp group — and
+ * it keeps a point fresh without anyone re-reporting it. No `update` in the
+ * database on purpose: a logbook that can be rewritten stops being a logbook.
  */
 export type Update = {
   id: string;
@@ -75,8 +74,8 @@ export function getUpdatesFor(reportId: string): Update[] {
 }
 
 /**
- * Índice de la última novedad por punto. Se rearma en cada emisión y no en cada
- * consulta: la lista lo pregunta una vez por grupo en cada repintado.
+ * Index of the latest update per point. Rebuilt on each emission, not on each
+ * query: the list asks once per group on every repaint.
  */
 let latest = new Map<string, Update>();
 

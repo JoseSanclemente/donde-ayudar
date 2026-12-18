@@ -16,12 +16,12 @@ import { createChipGroup } from "@/scripts/ui/chip-group";
 import { $ } from "@/scripts/ui/dom";
 
 /**
- * Las casillas de `MapFilters.astro`.
+ * The checkboxes of `MapFilters.astro`.
  *
- * El estado vive acá y no en un store con emisor: nadie más lo consume. `map.ts`
- * se guarda lo que se le pasa y filtra por dentro, así que la lista y la capa de
- * puntos siguen sin enterarse — el filtro del mapa esconde pines, el de la lista
- * esconde tarjetas, y son dos ejes distintos.
+ * State lives here, not in an emitter store: nobody else consumes it. `map.ts`
+ * keeps what it is given and filters internally, so the list and the points layer
+ * stay unaware — the map filter hides pins, the list filter hides cards, two
+ * different axes.
  */
 
 const filter: MapFilter = {

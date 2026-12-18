@@ -1,17 +1,16 @@
 /**
- * Genera la imagen social (`public/og.png`) y los iconos PNG del manifest.
+ * Generates the social image (`public/og.png`) and the manifest PNG icons.
  *
  *   pnpm og
  *
- * No corre en cada build, a propósito. Rasterizar texto depende de las fuentes
- * instaladas en la máquina, y el contenedor de build de Netlify no tiene las
- * mismas que un escritorio: el título saldría corrido, con otra fuente o en
- * blanco, y nadie lo notaría hasta ver el enlace ya compartido en WhatsApp.
- * Se corre a mano, se mira el PNG, y el resultado se commitea a `public/`
- * — igual que `scripts/build-geo-index.mjs`.
+ * Deliberately not run on every build. Text rasterization depends on the
+ * machine's installed fonts, and the Netlify build container differs from a
+ * desktop: the title could shift, change font or go blank, unnoticed until the
+ * link is shared. Run by hand, check the PNG, and commit the result to
+ * `public/`, like `scripts/build-geo-index.mjs`.
  *
- * Si algún día esto tiene que correr en CI, hay que meter un .woff/.ttf al repo
- * y pasarlo por `font.fontFiles` en vez de depender de las fuentes del sistema.
+ * To run this in CI, commit a .woff/.ttf and pass it via `font.fontFiles`
+ * instead of relying on system fonts.
  */
 import { writeFile } from "node:fs/promises";
 import { Resvg } from "@resvg/resvg-js";
@@ -29,8 +28,8 @@ const SITE_NAME = "Dónde Ayudar";
 const FONTS = "Segoe UI, Inter, Helvetica Neue, Arial, sans-serif";
 
 /**
- * El marcador de reporte del mapa (`.pulse-marker` en global.css, congelado en
- * `public/favicon.svg`): anillo tenue, aro rojo, punto sólido.
+ * The map report marker (`.pulse-marker` in global.css, frozen in
+ * `public/favicon.svg`): faint ring, red ring, solid dot.
  */
 function marker(cx, cy, scale) {
   return `

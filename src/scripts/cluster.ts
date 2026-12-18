@@ -20,15 +20,15 @@ export type ReportGroup = {
   lat: number;
   lng: number;
   /**
-   * Lo más reciente que se sabe de la zona: un reporte nuevo, un estado tocado
-   * o una novedad escrita sobre cualquiera de sus reportes. Las tres cuentan
-   * como «alguien pasó por ahí», y es lo que decide si el punto sigue vivo.
+   * Latest known activity in the zone: a new report, a touched status or a
+   * note on any of its reports. All three count as "someone was here", and it
+   * decides whether the point stays alive.
    */
   latestAt: string;
   /**
-   * Estado de la zona: el del reporte cuyo estado se tocó de último. No es el
-   * «peor» de los estados a propósito — «saturado» y «urgente» se contradicen,
-   * y en una emergencia gana lo último que alguien vio en la calle.
+   * Zone status: that of the report whose status was touched last. Not the
+   * "worst" on purpose: "saturated" and "urgent" contradict each other, and in
+   * an emergency the last thing someone saw on the street wins.
    */
   status: ReportStatus;
 
@@ -54,9 +54,8 @@ export function distanceMeters(a: Coords, b: Coords): number {
 }
 
 /**
- * Agrupa por proximidad, recorriendo en el orden que llega del store
- * (más reciente primero). El primer reporte de cada grupo queda como `lead`,
- * así que un reporte recién creado siempre encabeza su grupo.
+ * Groups by proximity, walking in store order (newest first). The first
+ * report of each group is its `lead`, so a fresh report always heads its group.
  *
  * Retired reports (see `isRetired`) never make it into a group. This is the one
  * door every consumer of the store walks through — list, map, alert banner,

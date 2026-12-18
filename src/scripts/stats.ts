@@ -1,14 +1,15 @@
 /**
- * Las cifras de la emergencia: qué número existe, cómo se llama y en qué orden
- * va.
+ * The emergency figures: which number exists, what it is called and in what
+ * order.
  *
- * Vive acá y no en la feature por lo mismo que `resources.ts`, `volunteers.ts` y
- * `pets-filter.ts`: el catálogo es del repo, no de la base. Una fila de `stats`
- * guarda un objeto con las llaves que la fuente publicó ese día, y esta lista es
- * la que decide cuáles se pintan, con qué etiqueta y en qué orden. Agregar una
- * cifra es una entrada acá más la llave en el SQL — sin migración.
+ * Lives here and not in the feature for the same reason as `resources.ts`,
+ * `volunteers.ts` and `pets-filter.ts`: the catalog belongs to the repo, not
+ * the database. A `stats` row stores an object with the keys the source
+ * published that day, and this list decides which are painted, with what label
+ * and in what order. Adding a figure is one entry here plus the key in the SQL,
+ * no migration.
  *
- * Sin Supabase y sin DOM.
+ * No Supabase, no DOM.
  */
 
 export type Snapshot = {
@@ -26,22 +27,22 @@ export type Figure = {
   id: string;
   label: string;
   /**
-   * Las seis que van grandes. El resto va en una lista compacta debajo: una
-   * tarjeta con dieciocho números del mismo tamaño no dice cuál importa.
+   * The six shown large. The rest go in a compact list below: a card with
+   * eighteen same-size numbers does not say which one matters.
    */
   headline: boolean;
   /**
-   * Desglose por departamento. Es también cómo la tienda encuentra el corte que
-   * lo trae: el balance más reciente no publica desglose y el del 13 de agosto
-   * sí, así que los dos bloques salen de filas distintas y cada uno lleva su
-   * propia fecha.
+   * Breakdown by department. It is also how the store finds the cut that
+   * carries it: the latest balance publishes no breakdown and the August 13
+   * one does, so the two blocks come from different rows and each carries its
+   * own date.
    */
   departmental: boolean;
 };
 
 /**
- * El orden es el de la tarjeta. Primero la gente y después las cosas, que es el
- * orden en que se leen: un muerto no es un dato del mismo tipo que un acueducto.
+ * The order is the card's. People first and then things, which is the order
+ * they are read in: a death is not the same kind of datum as an aqueduct.
  */
 export const FIGURES: Figure[] = [
   {
@@ -191,11 +192,12 @@ export function hasDepartmental(snapshot: Snapshot): boolean {
 }
 
 /**
- * Las cifras del corte que este catálogo sabe nombrar, en el orden de `FIGURES`.
+ * The figures of the cut that this catalog knows how to name, in `FIGURES`
+ * order.
  *
- * Lo que el corte no trajo se salta y lo que no está en el catálogo se ignora:
- * un balance con una llave nueva no puede romper la tarjeta, igual que una
- * columna nueva no invalida una fila en `data/centers.ts`.
+ * What the cut did not bring is skipped and what is not in the catalog is
+ * ignored: a balance with a new key cannot break the card, just as a new column
+ * does not invalidate a row in `data/centers.ts`.
  */
 export function readFigures(
   snapshot: Snapshot,

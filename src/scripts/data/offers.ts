@@ -7,13 +7,13 @@ import { getUserId } from "@/scripts/data/session";
 import { fetchAll } from "@/scripts/data/fetch-all";
 
 /**
- * Ofertas: lo que alguien tiene a mano y todavía no sabe adónde llevar — una
- * retroexcavadora, una camioneta, veinte colchonetas.
+ * Offers: what someone has on hand and does not yet know where to take — an
+ * excavator, a pickup, twenty mats.
  *
- * Es el reverso del reporte: el reporte dice qué falta en un punto, la oferta
- * dice qué sobra en la ciudad. Asignarla a un punto es comunitario (va por el
- * RPC `assign_offer`), porque quien coordina en la calle casi nunca es quien
- * publicó la máquina.
+ * The reverse of a report: a report says what a point lacks, an offer says what
+ * the city has to spare. Assigning one to a point is communal (via the
+ * `assign_offer` RPC), because whoever coordinates on the street is rarely the
+ * one who posted the machine.
  */
 export type Offer = {
   id: string;
@@ -92,8 +92,8 @@ function fromRow(row: Row): Offer {
 }
 
 /**
- * Sin despachar primero, y dentro de cada bloque lo más reciente arriba: lo que
- * hay que mover es lo que todavía no tiene destino.
+ * Undispatched first, and within each block newest on top: what needs moving is
+ * what still has no destination.
  *
  * A finished offer sinks below both blocks. It is kept in the list — anyone can
  * untick it, and something that disappeared could not be corrected — but it is
@@ -200,10 +200,10 @@ export function removeOffer(id: string): void {
 }
 
 /**
- * Manda una oferta a un punto, o la devuelve a la bolsa con `null`.
+ * Sends an offer to a point, or returns it to the pool with `null`.
  *
- * No hay policy de UPDATE en la tabla: un UPDATE abierto dejaría reescribir el
- * teléfono de otro, así que solo estas dos columnas se mueven, y por RPC.
+ * There is no UPDATE policy on the table: an open UPDATE would let anyone rewrite
+ * another person's phone, so only these two columns move, and via RPC.
  */
 export function assignOffer(id: string, reportId: string | null): void {
   const previous = cache.find((offer) => offer.id === id);

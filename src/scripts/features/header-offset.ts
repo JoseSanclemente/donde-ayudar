@@ -1,13 +1,12 @@
 import { $ } from "@/scripts/ui/dom";
 
 /**
- * Publica la altura real del header en `--header-h`.
+ * Publishes the header's real height as `--header-h`.
  *
- * En móvil el header flota sobre el mapa, que ocupa la pantalla entera: nadie
- * reserva ese espacio, así que los controles de Leaflet se bajan a mano desde
- * el CSS. Un valor fijo se quedaba corto en cuanto el header crecía —el área
- * segura del notch, el aviso de puntos saturados o el título partido en dos
- * líneas—, y los botones de zoom terminaban debajo de la franja blanca.
+ * On mobile the header floats over the full-screen map: nobody reserves that
+ * space, so Leaflet's controls are pushed down by hand from CSS. A fixed value
+ * fell short once the header grew — notch safe area, the saturated-points notice,
+ * or a two-line title — and the zoom buttons ended up under the white strip.
  */
 export function initHeaderOffset(): void {
   const header = $<HTMLElement>("site-header");

@@ -1,22 +1,22 @@
 /**
- * Convierte la lista de edificaciones reportadas en las zonas que pinta el mapa.
+ * Turns the list of reported buildings into the zones the map draws.
  *
  *   node scripts/build-affected-zones.mjs
  *
- * Lee `data/affected-addresses.txt`, ubica cada dirección, funde las cercanas y
- * escribe `public/geo/affected-zones.json`.
+ * Reads `data/affected-addresses.txt`, locates each address, merges nearby ones
+ * and writes `public/geo/affected-zones.json`.
  *
- * No corre en el build, a propósito: publicar no puede depender de que
- * Nominatim conteste, y el resultado se revisa a ojo contra el mapa fuente
- * antes de comitearlo.
+ * Deliberately not run in the build: publishing must not depend on Nominatim
+ * answering, and the result is checked by eye against the source map before
+ * committing.
  *
- * El paso de fundir no es una optimización — es lo que hace publicable el dato.
- * La fuente advierte que estar en el mapa no implica daño estructural, y un
- * punto por dirección diría exactamente eso de un edificio concreto. Por lo
- * mismo el centroide sale redondeado a tres decimales: de un círculo publicado
- * no se puede volver a la dirección que lo originó.
+ * Merging is not an optimization, it is what makes the data publishable. The
+ * source warns that being on the map does not imply structural damage, and one
+ * point per address would say exactly that about a specific building. For the
+ * same reason the centroid is rounded to three decimals: a published circle
+ * cannot be traced back to its address.
  *
- * Datos © colaboradores de OpenStreetMap, bajo ODbL.
+ * Data (c) OpenStreetMap contributors, ODbL.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { registerHooks } from "node:module";
@@ -49,41 +49,39 @@ const MIN_INTERVAL_MS = 1100;
 
 const CLUSTER_M = 500;
 /**
- * Ninguna zona baja de acá.
+ * No zone goes below this.
  *
- * Es el número que decide si esto es un mapa de zonas o de edificios. Con 250 m
- * un reporte suelto quedaba en un círculo del tamaño de dos cuadras, centrado en
- * la dirección: el redondeo del centroide deja de servir de nada si el radio es
- * tan chico como el error que introduce. A 400 m el punto puede estar en
- * cualquier parte del círculo, que es lo que la fuente dice de él.
+ * This number decides whether this is a map of zones or of buildings. At 250 m a
+ * lone report was a two-block circle centered on the address: centroid rounding
+ * is pointless if the radius is as small as the error it adds. At 400 m the
+ * point can be anywhere in the circle, which is what the source says about it.
  */
 const MIN_RADIUS_M = 400;
 
 const PADDING_M = 150;
 /**
- * Dos zonas que se llaman igual y están a menos de esto son una sola.
+ * Two zones with the same label closer than this are one.
  *
- * La distancia sola no basta para decidir un grupo: El Refugio quedaba en dos
- * círculos a 612 m, superpuestos en pantalla y con la misma etiqueta, así que
- * tocar uno u otro contestaba «El Refugio · 1 reporte» dos veces. Si el barrio
- * es el mismo, la zona es la misma; subir `CLUSTER_M` hasta juntarlos, en
- * cambio, fundía medio centro de la ciudad en un solo borrón.
+ * Distance alone is not enough: El Refugio came out as two circles 612 m apart,
+ * overlapping on screen with the same label, so tapping either answered
+ * "El Refugio · 1 reporte" twice. Same neighborhood means same zone; raising
+ * `CLUSTER_M` to join them merged half the city center into one blob.
  */
 const MERGE_LABEL_M = 1200;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Una entrada por línea, campos separados por `|`:
+ * One entry per line, fields separated by `|`:
  *
  *   A12 | Carrera 39 # 4-21 | colapso | San Fernando | 3.421,-76.545
  *
- * El sector es opcional y se escribe a mano: derivarlo de la geocodificación
- * pondría un nombre de barrio equivocado sobre un dato que ya viene con
- * advertencias. La coordenada también es opcional y manda sobre todo lo demás.
+ * The sector is optional and hand-written: deriving it from geocoding could put
+ * a wrong neighborhood name on data that already carries caveats. The
+ * coordinate is also optional and overrides everything else.
  *
- * El `#` corta comentario en los dos últimos campos y no en la dirección, donde
- * es parte de la nomenclatura.
+ * `#` starts a comment in the last two fields but not in the address, where it
+ * is part of the street notation.
  */
 const uncomment = (field) => field.split("#")[0].trim();
 
@@ -129,8 +127,8 @@ async function readSource() {
 }
 
 /**
- * El índice que `geo-index.ts` arma en el navegador, pero desde disco: allá se
- * pide por HTTP con una ruta absoluta que en Node no existe.
+ * The index `geo-index.ts` builds in the browser, but from disk: there it is
+ * fetched over HTTP with an absolute path that does not exist in Node.
  */
 async function loadStreetIndex() {
   const index = new Map();
@@ -144,9 +142,9 @@ async function loadStreetIndex() {
 }
 
 /**
- * `locateStreet` no es un nivel a propósito: devuelve el punto medio de la vía
- * en toda la ciudad, y dentro de un círculo de 250 m eso pone una zona en
- * cuadras que no reportaron nada. Acá o hay esquina o se pregunta afuera.
+ * `locateStreet` is not a level on purpose: it returns the midpoint of the
+ * street across the whole city, which puts a zone on blocks that reported
+ * nothing. Here it is either a corner or the caller asks elsewhere.
  */
 function fromGrid(address, streets) {
   const parsed = parseAddress(address);
@@ -195,9 +193,9 @@ async function fromNominatim(query) {
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /**
- * Enlace simple: una entrada entra al grupo si está a menos de `CLUSTER_M` de
- * cualquiera de sus miembros, no del centro. Así una hilera de reportes a lo
- * largo de una avenida queda en una sola zona en vez de partirse en tres.
+ * Single linkage: an entry joins a group if it is within `CLUSTER_M` of any
+ * member, not the center, so a row of reports along an avenue stays one zone
+ * instead of splitting in three.
  */
 function cluster(points) {
   const groups = [];
@@ -226,11 +224,11 @@ function cluster(points) {
 }
 
 /**
- * Cómo se llama la zona. Los sectores los ponen las entradas, nunca el script.
+ * The zone label. Sectors come from the entries, never from the script.
  *
- * Se nombran hasta dos y el resto queda en «y alrededores»: una zona que se come
- * tres barrios tiene que decirlo, y quedarse con el mayoritario esconde
- * justamente el barrio que alguien está buscando.
+ * Up to two are named and the rest become "y alrededores": a zone covering three
+ * neighborhoods must say so, and keeping only the majority hides the one someone
+ * is looking for.
  */
 function labelOf(group) {
   const counts = new Map();

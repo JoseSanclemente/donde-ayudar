@@ -1,11 +1,10 @@
 /**
- * Catálogo de estados de un punto. Vive aparte de `resources.ts` porque no es
- * una necesidad sino una condición del sitio: si se puede llegar, si urge, si
- * ya no reciben a nadie.
+ * Catalog of a point's statuses. Lives apart from `resources.ts` because it is
+ * not a need but a condition of the site: whether it can be reached, whether
+ * it is urgent, whether they no longer receive anyone.
  *
- * Las clases de Tailwind van literales, igual que en `resources.ts`: el escáner
- * lee estos archivos como texto plano y cualquier interpolación se queda sin
- * compilar.
+ * Tailwind classes are literal, as in `resources.ts`: the scanner reads these
+ * files as plain text and any interpolation goes uncompiled.
  */
 
 import { ARCHIVE } from "@/consts";
@@ -22,9 +21,9 @@ export type StatusInfo = {
 
   card: string;
   /**
-   * `true` = no te desplaces sin confirmar. Es lo que arma el banner y lo que
-   * apaga el marcador: un punto saturado sigue en el mapa, pero deja de pedir
-   * gente.
+   * `true` = do not travel without confirming. It builds the banner and turns
+   * the marker off: a saturated point stays on the map but stops asking for
+   * people.
    */
   bloqueado: boolean;
 };
@@ -79,12 +78,12 @@ export function isBlocked(id: string): boolean {
 }
 
 /**
- * Lo que se pinta en el mapa. Un solo valor y no cinco clases que se pisan.
+ * What is painted on the map. A single value and not five clashing classes.
  *
- * La precedencia dice qué gana cuando varias cosas son ciertas a la vez:
- * «cerrado» tapa todo lo demás porque llegar allá es perder el viaje, y
- * «cubierto» pesa más que «urgente» porque un urgente ya resuelto no debe
- * seguir llamando gente.
+ * Precedence says what wins when several things are true at once: "closed"
+ * covers everything else because getting there is a wasted trip, and "covered"
+ * outweighs "urgent" because an already-resolved urgent point must not keep
+ * calling people.
  */
 export type MarkerEstado = ReportStatus | "cubierto";
 

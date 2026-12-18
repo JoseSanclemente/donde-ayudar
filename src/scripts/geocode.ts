@@ -1,26 +1,23 @@
 /**
- * Resuelve una dirección a un punto, en cuatro niveles: gana el primero que
- * responda.
+ * Resolves an address to a point in four tiers: the first to answer wins.
  *
- *   1. índice local de direcciones — el edificio está mapeado en OSM (raro:
- *      son 1.086 en toda la ciudad, ~0,1%)
- *   2. cálculo sobre la malla vial — la nomenclatura ya dice dónde cae el punto
- *   3. Nominatim — para lo que se busca por nombre ("Hospital Universitario")
- *   4. clic en el mapa — lo resuelve la persona, en `app.ts`
+ *   1. local address index: the building is mapped in OSM (rare: 1,086 in the
+ *      whole city, ~0.1%)
+ *   2. street-grid computation: the nomenclature says where the point falls
+ *   3. Nominatim: for things searched by name ("Hospital Universitario")
+ *   4. map click: the person resolves it, in `app.ts`
  *
- * Los niveles 1 y 2 no tocan la red: leen los índices de `public/geo/`. Y son
- * de Cali nada más — el índice y la malla vial se construyen con los datos de
- * la ciudad. Por eso, cuando la dirección nombra otro municipio
- * (`namesAnotherCity`), la cascada se los salta: la nomenclatura de Yumbo
- * parsea igual de bien que la de Cali y resolverla contra la malla de Cali no
- * falla, devuelve un punto de Cali.
+ * Tiers 1 and 2 touch no network: they read the indexes in `public/geo/`. And
+ * they cover Cali only. So when the address names another municipality
+ * (`namesAnotherCity`), the cascade skips them: Yumbo nomenclature parses as
+ * well as Cali's and resolving it against the Cali grid does not fail, it
+ * returns a Cali point.
  *
- * El nivel 3 se pregunta dos veces, una sesgada a Cali y otra al país entero.
- * Gana la primera que responda algo, y el orden lo decide esa misma cola de la
- * dirección. Se pregunta dos veces porque un lugar escrito por nombre —"Lomitas,
- * La Cumbre"— no deja cola que leer, y con "Cali" pegado detrás Nominatim
- * devuelve cero: el cero es la señal. Si ninguna de las dos encuentra la placa
- * queda el clic en el mapa, que de todos modos es la vía recomendada.
+ * Tier 3 is asked twice, once biased to Cali and once to the whole country.
+ * The first to return anything wins, and the address tail decides the order.
+ * Twice because a place written by name ("Lomitas, La Cumbre") leaves no tail
+ * to read, and with "Cali" appended Nominatim returns zero: zero is the signal.
+ * If neither finds the plate, the map click remains, the recommended path anyway.
  */
 import {
   namesAnotherCity,
@@ -41,9 +38,9 @@ export type GeocodeResult = {
   lat: number;
   lng: number;
   /**
-   * "exacta"     = el edificio está en OSM.
-   * "calculada"  = punto deducido de la esquina y los metros de la placa.
-   * "aproximada" = solo se pudo ubicar la vía.
+   * "exacta"     = the building is in OSM.
+   * "calculada"  = point deduced from the corner and the plate meters.
+   * "aproximada" = only the street could be located.
    */
   precision: "exacta" | "calculada" | "aproximada";
 };
@@ -151,12 +148,12 @@ function shortLabel(item: NominatimItem): { label: string; detail: string } {
 }
 
 /**
- * Espera el turno que la política de uso de Nominatim exige.
+ * Waits the turn that Nominatim's usage policy requires.
  *
- * La cola es lo que hace que el freno sea un freno: leyendo `lastRequestAt` a
- * secas, dos llamadas que empiezan a la vez —buscar mientras el reverso todavía
- * no vuelve— calculan la misma espera y salen juntas. La sanción por pasarse es
- * un bloqueo por IP, y la IP es la de quien está mirando el mapa.
+ * The queue is what makes the throttle a throttle: reading `lastRequestAt` bare,
+ * two calls that start together (searching while the reverse lookup has not
+ * returned) compute the same wait and leave together. The penalty is an IP
+ * ban, and the IP is the one of whoever is viewing the map.
  */
 let queue: Promise<void> = Promise.resolve();
 
@@ -217,16 +214,16 @@ function toResults(items: NominatimItem[]): GeocodeResult[] {
 const MAX_NAME = 120;
 
 /**
- * La dirección de un punto, para rellenar el campo cuando quien reporta usa su
- * ubicación. Solo Nominatim: los índices locales van en el sentido contrario
- * —de una placa a un punto— y darles la vuelta pide otra estructura.
+ * The address of a point, to fill the field when the reporter uses their
+ * location. Nominatim only: the local indexes go the other way (plate to
+ * point) and reversing them needs another structure.
  *
- * OSM tiene poco edificio residencial en Cali, así que muchas veces vuelve solo
- * la vía. Sirve igual: el punto ya quedó fijado por GPS, que es lo que lleva a
- * alguien hasta allá, y el texto queda editable para quien lo escriba mejor.
+ * OSM has few residential buildings in Cali, so often only the street comes
+ * back. Still fine: the GPS already fixed the point, and the text stays
+ * editable.
  *
- * Nunca lanza: quien la llama ya tiene las coordenadas y no puede quedarse sin
- * formulario porque la red falle.
+ * Never throws: the caller already has the coordinates and cannot be left
+ * without a form because the network fails.
  */
 export async function reverseGeocode(
   coords: { lat: number; lng: number },

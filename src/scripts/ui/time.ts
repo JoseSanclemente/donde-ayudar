@@ -11,12 +11,12 @@ export function relativeTime(iso: string): string {
 }
 
 /**
- * Igual que `relativeTime`, pero con segundos en el primer minuto.
+ * Same as `relativeTime`, but with seconds in the first minute.
  *
- * `relativeTime` redondea a minutos y devuelve «este minuto», que para un
- * reporte de hace rato está bien y para un contador de frescura no: quien mira
- * la insignia después de recargar quiere ver que el número corre. Se acota a un
- * segundo hacia abajo — «hace 0 segundos» se lee como un error.
+ * `relativeTime` rounds to minutes and returns "este minuto", fine for a report
+ * from a while ago but not for a freshness counter: whoever looks at the badge
+ * after reloading wants to see the number run. Floored to one second, since
+ * "hace 0 segundos" reads as an error.
  */
 export function relativeTimeExact(iso: string): string {
   const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
@@ -30,15 +30,16 @@ export function relativeTimeExact(iso: string): string {
 }
 
 /**
- * La fecha y la hora, escritas. Es la única función de este archivo que no
- * cuenta hacia atrás, y existe por una sola cosa: el corte de un balance
- * oficial.
+ * The date and time, written out. The only function in this file that does not
+ * count backwards, and it exists for one reason: the cut of an official
+ * balance.
  *
- * Todo lo demás acá es relativo porque todo lo demás es del sitio — un reporte
- * de hace tres horas, un punto que nadie confirma desde ayer. Una cifra citada
- * no: «hace 2 días» no se puede comparar contra el boletín de la fuente ni
- * contra otro corte, y esos números se leen justamente para compararlos. La hora
- * va incluida porque la UNGRD publica más de un balance el mismo día.
+ * Everything else here is relative because everything else belongs to the site:
+ * a report from three hours ago, a point nobody has confirmed since yesterday.
+ * A quoted figure is different: "hace 2 días" cannot be compared against the
+ * source's bulletin or another cut, and those numbers are read precisely to
+ * compare them. The time is included because the UNGRD publishes more than one
+ * balance the same day.
  */
 export function absoluteTime(iso: string): string {
   return new Intl.DateTimeFormat("es-CO", {
@@ -51,9 +52,9 @@ export function absoluteTime(iso: string): string {
 }
 
 /**
- * A partir de acá el dato deja de ser confiable. Seis horas es una guardia
- * completa: en una emergencia el sitio ya cambió de manos, de necesidades y a
- * veces de estado sin que nadie lo haya tocado en la página.
+ * From here on the data stops being reliable. Six hours is a full shift: in an
+ * emergency the site has already changed hands, needs and sometimes status
+ * without anyone touching it on the page.
  */
 export const STALE_HOURS = 6;
 
@@ -67,8 +68,8 @@ export function isStale(iso: string): boolean {
 }
 
 /**
- * Cuánto dura «recién llegado». Una hora es lo que separa lo que pasó mientras
- * alguien tenía la página abierta de lo que ya estaba cuando llegó.
+ * How long "just arrived" lasts. One hour separates what happened while someone
+ * had the page open from what was already there when they arrived.
  */
 export const FRESH_HOURS = 1;
 
@@ -86,13 +87,13 @@ export function newestIso(...dates: Array<string | null | undefined>): string {
 }
 
 /**
- * Repinta los `[data-time]` cada minuto sin rearmar la lista. Un «hace 2
- * minutos» que se queda congelado media hora es peor que no mostrar nada: dice
- * que el dato está fresco cuando ya no lo está.
+ * Repaints the `[data-time]` every minute without rebuilding the list. A "hace
+ * 2 minutos" frozen for half an hour is worse than showing nothing: it says
+ * the data is fresh when it no longer is.
  *
- * En la misma pasada apaga los `[data-fresh]`, los avisos de «recién llegado»:
- * son el mismo reloj, y sin esto un punto se quedaría encendido toda la tarde
- * en una pestaña que nadie volvió a tocar.
+ * In the same pass it turns off the `[data-fresh]`, the "just arrived" notices:
+ * same clock, and without this a point would stay lit all afternoon in a tab
+ * nobody touched again.
  */
 export function startTimeTicker(): void {
   setInterval(() => {

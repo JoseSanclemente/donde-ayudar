@@ -97,14 +97,14 @@ export function initReportList(): void {
   }
 
   /**
-   * El estado es comunitario: lo cambia cualquiera, no solo quien reportó.
+   * Status is communal: anyone changes it, not only the reporter.
    *
-   * Va como `<select>` y no como cuatro chips porque la lista ya está llena de
-   * chips que significan otra cosa (recursos), y porque en móvil el selector
-   * nativo es una sola línea en vez de cuatro botones que empujan la tarjeta.
+   * A `<select>` and not four chips because the list is already full of chips that
+   * mean something else (resources), and because on mobile the native selector is a
+   * single line instead of four buttons pushing the card.
    *
-   * Mismo armado que `statusSelectHtml`, en elementos y una talla más chica: una
-   * tarjeta de la lista no es el encabezado de un popup.
+   * Same build as `statusSelectHtml`, in elements and one size smaller: a list card
+   * is not a popup header.
    */
   function buildStatusChip(group: ReportGroup): HTMLSpanElement {
     const info = statusInfo(group.status);
@@ -139,9 +139,9 @@ export function initReportList(): void {
   }
 
   /**
-   * Las notas libres de la zona, la más reciente primero y máximo dos: son lo
-   * que no cabe en el catálogo de recursos y suelen contradecirlo («ya no más
-   * agua»), así que van pegadas a los chips y no escondidas en el detalle.
+   * The zone's free notes, newest first and at most two: they are what does not fit
+   * the resource catalog and often contradicts it («ya no más agua»), so they sit
+   * next to the chips, not hidden in the detail.
    */
   function buildGroupNotes(group: ReportGroup): HTMLDivElement | null {
     const notes = group.reports
@@ -162,12 +162,12 @@ export function initReportList(): void {
   }
 
   /**
-   * Contactos publicados por quien reportó. Públicos y opcionales.
+   * Contacts published by the reporter. Public and optional.
    *
-   * Con teléfono va el mismo CTA verde de la ayuda disponible: confirmar antes
-   * de desplazarse es el consejo que repite toda la página, y el número escrito
-   * en texto chiquito lo deja en manos de quien sepa copiarlo. Sin teléfono
-   * queda el nombre suelto — no hay nada que tocar.
+   * With a phone it gets the same green CTA as available help: confirming before
+   * travelling is the advice the whole page repeats, and a number in tiny text
+   * leaves it to whoever can copy it. Without a phone only the name remains —
+   * nothing to tap.
    */
   function buildGroupContacts(group: ReportGroup): HTMLDivElement | null {
     const contacts = group.reports.filter((r) => r.contactName).slice(0, 2);

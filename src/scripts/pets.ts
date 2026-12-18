@@ -12,9 +12,9 @@ import { startTimeTicker } from "@/scripts/ui/time";
 import { showToast } from "@/scripts/ui/toast";
 
 /**
- * El arranque de `/mascotas`, el gemelo de `app.ts` para la otra página. Nada
- * de acá toca el mapa, así que Leaflet, la malla vial y los otros cinco stores
- * no entran a este bundle.
+ * The `/mascotas` boot, the twin of `app.ts` for the other page. Nothing here
+ * touches the map, so Leaflet, the street grid and the other five stores stay
+ * out of this bundle.
  */
 
 initPetSheet();
@@ -31,13 +31,12 @@ onError(showToast);
 void initPetsData();
 
 /**
- * Quien llega desde el WhatsApp de una tanda trae en la dirección el código de
- * la mascota por la que escribe (`/mascotas?mascota=ROYI-00012`). Como el filtro
- * con `lugar`: se lee al arrancar y solo se atiende cuando el store dice
- * `ready` —antes no hay a quién buscar—, y se borra de la barra con
- * `replaceState`, porque llegar desde un mensaje no es una página que alguien
- * navegó. La cuadrícula y el filtro no se conocen entre sí; atarlos es el
- * trabajo del arranque.
+ * Whoever arrives from a batch's WhatsApp carries the pet code in the URL
+ * (`/mascotas?mascota=ROYI-00012`). Like the `lugar` filter: read at boot and
+ * handled only once the store says `ready` (before that there is nobody to
+ * find), and removed from the bar with `replaceState`, because arriving from a
+ * message is not a page someone navigated. The grid and the filter do not know
+ * each other; tying them is the boot's job.
  */
 function openPetFromUrl(pets: PetsGrid): void {
   const code = new URLSearchParams(location.search).get(PET_PARAM)?.trim();

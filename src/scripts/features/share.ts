@@ -3,23 +3,23 @@ import { getShareCard } from "@/scripts/map";
 import { showToast } from "@/scripts/ui/toast";
 
 /**
- * El dibujante de la tarjeta se pide al primer toque de «Compartir», no en el
- * arranque: es un renderizador de canvas de 20 kB que la primera pantalla no
- * usa. El `import()` se resuelve una sola vez —el módulo queda en la caché de
- * módulos— y no cambia la forma de la operación: entre el clic y la hoja nativa
- * ya se esperaba a que se bajaran las teselas del recorte.
+ * The card renderer loads on the first tap of «Compartir», not at boot: it is a
+ * 20 kB canvas renderer the first screen does not use. The `import()` resolves
+ * once — the module stays in the module cache — and does not change the shape of
+ * the operation: between the click and the native sheet the cropped tiles were
+ * already being awaited.
  */
 const loadRenderer = () => import("@/scripts/share-card");
 
 /**
- * El botón de compartir del detalle de un marcador: dibuja la imagen del punto
- * y la entrega al sistema. En móvil eso es la hoja nativa —WhatsApp, Instagram,
- * Telegram— con el PNG adjunto; en escritorio casi ningún navegador comparte
- * archivos, así que se descarga y se copia el enlace del sitio.
+ * The share button of a marker's detail: draws the point's image and hands it to
+ * the system. On mobile that is the native sheet — WhatsApp, Instagram, Telegram
+ * — with the PNG attached; on desktop almost no browser shares files, so it
+ * downloads and copies the site link.
  *
- * Listener delegado en `document`, por lo mismo que `marker-actions.ts`: el
- * popup y el bottom sheet se rehacen enteros en cada emisión del store, y un
- * listener pegado al nodo habría que volver a pegarlo en cada tick.
+ * Delegated listener on `document`, for the same reason as `marker-actions.ts`:
+ * the popup and bottom sheet are rebuilt whole on each store emission, and a
+ * listener on the node would have to be reattached every tick.
  */
 export function initShare(): void {
   const warmed = new Set<string>();

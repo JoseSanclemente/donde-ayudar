@@ -1,6 +1,6 @@
 /**
- * El patrón «Set de listeners + función para desuscribirse», escrito una vez.
- * Cada store lo usa para sus propios eventos en vez de repetir el Set.
+ * The «listener Set + unsubscribe function» pattern, written once.
+ * Each store uses it for its own events instead of repeating the Set.
  */
 export function createEmitter<T>(): {
   emit(value: T): void;

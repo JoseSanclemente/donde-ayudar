@@ -3,10 +3,10 @@ import { closeDetailPanel, openDetailPanel } from "@/scripts/sheet";
 import { $ } from "@/scripts/ui/dom";
 
 /**
- * El detalle de un punto en móvil. La burbuja de Leaflet queda debajo del header
- * y de los botones flotantes en una pantalla de teléfono, así que tocar un
- * marcador sube el bottom sheet con el mismo contenido del popup — el mapa lo
- * manda ya armado, acá solo se le busca envase.
+ * A point's detail on mobile. Leaflet's bubble ends up under the header and the
+ * floating buttons on a phone screen, so tapping a marker raises the bottom sheet
+ * with the same content as the popup — the map sends it already built, here it
+ * only finds a container.
  */
 export function initMarkerSheet(): void {
   const body = $<HTMLDivElement>("detail-body");

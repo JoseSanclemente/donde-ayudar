@@ -7,10 +7,10 @@ export const reportError = errors.emit;
 export const onError = errors.on;
 
 /**
- * `22023` lo levantan nuestras funciones y triggers: los mensajes ya están en
- * español, son cortos y no filtran nada. Mostrarlos tal cual es la diferencia
- * entre «espera un minuto» y un «no se pudo guardar» que invita a reintentar en
- * bucle. Cualquier otro código es ruido de Postgres y se traduce al genérico.
+ * `22023` is raised by our own functions and triggers: the messages are already in
+ * Spanish, short and leak nothing. Showing them as-is is the difference between
+ * «wait a minute» and a «could not save» that invites retrying in a loop. Any other
+ * code is Postgres noise and maps to the generic message.
  */
 export function errorMessage(
   error: { code?: string; message?: string } | null,

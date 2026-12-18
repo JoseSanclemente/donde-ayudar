@@ -1,19 +1,19 @@
 ---
 /**
- * Puntos de acopio que dejaron de confirmarse, encima del formulario de acopio.
+ * Collection points that stopped being confirmed, above the collection form.
  *
- * El gemelo de `ReportHistory.astro` para la otra mitad del mapa: un acopio de
- * la comunidad que nadie toca en 24 horas se pinta gris, pero la fila sigue en
- * la base con su nombre, su dirección, su horario, lo que recibía y su contacto.
- * Quien pasa por la bodega al otro día toca la tarjeta y ya no escribe nada de
- * eso otra vez.
+ * The twin of `ReportHistory.astro` for the other half of the map: a community
+ * collection point nobody touches in 24 hours turns gray, but the row stays in
+ * the database with its name, address, hours, what it received and its contact.
+ * Whoever passes by the warehouse the next day taps the card and writes none of
+ * that again.
  *
- * Publicar desde acá no revive el punto viejo — eso es el botón del popup en el
- * mapa—, crea uno nuevo, y por eso lo dice la tarjeta.
+ * Publishing from here does not revive the old point (that is the popup button
+ * on the map): it creates a new one, and the card says so.
  *
- * Plegado con `<details>` y sin JavaScript, igual que el historial de reportes:
- * es un atajo para quien reconoce el sitio en la lista, así que arranca cerrado
- * y no le quita la primera pantalla al nombre del punto.
+ * Folded with `<details>` and no JavaScript, like the report history: a
+ * shortcut for whoever recognizes the place in the list, so it starts closed
+ * and does not take the first screen from the point's name.
  */
 ---
 
@@ -37,8 +37,8 @@
     </p>
     <ul id="center-history-list" class="mt-2.5 space-y-2"></ul>
 
-    <!-- La lista arranca en una tanda: son decenas de puntos y desplegarlos
-         todos convierte el atajo en el formulario más largo de la página. -->
+    <!-- The list starts with one batch: there are dozens of points and showing
+         them all turns the shortcut into the longest form on the page. -->
     <button
       type="button"
       id="center-history-more"

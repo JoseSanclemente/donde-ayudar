@@ -18,19 +18,19 @@ import { prefillReport } from "@/scripts/features/report-form";
 import { getUserCoords } from "@/scripts/features/user-location";
 
 /**
- * Los lugares ya reportados que ofrece el formulario de necesidad — la mitad en
- * JavaScript de `src/components/ReportHistory.astro`.
+ * The already-reported places the need form offers — the JavaScript half of
+ * `src/components/ReportHistory.astro`.
  *
- * Sale del store que ya está cargado: ningún reporte se borra de la base, así
- * que agrupar por cercanía sin filtrar los retirados devuelve todos los lugares
- * que alguna vez se reportaron. Por eso `groupZones` y no `groupReports`.
+ * Comes from the already-loaded store: no report is deleted from the database, so
+ * grouping by proximity without filtering retired ones returns every place ever
+ * reported. Hence `groupZones` and not `groupReports`.
  *
- * La tarjeta entera es el botón, y hace una sola cosa: copiar la ubicación al
- * formulario. Nada de acciones sueltas dentro de la tarjeta — esto se lee de
- * reojo mientras se busca una dirección conocida, y una tarjeta con dos botones
- * obliga a decidir antes de haber reconocido el sitio. Lo que sí cambia según
- * el punto siga en el mapa o no es lo que dice la tarjeta, porque reponer un
- * reporte viejo y confirmar uno vigente no son la misma cosa.
+ * The whole card is the button and does one thing: copy the location to the form.
+ * No loose actions inside the card — this is read at a glance while looking for a
+ * known address, and a two-button card forces a decision before the place is
+ * recognized. What does change is what the card says depending on whether the
+ * point is still on the map, because restoring an old report and confirming a
+ * current one are not the same.
  */
 
 const MAX_ZONES = 6;
@@ -48,21 +48,21 @@ function isLive(report: Report): boolean {
 }
 
 /**
- * La posición viva primero y la guardada después: acá se escribe «a 300 m», no
- * se dibuja un «estás acá», así que una coordenada de la visita anterior sirve
- * igual y llega sin esperar al permiso. Con `null` no se escribe distancia y ya
- * — no cambia qué lugares se ofrecen.
+ * Live position first, saved one after: here «a 300 m» is written, not a «you
+ * are here» drawn, so last visit's coordinate works just as well and arrives
+ * without waiting for permission. With `null` no distance is written — which
+ * places are offered does not change.
  */
 function anchor(): Coords | null {
   return getUserCoords() ?? readCachedCoords();
 }
 
 /**
- * Los más recientes, sin filtrar por cercanía. La distancia se muestra pero no
- * decide: recortar por radio deja la lista vacía sin decir por qué en cuanto
- * quien mira está lejos —o el permiso de ubicación devuelve algo raro—, y una
- * lista que se llama «recientes» y a veces no aparece es peor que una que
- * ofrece un lugar a diez cuadras.
+ * The most recent, not filtered by proximity. Distance is shown but does not
+ * decide: cutting by radius empties the list without saying why as soon as the
+ * viewer is far away — or the location permission returns something odd — and a
+ * list called «recientes» that sometimes does not appear is worse than one that
+ * offers a place ten blocks away.
  */
 function pickZones(): Zone[] {
   const at = anchor();

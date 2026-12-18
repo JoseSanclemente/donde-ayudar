@@ -22,17 +22,17 @@ import { hidePickHint, showPickHint } from "@/scripts/ui/pick-hint";
 import { showToast } from "@/scripts/ui/toast";
 
 /**
- * Dirección escrita, sugerencias, pin arrastrable y clic en el mapa: la mitad
- * en JavaScript de `src/components/LocationField.astro`.
+ * Typed address, suggestions, draggable pin and map click: the JavaScript half of
+ * `src/components/LocationField.astro`.
  *
- * Vive aparte porque hay dos formularios —reportar una necesidad y registrar un
- * punto de acopio— que preguntan la misma dirección de la misma manera. Los dos
- * están en el DOM al mismo tiempo, así que cada uno recibe su prefijo de ids.
+ * Separate because two forms — report a need and register a collection point —
+ * ask the same address the same way. Both are in the DOM at once, so each gets an
+ * id prefix.
  *
- * El pin provisional y el modo «clic en el mapa» sí son únicos: viven en
- * `map.ts` y no hay dos. Por eso `suspend()` y `resume()`, que la pestaña llama
- * al cambiar: el que se va suelta el pin, el que llega lo vuelve a poner donde
- * lo tenía.
+ * The provisional pin and the «click on the map» mode are unique: they live in
+ * `map.ts` and there are not two. Hence `suspend()` and `resume()`, which the tab
+ * calls on switch: the one leaving drops the pin, the one arriving puts it back
+ * where it was.
  */
 
 const CALCULATED_NOTE =
@@ -47,11 +47,11 @@ const BADGES: Partial<Record<GeocodeResult["precision"], string>> = {
 };
 
 /**
- * El geocoder —y con él el parser de la nomenclatura y la malla— se pide cuando
- * hay un formulario en uso, no en el arranque: la primera pantalla es el mapa y
- * la lista, y ahí no se resuelve ninguna dirección. La importación se resuelve
- * una sola vez, y arranca en el mismo foco que ya pedía `loadStreets()`, así que
- * para cuando alguien escribió tres letras el módulo ya está.
+ * The geocoder — and with it the address parser and grid — loads when a form is
+ * in use, not at boot: the first screen is the map and list, which resolve no
+ * address. The import resolves once, and starts on the same focus that already
+ * triggered `loadStreets()`, so by the time someone types three letters the
+ * module is ready.
  */
 const loadGeocoder = () => import("@/scripts/geocode");
 
@@ -199,9 +199,9 @@ export function createLocationPicker(prefix: string): LocationPicker {
   }
 
   /**
-   * OpenStreetMap no tiene la mayoría de los edificios residenciales de Cali
-   * (sí los tiene Google Maps, que es propietario). Buscar no es la vía
-   * principal para ubicar: lo es el clic en el mapa.
+   * OpenStreetMap lacks most of Cali's residential buildings (Google Maps, which
+   * is proprietary, has them). Search is not the main way to locate: the map click
+   * is.
    */
   function renderNoResults(query: string) {
     suggestions.replaceChildren();
@@ -280,9 +280,9 @@ export function createLocationPicker(prefix: string): LocationPicker {
   });
 
   /**
-   * El camino corto: quien está parado frente al edificio no tiene por qué
-   * escribir la placa. El GPS fija el punto —que es lo que lleva a alguien
-   * hasta allá— y la dirección se rellena después, si Nominatim la sabe.
+   * The short path: whoever stands in front of the building need not type the
+   * plate. GPS fixes the point — what leads someone there — and the address is
+   * filled in afterwards, if Nominatim knows it.
    */
   async function useMyLocation() {
     if (!active || locating) return;

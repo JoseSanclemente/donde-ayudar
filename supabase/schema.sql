@@ -10,8 +10,8 @@
 -- The only thing not here: Authentication -> Sign In / Providers -> enable
 -- "Anonymous sign-ins". Without it, nobody can insert.
 
--- El largo de cada elemento de un arreglo no se puede medir en un CHECK: no
--- admite subconsultas. Por eso la medición vive en esta función inmutable.
+-- A CHECK cannot measure the length of each array element (no subqueries), so
+-- the measurement lives in this immutable function.
 create or replace function public.max_text_len(arr text[])
 returns integer
 language sql
@@ -24,66 +24,65 @@ as $$
 $$;
 
 /* ================================================================== */
-/* Reportes — un edificio afectado y lo que necesita                   */
+/* Reports - an affected building and what it needs                    */
 /* ================================================================== */
 
 create table public.reports (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references auth.users on delete cascade,
-  -- La dirección: es lo que lleva a alguien hasta el punto.
+  -- The address: what gets someone to the point.
   name        text not null check (char_length(name) between 1 and 120),
-  -- Cómo se llama el sitio —«Conjunto Los Alcázares», «Colegio San José»—, que
-  -- es lo que la gente dice por teléfono pero no aparece en ninguna
-  -- nomenclatura. Opcional: sin dirección no se llega, sin nombre sí.
+  -- The site's name ("Conjunto Los Alcázares", "Colegio San José"): what people
+  -- say over the phone but appears in no street notation. Optional: without an
+  -- address nobody arrives, without a name they do.
   place_name  text check (place_name is null or char_length(place_name) between 1 and 120),
-  -- Bounding box de Colombia: corta la basura y los clics accidentales lejos,
-  -- pero deja reportar fuera de Cali. La emergencia no se queda en una ciudad y
-  -- la caja vieja —solo Cali— rechazaba un punto de Buga en la base de datos.
+  -- Colombia bounding box: rejects junk and stray clicks far away but allows
+  -- reporting outside Cali. The emergency is not confined to one city, and the
+  -- old Cali-only box rejected a point in Buga at the database.
   lat         double precision not null check (lat between -4.3 and 13.5),
   lng         double precision not null check (lng between -82.0 and -66.8),
-  -- Sin el tope de largo, un solo insert podía guardar megabytes de texto que
-  -- todos los visitantes se descargan al abrir el mapa.
+  -- Without the length cap, one insert could store megabytes of text that every
+  -- visitor downloads on opening the map.
   --
-  -- Vacío se permite a propósito: quien reporta desde la calle sabe la dirección
-  -- antes que la lista de lo que falta, y los insumos los agrega cualquiera
-  -- después. La dirección es lo único obligatorio de un reporte.
+  -- Empty is allowed on purpose: whoever reports from the street knows the
+  -- address before the list of needs, and anyone can add supplies later. The
+  -- address is the only required part of a report.
   resources   text[] not null
               check (cardinality(resources) <= 20)
               check (public.max_text_len(resources) <= 60),
   covered     text[] not null default '{}'
               check (cardinality(covered) <= 20 and public.max_text_len(covered) <= 60),
-  -- Estado del punto. Comunitario: lo cambia cualquiera por RPC (ver abajo).
+  -- Point status. Communal: anyone changes it via RPC (see below).
   status      text not null default 'activo'
               check (status in ('activo','urgente','saturado','cerrado')),
-  -- Cuándo se tocó el estado. Es la mitad de «actualizado hace X»; la otra
-  -- mitad son las novedades. Sin esto, un punto reportado hace tres días y
-  -- confirmado hace diez minutos se ve igual de viejo que uno abandonado.
+  -- When the status was touched. Half of "updated X ago"; the other half is the
+  -- updates. Without it, a point reported three days ago and confirmed ten
+  -- minutes ago looks as old as an abandoned one.
   status_at   timestamptz not null default now(),
-  -- Quién lo cambió. No se muestra: es el rastro para revertir en bloque si
-  -- alguien se dedica a cerrar puntos ajenos.
+  -- Who changed it. Not shown: the trail for bulk reverts if someone starts
+  -- closing other people's points.
   status_by   uuid,
-  -- Lo que no cabe en el catálogo de recursos: «NO más agua, sí hidratantes».
+  -- What does not fit the resource catalog: "NO more water, yes electrolytes".
   note        text check (note is null or char_length(note) between 1 and 200),
   contact_name  text check (contact_name is null or char_length(contact_name) between 2 and 60),
-  -- El patrón no valida un teléfono real: corta que la casilla se use como
-  -- segundo campo de texto libre, que es en lo que se convierte si solo se le
-  -- pone un tope de largo.
+  -- The pattern does not validate a real phone: it stops the field being used as
+  -- a second free-text box, which is what it becomes with only a length cap.
   contact_phone text check (contact_phone is null or contact_phone ~ '^[0-9+][0-9 ()+-]{6,19}$'),
-  -- Un teléfono sin nombre no le sirve a nadie: no se sabe por quién preguntar.
+  -- A phone without a name is useless: nobody knows who to ask for.
   check (contact_phone is null or contact_name is not null),
   created_at  timestamptz not null default now()
 );
 
 create index reports_created_at_idx on public.reports (created_at desc);
--- El freno de inserciones cuenta por autor y por minuto.
+-- The insert throttle counts per author per minute.
 create index reports_user_created_idx on public.reports (user_id, created_at desc);
 
--- Sin esto, un DELETE llega por realtime sin la fila vieja y el resto de
--- navegadores no sabe qué marcador quitar. Con RLS activo Postgres solo manda
--- la primary key en `old` — que es justo lo que hace falta, sin filtrar nada más.
+-- Without this, a DELETE reaches realtime without the old row and other
+-- browsers cannot tell which marker to remove. With RLS on, Postgres sends only
+-- the primary key in `old`, which is all that is needed and leaks nothing else.
 alter table public.reports replica identity full;
 
--- Realtime: sin esto los reportes de otros solo aparecen al recargar.
+-- Realtime: without this, others' reports only appear on reload.
 alter publication supabase_realtime add table public.reports;
 
 alter table public.reports enable row level security;
@@ -99,15 +98,14 @@ create policy "cada quien borra lo suyo"
   on public.reports for delete to authenticated
   using ((select auth.uid()) = user_id);
 
--- No hay policy de UPDATE a propósito. Marcar un recurso como cubierto es una
--- acción comunitaria — cualquiera que pase por la zona puede hacerlo — pero una
--- policy de UPDATE abierta dejaría reescribir el nombre y las coordenadas de un
--- reporte ajeno. Estas funciones tocan únicamente las columnas comunitarias.
+-- No UPDATE policy on purpose. Marking a resource covered is a communal action
+-- anyone passing through the zone can do, but an open UPDATE policy would let
+-- them rewrite another report's name and coordinates. These functions touch
+-- only the communal columns.
 --
--- El tope de 50 ids no es cosmético: los ids son públicos, así que sin él una
--- sola llamada podía marcar como cubierta cada necesidad del mapa y cortar la
--- ayuda a todas las zonas a la vez. 50 sobra para la zona más densa — los
--- grupos son de 50 m de radio.
+-- The 50-id cap is not cosmetic: ids are public, so without it one call could
+-- mark every need on the map covered and cut help to all zones at once. 50 is
+-- plenty for the densest zone (groups have a 50 m radius).
 create or replace function public.set_resource_covered(
   p_ids uuid[], p_resource text, p_covered boolean
 ) returns void
@@ -139,16 +137,16 @@ begin
 end;
 $$;
 
--- Supabase concede EXECUTE a anon y authenticated por default privileges al
--- crear la función, así que `revoke from public` no alcanza: hay que quitarle
--- el permiso a `anon` por nombre. La app siempre abre sesión anónima, que da el
--- rol `authenticated`; nadie legítimo llama esto como `anon`.
+-- Supabase grants EXECUTE to anon and authenticated through default privileges
+-- when the function is created, so `revoke from public` is not enough: revoke
+-- from `anon` by name. The app always opens an anonymous session, which gets the
+-- `authenticated` role; no legitimate caller uses this as `anon`.
 revoke all on function public.set_resource_covered(uuid[], text, boolean) from public;
 revoke execute on function public.set_resource_covered(uuid[], text, boolean) from anon;
 grant execute on function public.set_resource_covered(uuid[], text, boolean) to authenticated;
 
--- Mismo razonamiento, para el estado del punto: quien pasa por la zona sabe si
--- está saturado, pero no debe poder reescribir el reporte de otro.
+-- Same reasoning for point status: whoever passes by knows if it is saturated
+-- but must not be able to rewrite someone else's report.
 create or replace function public.set_report_status(p_ids uuid[], p_status text)
 returns void
 language plpgsql
@@ -175,8 +173,8 @@ begin
          status_at = now(),
          status_by = auth.uid()
    where r.id = any(p_ids)
-     -- Sin esto, re-marcar un estado que ya estaba refresca `status_at` y el
-     -- punto parece confirmado cuando nadie fue a mirar.
+     -- Without this, re-marking an existing status refreshes `status_at` and the
+     -- point looks confirmed when nobody went to check.
      and r.status is distinct from p_status;
 end;
 $$;
@@ -186,14 +184,14 @@ revoke execute on function public.set_report_status(uuid[], text) from anon;
 grant  execute on function public.set_report_status(uuid[], text) to authenticated;
 
 /* ================================================================== */
-/* Novedades — bitácora corta, en orden, sin edición                   */
+/* Updates - short ordered log, no editing                             */
 /* ================================================================== */
 
 create table public.updates (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null default auth.uid() references auth.users on delete cascade,
-  -- Nula = novedad general de la ciudad. Con reporte = se cuelga de ese punto y
-  -- alimenta su «actualizado hace X».
+  -- Null = city-wide update. With a report = attached to that point and feeds
+  -- its "updated X ago".
   report_id  uuid references public.reports on delete cascade,
   body       text not null check (char_length(body) between 3 and 280),
   created_at timestamptz not null default now()
@@ -218,12 +216,11 @@ create policy "cada quien borra su novedad"
   on public.updates for delete to authenticated
   using ((select auth.uid()) = user_id);
 
--- Sin policy de UPDATE, y acá no hay RPC que la reemplace: una bitácora que se
--- puede reescribir deja de ser bitácora. Si una novedad quedó mal, se borra y
--- se publica otra.
+-- No UPDATE policy and no RPC to replace it: a log that can be rewritten stops
+-- being a log. A wrong update is deleted and another is posted.
 
 /* ================================================================== */
-/* Ayuda disponible — lo que alguien tiene y todavía no sabe adónde    */
+/* Available help - what someone has and does not yet know where to send */
 /* ================================================================== */
 
 create table public.offers (
@@ -231,16 +228,16 @@ create table public.offers (
   user_id       uuid not null default auth.uid() references auth.users on delete cascade,
   title         text not null check (char_length(title) between 3 and 80),
   detail        text check (detail is null or char_length(detail) <= 200),
-  -- Id de categoría de resources.ts. Se valida solo el largo, igual que
-  -- `resources`: el catálogo vive en el repo y crece sin migración. La UI pinta
-  -- gris lo que no reconoce.
+  -- Category id from resources.ts. Only the length is validated, like
+  -- `resources`: the catalog lives in the repo and grows without a migration. The
+  -- UI paints unknown ones gray.
   category      text check (category is null or char_length(category) <= 30),
-  -- Acá el contacto NO es opcional: una oferta sin a quién llamar no se puede
-  -- despachar, y quien la publica ya decidió exponerse al publicarla.
+  -- Contact is NOT optional here: an offer with nobody to call cannot be
+  -- dispatched, and the poster chose to be exposed by posting.
   contact_name  text not null check (char_length(contact_name) between 2 and 60),
   contact_phone text not null check (contact_phone ~ '^[0-9+][0-9 ()+-]{6,19}$'),
-  -- `set null` y no `cascade`: si el punto desaparece, la maquinaria sigue
-  -- disponible, solo se queda otra vez sin destino.
+  -- `set null`, not `cascade`: if the point disappears, the machinery is still
+  -- available, just without a destination again.
   report_id     uuid references public.reports on delete set null,
   assigned_at   timestamptz,
   -- When the offer was called done; `null` while it still stands. Communal like
@@ -269,9 +266,9 @@ create policy "cada quien retira su oferta"
   on public.offers for delete to authenticated
   using ((select auth.uid()) = user_id);
 
--- Asignar una oferta a un punto es comunitario — quien coordina en la calle no
--- es quien publicó la retroexcavadora — así que va por RPC y no por UPDATE, que
--- dejaría reescribir el teléfono de otro.
+-- Assigning an offer to a point is communal (whoever coordinates on the street
+-- is not who posted the excavator), so it goes through an RPC, not UPDATE, which
+-- would let someone rewrite another's phone.
 create or replace function public.assign_offer(p_offer uuid, p_report uuid)
 returns void
 language plpgsql
@@ -816,36 +813,35 @@ create table public.pet_senders (
 alter table public.pet_senders enable row level security;
 
 /* ================================================================== */
-/* Las cifras de la emergencia                                         */
+/* Emergency figures                                                   */
 /* ================================================================== */
 
--- La primera tabla del proyecto cuyas filas son afirmaciones sobre el mundo y no
--- sobre sus propios usuarios: cuántos muertos, cuántas viviendas, cuánta gente.
--- Un número equivocado acá es desinformación en una página de emergencia, que no
--- es lo mismo que un pin equivocado, y de ahí sale todo lo demás — la fuente
--- única, el corte a la vista y la superficie de escritura más angosta del
--- proyecto.
+-- The first table whose rows are claims about the world, not about its own
+-- users: how many dead, how many homes, how many people. A wrong number here is
+-- misinformation on an emergency page, which is not the same as a wrong pin, and
+-- everything else follows from that: the single source, the visible cut and the
+-- narrowest write surface in the project.
 --
--- **Una fila es un corte entero.** La UNGRD publica un balance nuevo casi cada
--- día —239 muertos el 12 de agosto, 273 el 13, 294 el 15— y a veces más de uno el
--- mismo día. Guardando el corte completo en `figures`, ninguna consulta puede
--- mezclar dos: la fila *es* el corte, y juntar el desglose de un día con el total
--- de otro sería inventar una consistencia que nadie publicó.
+-- **One row is a whole cut.** UNGRD publishes a new tally almost daily (239
+-- dead on 12 August, 273 on the 13th, 294 on the 15th) and sometimes more than
+-- one a day. Storing the whole cut in `figures` means no query can mix two: the
+-- row *is* the cut, and joining one day's breakdown with another day's total
+-- would invent a consistency nobody published.
 create table public.stats (
   id          text primary key check (id ~ '^[a-z0-9-]{3,60}$'),
   source      text not null check (char_length(source) between 2 and 60),
   source_url  text check (source_url is null or char_length(source_url) <= 300),
-  -- El corte que estampó la fuente, no cuándo se escribió la fila. Es lo que se
-  -- pinta debajo de los números y lo que los ordena.
+  -- The cut date the source stamped, not when the row was written. It is shown
+  -- under the numbers and orders them.
   cut_at      timestamptz not null,
-  -- Las llaves son ids del catálogo de `src/scripts/stats.ts`. Se valida que sea
-  -- un objeto y nada más, igual que `centers.donations` se valida por largo y no
-  -- por contenido: el catálogo vive en el repo y crece sin migración.
+  -- Keys are ids from the `src/scripts/stats.ts` catalog. Only "is an object" is
+  -- validated, like `centers.donations` is validated by length, not content: the
+  -- catalog lives in the repo and grows without a migration.
   --
-  -- No hay columna que diga de qué tipo es el corte. Cada uno trae las llaves que
-  -- publicó, y las que no, no están: el balance del 15 de agosto no trae desglose
-  -- por departamento y el del 13 sí. Con eso alcanza para que la página muestre
-  -- cada bloque con su propia fecha, sin una columna que los clasifique.
+  -- No column says what kind of cut it is. Each carries the keys it published and
+  -- lacks the rest: the 15 August tally has no per-department breakdown and the
+  -- 13th does. That is enough for the page to show each block with its own date,
+  -- without a column classifying them.
   figures     jsonb not null check (jsonb_typeof(figures) = 'object'),
   created_at  timestamptz not null default now()
 );
@@ -859,19 +855,19 @@ alter publication supabase_realtime add table public.stats;
 create policy "stats are public"
   on public.stats for select to anon, authenticated using (true);
 
--- Y no hay más: **ni insert, ni update, ni delete**. Más angosta todavía que
--- `centers`, que al menos deja registrar un acopio. Acá escribe solo
--- `service_role`, o sea un mantenedor en el editor de SQL, y por eso esta tabla
--- tampoco entra en el freno de inserciones de más abajo: no hay quién la golpee.
+-- And nothing more: **no insert, no update, no delete**. Narrower than
+-- `centers`, which at least lets a collection point be registered. Only
+-- `service_role` writes here (a maintainer in the SQL editor), so this table is
+-- not in the insert throttle below either: nobody can hammer it.
 
 /* ================================================================== */
-/* Freno de inserciones                                                */
+/* Insert throttle                                                     */
 /* ================================================================== */
 
--- Cinco tablas abiertas a escritura anónima. Los CHECK acotan el tamaño de una
--- fila; esto acota el ritmo. No frena a alguien decidido — puede pedir sesiones
--- anónimas nuevas — pero sí frena el script tonto y el dedo pegado en «enviar».
--- `security definer` para poder contar las filas propias sin depender de RLS.
+-- Five tables open to anonymous writes. CHECKs bound the size of a row; this
+-- bounds the rate. It does not stop a determined person (they can request new
+-- anonymous sessions) but it stops the dumb script and the finger stuck on
+-- "send". `security definer` so it can count the author's own rows without RLS.
 create or replace function public.throttle_inserts()
 returns trigger
 language plpgsql
@@ -882,12 +878,12 @@ declare
   limite    integer := coalesce(tg_argv[0]::integer, 10);
   recientes integer;
 begin
-  -- La Edge Function de WhatsApp no es un navegador: tiene la `service_role`, o
-  -- sea que podría saltarse RLS entera, y limitarla acá sería teatro. Lo que sí
-  -- haría es romperla, porque todas sus filas llevan el mismo autor y la quinta
-  -- mascota del minuto saldría rechazada. Se lee de los claims y no de
-  -- `current_user`: esto es `security definer`, así que `current_user` es su
-  -- dueño y no dice nada de quién llamó.
+  -- The WhatsApp Edge Function is not a browser: it has `service_role` and could
+  -- skip RLS entirely, so limiting it here would be theater. All it would do is
+  -- break it, since all its rows share one author and the fifth pet of the minute
+  -- would be rejected. Read from the claims, not `current_user`: this is
+  -- `security definer`, so `current_user` is its owner and says nothing about
+  -- the caller.
   if coalesce(
        nullif(current_setting('request.jwt.claim.role', true), ''),
        nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role'
@@ -909,9 +905,9 @@ begin
 end;
 $$;
 
--- Es una función de trigger, no una RPC: el trigger corre como dueño de la
--- tabla y no necesita el grant. Sin estos revokes queda publicada en
--- `/rest/v1/rpc/throttle_inserts` como `security definer`.
+-- It is a trigger function, not an RPC: the trigger runs as the table owner and
+-- needs no grant. Without these revokes it is exposed at
+-- `/rest/v1/rpc/throttle_inserts` as `security definer`.
 revoke all     on function public.throttle_inserts() from public;
 revoke execute on function public.throttle_inserts() from anon;
 revoke execute on function public.throttle_inserts() from authenticated;

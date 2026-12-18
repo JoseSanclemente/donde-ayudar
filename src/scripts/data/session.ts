@@ -7,21 +7,21 @@ export function getUserId(): string | null {
 }
 
 /**
- * Espejo de la policy de RLS: solo el autor puede borrar lo suyo.
+ * Mirror of the RLS policy: only the author can delete their own.
  *
- * El autor admite `null` por los puntos curados, que no lo tienen: los publica
- * el editor de tablas y no una sesión, así que no son de nadie y la respuesta
- * es que no.
+ * The author accepts `null` for curated points, which have none: they are
+ * published from the table editor, not a session, so they belong to nobody and
+ * the answer is no.
  */
 export function isMine(row: { userId: string | null }): boolean {
   return userId !== null && row.userId === userId;
 }
 
 /**
- * La sesión que ya existe en este navegador, si existe. Es una lectura local
- * —`getSession()` no sale a la red—, y por eso va sola: quien vuelve tiene su
- * `uid` puesto antes de que llegue la primera fila, que es lo que `isMine()`
- * necesita para no dibujar como ajeno lo que es propio.
+ * The session that already exists in this browser, if any. A local read
+ * (`getSession()` does not hit the network), so it runs on its own: a returning
+ * visitor has their `uid` set before the first row arrives, which `isMine()` needs
+ * to avoid drawing their own rows as someone else's.
  */
 export async function restoreSession(): Promise<string | null> {
   if (!supabase) return null;
@@ -33,13 +33,13 @@ export async function restoreSession(): Promise<string | null> {
 let signUp: Promise<string | null> | null = null;
 
 /**
- * Una sesión anónima por navegador: da el `uid` que las policies usan para
- * decidir quién puede borrar qué. No pide correo ni contraseña. Lanza si la
- * sesión no se puede abrir — sin ella no se puede escribir nada.
+ * One anonymous session per browser: gives the `uid` the policies use to decide
+ * who can delete what. Asks for no email or password. Throws if the session
+ * cannot be opened — nothing can be written without it.
  *
- * Separada de `restoreSession()` porque esta mitad sí es una llamada de red, y
- * es la que se pagaba por delante de las cuatro consultas del arranque. Va
- * memoizada: quien la pide dos veces espera el mismo registro.
+ * Separate from `restoreSession()` because this half is a network call, and it
+ * was the one paid ahead of the four boot queries. Memoized: a second caller
+ * awaits the same promise.
  */
 export function ensureSession(): Promise<string | null> {
   if (!supabase) return Promise.resolve(null);

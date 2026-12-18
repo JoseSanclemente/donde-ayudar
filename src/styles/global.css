@@ -26,19 +26,19 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-/* `position` NO se toca: Leaflet ancla cada marcador con `position: absolute` +
-   un `transform`, y un `relative` acá le gana por orden al CSS de Leaflet — el
-   marcador vuelve al flujo del pane y queda con un desfase fijo en píxeles, que
-   es un desfase distinto en metros por cada nivel de zoom. Eso es lo que hacía
-   que los puntos «caminaran» al acercar o alejar. El `.pulse-inner` ya tiene su
-   ancestro posicionado: el propio root que posiciona Leaflet. */
+/* `position` is NOT touched: Leaflet anchors each marker with `position: absolute` +
+   a `transform`, and a `relative` here wins by order over Leaflet's CSS: the
+   marker returns to the pane flow with a fixed pixel offset, which is a
+   different offset in meters at every zoom level. That is what made points
+   "walk" when zooming. `.pulse-inner` already has its positioned ancestor: the
+   root Leaflet positions itself. */
 .pulse-marker {
   width: 18px;
   height: 18px;
 }
 
-/* Fuera del mapa el mismo punto se usa como adorno —el badge del header— y ahí
-   no hay Leaflet que lo posicione, así que el ancestro lo pone esta clase. */
+/* Outside the map the same dot is used as decoration (the header badge) and there
+   is no Leaflet to position it, so this class sets the ancestor. */
 .pulse-badge {
   position: relative;
 }
@@ -68,10 +68,10 @@ button:not(:disabled) {
     0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
-/* Sin `will-change`: acá hay un anillo por marcador, y prometerle al navegador
-   que todos van a cambiar lo obliga a darle capa propia a cada uno. Con cien
-   puntos en pantalla eso es memoria de GPU a cambio de nada — una animación de
-   `transform`/`opacity` ya se promueve sola mientras corre. */
+/* No `will-change`: there is one ring per marker, and promising the browser
+   that all will change forces a layer for each. With a hundred points on screen
+   that is GPU memory for nothing: a `transform`/`opacity` animation already
+   promotes itself while it runs. */
 .pulse-marker .pulse-ring {
   width: 18px;
   height: 18px;
@@ -80,9 +80,9 @@ button:not(:disabled) {
   animation: marker-pulse 2s ease-out infinite;
 }
 
-/* Mientras el mapa se mueve, el gesto manda: los anillos se pausan para que el
-   frame se gaste en las teselas nuevas y no en repintar N animaciones que nadie
-   está mirando. Al soltar vuelven solos, en el punto en que iban. */
+/* While the map moves, the gesture rules: rings pause so the frame goes to the
+   new tiles and not to repainting N animations nobody is watching. On release
+   they resume on their own, where they were. */
 .leaflet-container.is-moving .pulse-marker .pulse-ring {
   animation-play-state: paused;
 }
@@ -102,11 +102,11 @@ button:not(:disabled) {
   }
 }
 
-/* El aviso ámbar de «hay algo nuevo» (ui/dot.ts). El latido es una `box-shadow`
-   y no un anillo aparte: el punto se pinta en el medio de una fila de texto y
-   en un botón, y un hermano posicionado ahí empujaría el renglón. Por eso quien
-   lo use no puede traer su propia `box-shadow` — el `ring-2` del botón del
-   sheet es ahora un `border-2`. */
+/* The amber "something new" notice (ui/dot.ts). The pulse is a `box-shadow` and
+   not a separate ring: the dot paints in the middle of a text row and on a
+   button, and a positioned sibling there would push the line. So whoever uses
+   it cannot bring its own `box-shadow`: the sheet button's `ring-2` is now a
+   `border-2`. */
 .new-dot {
   animation: new-dot-pulse 2s ease-out infinite;
 }
@@ -123,15 +123,15 @@ button:not(:disabled) {
   }
 }
 
-/* ---- Estado del punto ----
-   Un solo atributo, `data-estado`, con la precedencia ya resuelta en TS
-   (status.ts). La forma carga el significado: el rojo late, lo que no se debe
-   visitar no se mueve y cambia de silueta. Un punto cerrado NUNCA desaparece
-   del mapa — si desapareciera, nadie notaría que alguien lo cerró de mentiras. */
+/* ---- Point state ----
+   A single attribute, `data-estado`, with precedence already resolved in TS
+   (status.ts). The shape carries the meaning: red beats, what must not be
+   visited does not move and changes silhouette. A closed point NEVER vanishes
+   from the map: if it did, nobody would notice someone closed it falsely. */
 
-/* Urgente: rojo más oscuro, late más rápido y con dos anillos desfasados. El
-   tono más profundo lo separa del rojo base sin cambiar la forma: un urgente
-   sigue siendo un reporte. */
+/* Urgent: darker red, beats faster with two offset rings. The deeper tone sets
+   it apart from the base red without changing the shape: an urgent one is
+   still a report. */
 .pulse-marker[data-estado="urgente"] .pulse-dot {
   width: 14px;
   height: 14px;
@@ -160,9 +160,9 @@ button:not(:disabled) {
   display: none;
 }
 
-/* Saturado: círculo gris con dos barras — el signo de pausa. Hay gente, pero
-   ya no cabe más. Sigue siendo redondo a propósito: el cuadrado es del centro
-   de acopio, y un reporte no cambia de forma al cambiar de estado. */
+/* Saturated: gray circle with two bars, the pause sign. There are people, but no
+   more fit. Still round on purpose: the square belongs to the collection
+   point, and a report does not change shape when its state changes. */
 .pulse-marker[data-estado="saturado"] .pulse-dot {
   width: 16px;
   height: 16px;
@@ -435,13 +435,12 @@ button:not(:disabled) {
   box-shadow: 4px 0 0 #ffffff;
 }
 
-/* ---- Las mismas figuras, dentro de los chips del filtro ----
-   El chip no dice solo qué se esconde: dice qué es cada cosa en el mapa, así
-   que la fila de chips es también la leyenda. Son reglas aparte y no las del
-   marcador porque allá la posición la pone Leaflet —`absolute` contra el root
-   que él coloca— y acá la figura va en línea con el texto. Los colores están
-   repetidos a mano, como en `share-card.ts`: un tipo nuevo se agrega en los dos
-   lados. */
+/* ---- The same figures, inside the filter chips ----
+   The chip does not only say what is hidden: it says what each thing is on the
+   map, so the chip row is also the legend. Separate rules and not the marker's
+   because there Leaflet sets the position (`absolute` against the root it
+   places) and here the figure sits inline with the text. Colors are repeated by
+   hand, as in `share-card.ts`: a new type is added on both sides. */
 
 .filter-pin {
   position: relative;
@@ -451,9 +450,9 @@ button:not(:disabled) {
   height: 14px;
 }
 
-/* Apagado el chip, la figura se va a gris de una sola regla: el color es lo que
-   el chip encendido aporta, y repetirlo apagado por cada tipo sería copiar
-   cinco veces la misma idea. */
+/* With the chip off, the figure goes gray from a single rule: the color is what
+   the lit chip contributes, and repeating it off for each type would copy the
+   same idea five times. */
 [aria-pressed="false"] .filter-pin {
   filter: grayscale(1);
   opacity: 0.5;
@@ -472,10 +471,10 @@ button:not(:disabled) {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4);
 }
 
-/* El cuadrado del municipio: más redondo que el del acopio y con el halo que
-   lleva en el mapa, encogido para no empujar la línea del chip. Es el rojo
-   oscuro, no el de los reportes: acá, donde las figuras van todas del mismo
-   tamaño, el halo es lo único que los separa. */
+/* The municipality square: rounder than the collection point's and with the halo
+   it carries on the map, shrunk so it does not push the chip line. Dark red,
+   not the reports' red: here, where all figures are the same size, the halo is
+   the only thing telling them apart. */
 .filter-pin-municipio {
   border-radius: 5px;
   border: 2px solid #ffffff;
@@ -485,8 +484,8 @@ button:not(:disabled) {
     0 0 0 3px rgba(185, 28, 28, 0.3);
 }
 
-/* La gota del banco de sangre: la punta sale de la esquina sin redondear, y la
-   rotación es lo que la vuelve gota. Igual que en el marcador. */
+/* The blood bank drop: the tip comes out of the unrounded corner, and the
+   rotation is what makes it a drop. Same as on the marker. */
 .filter-pin-sangre {
   border-radius: 9999px 9999px 9999px 0;
   border: 2px solid #ffffff;
@@ -522,8 +521,8 @@ button:not(:disabled) {
   margin: -3px 0 0 -1px;
 }
 
-/* La casita, en dos capas: el `span` es el contorno blanco y el `::before` el
-   relleno ámbar — `clip-path` corta el `border`. */
+/* The little house, in two layers: the `span` is the white outline and the
+   `::before` the amber fill; `clip-path` cuts the `border`. */
 .filter-pin-albergue {
   width: 15px;
   height: 15px;
@@ -540,10 +539,9 @@ button:not(:disabled) {
   clip-path: polygon(50% 0, 100% 38%, 100% 100%, 0 100%, 0 38%);
 }
 
-/* La mancha de las zonas afectadas. El desenfoque no es decoración: un borde
-   nítido se lee como un perímetro medido, y lo que hay detrás son reportes
-   sueltos agrupados a mano. El círculo tiene que decir «por acá», no «hasta
-   acá». */
+/* The affected-zones blot. The blur is not decoration: a sharp edge reads as a
+   measured perimeter, and what is behind are loose reports grouped by hand.
+   The circle must say "around here", not "up to here". */
 .affected-zone {
   filter: blur(12px);
   transition: fill-opacity 220ms ease;
@@ -567,8 +565,8 @@ button:not(:disabled) {
   filter: blur(2px);
 }
 
-/* La regla común de apagado escribe `filter` entero y le quitaría el desenfoque:
-   apagada, la mancha tiene que seguir siendo una mancha y no volverse un punto. */
+/* The common off rule writes the whole `filter` and would drop the blur: off,
+   the blot must stay a blot and not become a dot. */
 [aria-pressed="false"] .filter-pin-afectada {
   filter: grayscale(1) blur(2px);
   opacity: 0.45;
@@ -593,19 +591,19 @@ button:not(:disabled) {
 }
 
 /* ---- Selects ----
-   El menú desplegado lo pinta el sistema y hereda el color del `<select>`. La
-   variante `chip` de `ui/select.ts` pinta el suyo con el color del estado, así
-   que sin esta regla el menú del chip rojo salía con las cuatro opciones en
-   rojo. Va como regla y no como clase en cada `<option>` porque hay opciones que
-   se crean con `new Option()` y nunca pasan por una clase. */
+   The open menu is painted by the system and inherits the `<select>` color. The
+   `chip` variant of `ui/select.ts` paints its own with the state color, so
+   without this rule the red chip's menu showed all four options in red. A rule
+   and not a class on each `<option>` because some options are created with
+   `new Option()` and never go through a class. */
 option {
   background: #fff;
   color: #0f172a;
   font-weight: 400;
 }
 
-/* El halo es una sombra y no una animación: solo los reportes laten, y esa
-   diferencia es lo que hace que un punto rojo se lea como «acá pasa algo». */
+/* The halo is a shadow and not an animation: only reports beat, and that
+   difference is what makes a red dot read as "something is happening here". */
 .me-marker .me-dot {
   display: block;
   width: 16px;
@@ -632,13 +630,12 @@ option {
   cursor: crosshair;
 }
 
-/* ---- Zoom, arriba a la derecha, con el botón de centrar debajo ----
-   Acercar y alejar son una sola cosa, y van en una sola pastilla: el marco —el
-   blanco, el borde, la sombra— lo lleva el contenedor, y adentro cada mitad es
-   nada más un área que se pinta al pasar por encima, separadas por una línea. El
-   `overflow` es lo que recorta ese fondo contra la curva de las puntas. Las
-   medidas salen del botón de centrar, que es Tailwind: `p-4` sobre un icono de
-   1rem son 3rem de lado. */
+/* ---- Zoom, top right, with the center button below ----
+   Zoom in and out are one thing, in one pill: the frame (white, border, shadow)
+   belongs to the container, and inside each half is just an area that paints on
+   hover, split by a line. `overflow` clips that background against the curve
+   of the ends. Measurements come from the center button, which is Tailwind:
+   `p-4` on a 1rem icon is 3rem a side. */
 .leaflet-control-zoom {
   display: flex;
   flex-direction: column;
@@ -678,8 +675,8 @@ option {
   transition: background-color 150ms;
 }
 
-/* La línea la lleva la mitad de arriba, y es la única que hay: un borde en cada
-   una las pintaría dobles en el medio. */
+/* The line belongs to the top half, and is the only one: a border on each would
+   paint them doubled in the middle. */
 .leaflet-control-zoom a:first-child {
   border-bottom: 1px solid #e2e8f0;
 }
@@ -689,18 +686,18 @@ option {
   color: #334155;
 }
 
-/* Al tope del zoom la mitad sigue estando, y tiene que verse que ya no lleva a
-   ningún lado sin desaparecer: el hueco partiría la pastilla. */
+/* At max zoom the half is still there, and it must show it leads nowhere
+   without vanishing: the gap would split the pill. */
 .leaflet-control-zoom a.leaflet-disabled,
 .leaflet-control-zoom a.leaflet-disabled:hover {
   background: transparent;
   color: #cbd5e1;
 }
 
-/* La esquina es la que separa, no cada control: Leaflet los apila con `float` y
-   márgenes de 10px, y ahí el aire entre el zoom y el de centrar tendría que ser
-   el mismo número escrito dos veces. Con `flex` y `gap` el hueco es uno solo, y
-   el `padding` iguala el `right-4` de los botones de abajo. */
+/* The corner is what separates, not each control: Leaflet stacks them with
+   `float` and 10px margins, and the air between zoom and center would be the
+   same number written twice. With `flex` and `gap` the gap is a single one,
+   and the `padding` matches the `right-4` of the buttons below. */
 .leaflet-top.leaflet-right {
   display: flex;
   flex-direction: column;
@@ -744,9 +741,9 @@ option {
   width: 400px !important;
 }
 
-/* Leaflet pinta todo enlace del mapa con `.leaflet-container a { color: #0078A8 }`,
-   y ese selector le gana en especificidad al `text-white` de Tailwind — el texto
-   del botón quedaba azul sobre azul. Se recupera aquí, no con `!important`. */
+/* Leaflet paints every map link with `.leaflet-container a { color: #0078A8 }`,
+   and that selector beats Tailwind's `text-white` on specificity: the button
+   text ended up blue on blue. Recovered here, not with `!important`. */
 .leaflet-container a.center-cta,
 #detail-body a.center-cta {
   color: #fff;
@@ -768,12 +765,12 @@ option {
   text-decoration: underline;
 }
 
-/* ---- Detalle del marcador (solo móvil) ----
-   Reusa el HTML del popup, y allá el aire vertical lo ponen las utilidades
-   `space-y-*` y `mt-1`, es decir margen en cada hijo. En el sheet ese espacio lo
-   reparte el contenedor: `gap` en cada bloque y margen cero en los hijos, así el
-   ritmo es uniforme y no depende de qué elementos existan. El popup de
-   escritorio no se toca — `#detail-card` está oculto en `lg`. */
+/* ---- Marker detail (mobile only) ----
+   Reuses the popup HTML, where vertical air comes from the `space-y-*` and
+   `mt-1` utilities, i.e. margin on each child. In the sheet the container
+   splits that space: `gap` on each block and zero margin on children, so the
+   rhythm is uniform and does not depend on which elements exist. The desktop
+   popup is untouched: `#detail-card` is hidden at `lg`. */
 #detail-body .space-y-2,
 #detail-body .space-y-1\.5,
 #detail-body div:not([class]) {
@@ -800,41 +797,41 @@ option {
   gap: 0.25rem;
 }
 
-/* Lo que la columna de la derecha le quita a la fila del mapa: su ancho más el
-   aire a cada lado. `<main>` lo reserva como relleno y los botones flotantes lo
-   esquivan, así que el número vive acá una sola vez. */
+/* What the right column takes from the map row: its width plus the air on each
+   side. `<main>` reserves it as padding and the floating buttons dodge it, so
+   the number lives here once. */
 @media (min-width: 1024px) {
   :root {
     --right-column: 24.5rem;
   }
 }
 
-/* ---- Botones flotantes: «Realizar reporte», «Ver panel» y «Filtrar» ----
-   El desplazamiento vertical vive acá y no en clases de Tailwind porque necesita
-   `env(safe-area-inset-bottom)`. Van apilados en la esquina inferior derecha: el
-   FAB abajo y los demás encima, un escalón de 3.5rem cada uno (2.75rem de
-   alto del botón + 0.75rem de aire). Con el sheet cerrado el mapa queda libre,
-   así que ya no hay peek que esquivar. En escritorio el FAB va sobre la
-   atribución de CARTO y el menú no existe, así que la pila es de dos.
-   «Centrar en mí» no está en esta pila: vive arriba a la derecha, con el zoom.
+/* ---- Floating buttons: "Realizar reporte", "Ver panel" and "Filtrar" ----
+   The vertical offset lives here and not in Tailwind classes because it needs
+   `env(safe-area-inset-bottom)`. Stacked in the bottom-right corner: the FAB at
+   the bottom and the rest above, one 3.5rem step each (2.75rem button height +
+   0.75rem air). With the sheet closed the map is free, so there is no peek to
+   dodge. On desktop the FAB sits over the CARTO attribution and the menu does
+   not exist, so the stack is two.
+   "Centrar en mí" is not in this stack: it lives top right, with the zoom.
 
-   En escritorio el mapa es la columna del medio, no la pantalla: los botones
-   pasan a `absolute` contra el contenedor de la página (`lg:absolute` en el
-   marcado) y el `bottom` de acá los deja adentro del marco redondeado. */
+   On desktop the map is the middle column, not the screen: the buttons become
+   `absolute` against the page container (`lg:absolute` in the markup) and the
+   `bottom` here keeps them inside the rounded frame. */
 
-/* Las cifras de la emergencia, debajo del header. El `top` va acá y no en el
-   marcado porque solo existe en móvil, donde el header flota sobre el mapa.
+/* The emergency figures, under the header. The `top` is here and not in the
+   markup because it only exists on mobile, where the header floats over the map.
 
-   Es la misma cuenta que la de `.leaflet-top`, y con el mismo respaldo: la mide
-   `features/header-offset.ts` en `--header-h`, con un `ResizeObserver` sobre el
-   header, así que crece sola con el área segura del notch, con el título
-   partido en dos líneas y —lo que importa acá— con el aviso de novedades, que
-   nace escondido y aparece después con la primera novedad. Las 7.5rem de
-   reserva son para el rato entre el primer pintado y el script: sin ellas la
-   tarjeta arranca debajo de la franja blanca.
+   Same computation as `.leaflet-top`, with the same fallback: measured by
+   `features/header-offset.ts` into `--header-h`, with a `ResizeObserver` on the
+   header, so it grows with the notch safe area, with the title split in two
+   lines and (what matters here) with the news notice, which is born hidden and
+   appears later with the first novedad. The 7.5rem fallback covers the time
+   between first paint and the script: without it the card starts under the
+   white strip.
 
-   En escritorio la tarjeta es `lg:static` —primera de la columna, debajo del
-   header de verdad— y ahí este `top` no lo lee nadie. */
+   On desktop the card is `lg:static` (first in the column, under the real
+   header) and there nobody reads this `top`. */
 #emergency-stats {
   top: calc(var(--header-h, 7.5rem) + 0.5rem);
 }
@@ -851,10 +848,10 @@ option {
   bottom: calc(8rem + env(safe-area-inset-bottom));
 }
 
-/* Cada botón que se va deja bajar un escalón a los de arriba: dejar el hueco
-   haría ver un botón flotando sin razón. Las reglas van de menos a más
-   escalones perdidos, y las de abajo ganan por especificidad — son las mismas
-   cadenas con un `[hidden]` más. */
+/* Each button that leaves lets the ones above drop a step: leaving the gap
+   would show a button floating for no reason. Rules go from fewest to most
+   steps lost, and the lower ones win on specificity: they are the same chains
+   with one more `[hidden]`. */
 #fab-report[hidden] ~ .sheet-toggle {
   bottom: calc(1rem + env(safe-area-inset-bottom));
 }
@@ -868,9 +865,8 @@ option {
   bottom: calc(1rem + env(safe-area-inset-bottom));
 }
 
-/* El escalón de más arriba: las mascotas. Tres botones debajo, así que sus
-   combinaciones de `[hidden]` son las siete de siempre, agrupadas por cuántos
-   escalones se perdieron. */
+/* The topmost step: pets. Three buttons below, so its `[hidden]` combinations
+   are the usual seven, grouped by how many steps were lost. */
 .fab-pets {
   bottom: calc(11.5rem + env(safe-area-inset-bottom));
 }
@@ -911,18 +907,18 @@ option {
     bottom: 10.5rem;
   }
 
-  /* El embudo no se esconde en escritorio —nada tapa el mapa—, así que el único
-     escalón que se puede perder acá es el del FAB. */
+  /* The funnel is not hidden on desktop (nothing covers the map), so the only
+     step that can be lost here is the FAB's. */
   #fab-report[hidden] ~ .fab-pets,
   #fab-report[hidden] ~ #sheet-toggle[hidden] ~ .fab-pets {
     bottom: 7rem;
   }
 }
 
-/* El formulario ya no es una tarjeta fija de la barra lateral: se abre desde el
-   FAB. La pestaña `reportar` sigue siendo el estado que lo gobierna, así que en
-   escritorio se replica acá lo que en móvil hacen las reglas de `data-tab-panel`
-   (allá el sheet es un panel exclusivo; acá el formulario es una tarjeta más). */
+/* The form is no longer a fixed sidebar card: it opens from the FAB. The
+   `reportar` tab is still the state that governs it, so on desktop what the
+   `data-tab-panel` rules do on mobile is replicated here (there the sheet is
+   an exclusive panel; here the form is one more card). */
 @media (min-width: 1024px) {
   #form-card {
     display: none;
@@ -932,19 +928,18 @@ option {
     display: block;
   }
 
-  /* El detalle es solo de móvil: en escritorio el marcador sigue abriendo su
-     popup y la barra lateral no tiene por qué cambiar de contenido. */
+  /* Detail is mobile only: on desktop the marker still opens its popup and the
+     sidebar need not change content. */
   #detail-card {
     display: none;
   }
 
-  /* Acá el filtro no es una tarjeta de la barra lateral sino un popover sobre
-     su propio botón: la pregunta es sobre el mapa y se contesta encima del
-     mapa. Como `#updates-card`, se levanta del sheet con `absolute` contra el
-     contenedor de la página, así que el borde derecho vuelve a ser el mismo
-     que esquivan los botones flotantes. El `bottom` lo deja encima de la pila
-     entera y no solo del embudo: a la altura del embudo taparía el botón de
-     centrar, que está justo arriba. */
+  /* Here the filter is not a sidebar card but a popover over its own button:
+     the question is about the map and is answered over the map. Like
+     `#updates-card`, it is lifted out of the sheet with `absolute` against the
+     page container, so the right edge is again the one the floating buttons
+     dodge. The `bottom` puts it above the whole stack and not just the funnel:
+     at the funnel's height it would cover the center button, right above. */
   #filters-card {
     display: none;
   }
@@ -955,8 +950,8 @@ option {
     right: calc(var(--right-column) + 1.5rem);
     bottom: 14rem;
     width: 17rem;
-    /* Sobre el popup de Leaflet (700) y sobre `#updates-card` (900), debajo de
-       los botones flotantes (1050) — que es lo que lo abre y lo cierra. */
+    /* Above the Leaflet popup (700) and `#updates-card` (900), below the floating
+       buttons (1050), which open and close it. */
     z-index: 1040;
     padding: 0 1rem 0.75rem;
     border: 1px solid #e2e8f0;
@@ -1004,14 +999,14 @@ option {
 }
 
 @media (max-width: 1023px) {
-  /* Safari en iOS hace zoom al enfocar un campo con letra menor a 16px, y ese
-     zoom no se deshace al salir: el mapa queda corrido y el sheet a medias. Se
-     arregla subiendo el tamaño real del control, no con `maximum-scale=1` en el
-     viewport — eso le quitaría el pellizco a quien necesita agrandar para leer.
-     Va sin capa, así que le gana al `text-sm` de Tailwind, que sí está en
-     `@layer utilities`. Los `select` quedan fuera a propósito: no disparan el
-     zoom (abren el picker nativo) y uno de ellos es el chip de estado de la
-     lista, que a 16px no cabe. */
+  /* iOS Safari zooms on focusing a field with font under 16px, and that zoom
+     does not undo on exit: the map is left shifted and the sheet half-open. Fixed
+     by raising the control's real size, not with `maximum-scale=1` in the
+     viewport, which would take pinch from whoever needs to enlarge to read.
+     Unlayered, so it beats Tailwind's `text-sm`, which is in
+     `@layer utilities`. `select`s are left out on purpose: they do not trigger
+     the zoom (they open the native picker) and one is the list's status chip,
+     which does not fit at 16px. */
   input:not([type="checkbox"]):not([type="radio"]),
   textarea {
     font-size: 16px;
@@ -1035,27 +1030,26 @@ option {
     display: none;
   }
 
-  /* Un panel por pestaña. La regla es genérica a propósito: agregar una
-     pestaña es agregar un `data-tab-panel` en el HTML, no cuatro selectores. */
+  /* One panel per tab. The rule is generic on purpose: adding a tab is adding a
+     `data-tab-panel` in the HTML, not four selectors. */
   #sheet [data-tab-panel] {
     display: none;
   }
 
-  /* Con el formulario o el detalle abiertos las tres pestañas sobran: ninguno
-     de los dos está en el tablist, así que ninguna se ve seleccionada y tocarlas
-     sería salirse de lo que se estaba mirando. La ✕ del encabezado es la salida. */
+  /* With the form or the detail open the three tabs are redundant: neither is in
+     the tablist, so none looks selected and tapping them would mean leaving
+     what was being viewed. The header X is the exit. */
   #sheet[data-tab="reportar"] #sheet-tabs,
   #sheet[data-tab="detalle"] #sheet-tabs,
   #sheet[data-tab="filtros"] #sheet-tabs {
     display: none;
   }
 
-  /* Una sola ✕ en pantalla. En móvil manda la del encabezado del sheet, que
-     está siempre en el mismo sitio; la del formulario quedaría justo debajo,
-     igual de grande y con otro destino. Lo escrito no se pierde: el sheet se va
-     con la pestaña puesta y el FAB lo trae de vuelta tal cual. En escritorio no
-     hay encabezado de sheet, así que allá la ✕ del formulario sigue siendo la
-     única salida. */
+  /* A single X on screen. On mobile the sheet header's rules, always in the same
+     place; the form's would sit right below, just as big and with another
+     destination. What was typed is not lost: the sheet leaves with the tab in
+     place and the FAB brings it back as is. On desktop there is no sheet header,
+     so there the form's X is still the only exit. */
   #close-report {
     display: none;
   }
@@ -1079,10 +1073,10 @@ option {
     height: 86svh;
   }
 
-  /* El filtro no llega a la altura de los demás —son cinco chips y dos
-     casillas— pero medido justo queda una franja tan baja que el sheet parece
-     asomado y no abierto, y los chips caen contra el borde de abajo. Un mínimo
-     y no una altura fija: si el panel crece, crece. */
+  /* The filter does not reach the height of the others (five chips and two
+     checkboxes) but measured exactly it leaves a strip so low the sheet looks
+     peeking and not open, and the chips fall against the bottom edge. A minimum
+     and not a fixed height: if the panel grows, it grows. */
   #sheet[data-tab="filtros"] {
     min-height: 52svh;
   }
@@ -1109,8 +1103,8 @@ option {
     fill: #fef2f2;
   }
 
-  /* Cerrado el sheet está fuera de la pantalla: no debe atrapar ni el scroll ni
-     los toques que van al mapa.
+  /* Closed, the sheet is off screen: it must not trap scroll or the taps that
+     go to the map.
 
      The transform is what puts it out there before any JS runs. Closed used to
      be a state with no position of its own: the markup is `fixed bottom-0` and
@@ -1129,30 +1123,30 @@ option {
     touch-action: none;
   }
 
-  /* Los controles de Leaflet quedarían bajo el header flotante. `--header-h` la
-     mide `features/header-offset.ts`: el header crece con el área segura y con
-     el aviso de puntos saturados, y el valor fijo —que queda de reserva hasta
-     que corre el script— dejaba los botones tapados. */
+  /* Leaflet's controls would end up under the floating header. `--header-h` is
+     measured by `features/header-offset.ts`: the header grows with the safe area
+     and with the saturated-points notice, and the fixed value (the fallback until
+     the script runs) left the buttons covered. */
   .leaflet-top {
     top: calc(var(--header-h, 7.5rem) + 0.75rem);
   }
 
-  /* Ese `top` ya es todo el aire que hace falta bajo el header: el `padding` de
-     escritorio, encima, dejaría los botones sueltos en mitad del mapa. */
+  /* That `top` is already all the air needed under the header: the desktop
+     `padding`, on top, would leave the buttons loose in the middle of the map. */
   .leaflet-top.leaflet-right {
     padding-top: 0;
   }
 
-  /* Sus esquinas vienen en 1000 desde Leaflet, por encima del header (900): al
-     solaparse pintaban encima en vez de esconderse debajo. */
+  /* Its corners come at 1000 from Leaflet, above the header (900): when
+     overlapping they painted over instead of hiding under. */
   .leaflet-top,
   .leaflet-bottom {
     z-index: 800;
   }
 
-  /* La atribución va pegada al borde inferior y a la izquierda: subirla para
-     esquivar los botones flotantes la dejaba flotando en mitad del mapa, y la
-     esquina derecha es de ellos. El ancho tope le impide llegar hasta el FAB. */
+  /* The attribution sticks to the bottom and left edges: raising it to dodge the
+     floating buttons left it floating mid-map, and the right corner is theirs.
+     The max width keeps it from reaching the FAB. */
   .leaflet-bottom {
     bottom: 0;
   }
@@ -1255,13 +1249,13 @@ option {
   touch-action: none;
 }
 
-/* La hacía GSAP desde `app.ts`, y por eso se veía al revés: el bundle corre
-   después del primer pintado, así que los dos elementos aparecían opacos, GSAP
-   los ponía en `opacity: 0` y recién ahí entraban. En CSS la entrada empieza en
-   el primer frame, no espera a los 152 kB del bundle y no puede quedarse a
-   medias si el script no llega — que en este sitio importa: el header es el
-   acceso a todo. `#form-card` sigue fuera a propósito: arranca oculto detrás del
-   FAB y animarlo dejaría un hueco. */
+/* It was done by GSAP from `app.ts`, and so looked backwards: the bundle runs
+   after first paint, so both elements appeared opaque, GSAP set them to
+   `opacity: 0` and only then did they enter. In CSS the entrance starts on the
+   first frame, does not wait for the 152 kB bundle and cannot stay half-done
+   if the script never arrives, which matters on this site: the header is the
+   way to everything. `#form-card` stays out on purpose: it starts hidden
+   behind the FAB and animating it would leave a gap. */
 @keyframes enter-up {
   from {
     opacity: 0;
@@ -1269,12 +1263,11 @@ option {
   }
 }
 
-/* `backwards` y no `both`: el relleno hacia atrás es lo que hace falta —el
-   retraso de la lista tiene que verse desde el estado inicial y no desde el
-   final—, y hacia adelante dejaría a los dos elementos sosteniendo un
-   `transform` para siempre. En `#site-header` eso importa: dentro vive el aviso
-   de «Ubicar en el mapa», que es `fixed`, y un ancestro transformado le cambia
-   el marco de referencia. */
+/* `backwards` and not `both`: the backward fill is what is needed (the list
+   delay must show from the initial state and not the final) and forward would
+   leave both elements holding a `transform` forever. On `#site-header` that
+   matters: inside lives the "Ubicar en el mapa" notice, which is `fixed`, and a
+   transformed ancestor changes its reference frame. */
 #site-header,
 #list-card {
   animation: enter-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
@@ -1338,9 +1331,9 @@ option {
     animation: none;
   }
 
-  /* El pin aparece y desaparece igual, solo que de una: lo que sobra es el
-     movimiento, no el cambio. `map.ts` sigue esperando su `FADE_MS` antes de
-     sacarlo de la capa, y ese rato lo pasa ya invisible. */
+  /* The pin appears and disappears the same, just at once: what is excess is the
+     motion, not the change. `map.ts` still waits its `FADE_MS` before taking it
+     out of the layer, and spends that time already invisible. */
   .leaflet-marker-icon,
   .affected-zone {
     transition: none;

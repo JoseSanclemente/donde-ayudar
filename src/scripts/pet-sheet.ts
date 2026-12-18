@@ -1,16 +1,15 @@
 import gsap from "gsap";
 
 /**
- * El panel de abajo de `/mascotas`: la foto grande y el botón de WhatsApp de la
- * mascota que se tocó.
+ * The bottom panel of `/mascotas`: the big photo and the WhatsApp button of
+ * the tapped pet.
  *
- * Es el gemelo visual de `sheet.ts` —el mismo tween, el mismo arrastre, el mismo
- * scrim— sin nada de lo que ata aquel al mapa: no tiene pestañas, no tiene el
- * estado `peek` y no se apaga en escritorio. `sheet.ts` importa `./map` y en
- * `lg` se vuelve `display: contents` porque allá sus paneles son la barra
- * lateral; esta página no tiene ni mapa ni barra lateral, así que el panel es un
- * panel en todos los anchos —centrado y angosto en pantalla grande— y este
- * módulo no depende de nada más que del DOM.
+ * The visual twin of `sheet.ts` (same tween, drag and scrim) without what ties
+ * that one to the map: no tabs, no `peek` state, not disabled on desktop.
+ * `sheet.ts` imports `./map` and at `lg` becomes `display: contents` because
+ * its panels are the sidebar there; this page has no map or sidebar, so the
+ * panel is a panel at every width (centered and narrow on large screens) and
+ * this module depends on nothing but the DOM.
  */
 
 const reduceMotion = window.matchMedia(

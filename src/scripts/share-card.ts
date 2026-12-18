@@ -1,30 +1,29 @@
 /**
- * La imagen que sale del botón de compartir: un PNG de 1080×1920 —la historia de
- * Instagram y de WhatsApp, pantalla completa en un teléfono— con un recorte del
- * mapa arriba y la ficha del punto abajo.
+ * The image behind the share button: a 1080x1920 PNG (the Instagram and
+ * WhatsApp story, full screen on a phone) with a map crop on top and the
+ * point's card below.
  *
- * Se dibuja en el navegador y no en el servidor porque no hay servidor: el sitio
- * es estático (`astro.config.mjs` no tiene adapter) y tampoco hay una URL por
- * punto que un crawler pueda visitar. Por eso lo que se comparte es un archivo,
- * no un enlace con `og:image`.
+ * Drawn in the browser, not the server, because there is no server: the site is
+ * static (`astro.config.mjs` has no adapter) and there is no URL per point for
+ * a crawler to visit. So what is shared is a file, not a link with `og:image`.
  *
- * La ficha se lee en el orden en que se decide ir: qué es —el kicker—, cómo se
- * llama, dónde queda, desde cuándo se sabe, el detalle suelto, lo que escribió
- * quien reportó y qué hace falta llevar.
+ * The card reads in the order one decides to go: what it is (the kicker), its
+ * name, where it is, since when it is known, the loose detail, what the
+ * reporter wrote and what to bring.
  *
- * La ficha manda sobre el mapa: primero se mide todo lo que hay que decir y lo
- * que sobra se lo queda el recorte. Ningún insumo se esconde detrás de un «y 3
- * más» — quien lee la imagen tiene que saber qué llevar sin abrir nada.
+ * The card rules over the map: everything to say is measured first and the crop
+ * gets what is left. No item hides behind "and 3 more": whoever reads the image
+ * must know what to bring without opening anything.
  *
- * Módulo de dominio: no sabe de Leaflet, ni de los stores, ni del DOM de la
- * página. Recibe un `ShareCard` y devuelve un `Blob`. Quien lo llama es
- * `features/share.ts`; quien arma el `ShareCard` es `map.ts`.
+ * Domain module: knows nothing of Leaflet, the stores or the page DOM. Takes a
+ * `ShareCard` and returns a `Blob`. Called by `features/share.ts`; the
+ * `ShareCard` is built by `map.ts`.
  */
 /**
- * El pie de la imagen es solo el dominio: en una historia se lee de reojo y
- * mientras pasa, y ahí un nombre y una URL compiten por el mismo segundo. Va
- * escrito acá y no sale de `consts.ts` a propósito — `SITE_URL` es el origen
- * desde donde se sirve el sitio, y este es el dominio que la gente teclea.
+ * The image footer is just the domain: in a story it is read at a glance while
+ * it passes, and a name plus a URL compete for the same second. Written here
+ * and not taken from `consts.ts` on purpose: `SITE_URL` is the origin the site
+ * is served from, and this is the domain people type.
  */
 const DOMAIN = "dondeayudar.com.co";
 
@@ -71,15 +70,15 @@ export type ShareCard = {
   accent: string;
   name: string;
   /**
-   * La línea secundaria bajo el nombre. En un punto es la dirección; en un
-   * reporte, donde `name` ya es la dirección, es el nombre del lugar — y va
-   * vacía cuando nadie lo escribió.
+   * The secondary line under the name. For a point it is the address; for a
+   * report, where `name` is already the address, it is the place name, empty
+   * when nobody wrote it.
    */
   address: string | null;
   /**
-   * «Actualizado hace 2 h». Va pegado a la identidad del punto —el dato no vale
-   * lo mismo si se leyó hace diez minutos que hace dos días—. Un punto de
-   * donación no lo tiene: `null`.
+   * "Actualizado hace 2 h". Stuck to the point's identity: the data is worth
+   * less if read ten minutes ago than two days ago. A donation point has none:
+   * `null`.
    */
   updated: string | null;
 
@@ -97,9 +96,8 @@ export type ShareCard = {
 const WIDTH = 1080;
 const HEIGHT = 1920;
 /**
- * Cuánto puede medir el recorte del mapa. El alto real sale de lo que sobre
- * después de la ficha: un punto con veinte insumos se queda con el mínimo, uno
- * con tres se lleva el máximo.
+ * How tall the map crop may be. The real height is what remains after the
+ * card: a point with twenty items gets the minimum, one with three the maximum.
  */
 const MAP_MAX = 1040;
 const MAP_MIN = 420;
@@ -118,10 +116,10 @@ const SLATE_400 = "#94a3b8";
 const SLATE_200 = "#e2e8f0";
 
 /**
- * El gemelo en canvas de los `chip` de `CATEGORIES`. No se puede reusar el
- * catálogo: ahí los colores son clases de Tailwind y un canvas solo entiende
- * hexadecimales. Mismo motivo por el que `scripts/build-og.mjs` repite los
- * colores del marcador. Si se agrega una categoría, va también acá.
+ * The canvas twin of the `chip` entries in `CATEGORIES`. The catalog cannot be
+ * reused: there the colors are Tailwind classes and a canvas only understands
+ * hex. Same reason `scripts/build-og.mjs` repeats the marker colors. Adding a
+ * category means adding it here too.
  */
 const CHIP_HEX: Record<string, { bg: string; fg: string }> = {
   herramientas: { bg: "#fffbeb", fg: "#92400e" },
@@ -139,20 +137,20 @@ const CHIP_HEX: Record<string, { bg: string; fg: string }> = {
 const CHIP_MUTED = { bg: "#f1f5f9", fg: "#64748b" };
 
 /**
- * Calle, no barrio: al tamaño con que se dibujan, a este zoom se reconoce la
- * cuadra en la que queda el punto. Zoom 16 y no 17 por el peso: el mismo
- * recorte son unas nueve teselas en vez de treinta, y treinta teselas @2x son
- * más de un mega que una conexión lenta no baja dentro de `MAP_TIMEOUT_MS`.
+ * Street, not neighborhood: at the drawn size, this zoom recognizes the block
+ * where the point is. Zoom 16 and not 17 for weight: the same crop is about nine
+ * tiles instead of thirty, and thirty @2x tiles are over a megabyte that a slow
+ * connection will not fetch within `MAP_TIMEOUT_MS`.
  */
 const TILE_ZOOM = 16;
 /**
- * Lo que mide una tesela en el lienzo. Una @2x son 512 píxeles reales, así que
- * dibujarla a 512 es dibujarla 1:1 — sin reescalar, que es donde el texto de un
- * mapa se ensucia. El encuadre no cambia: 1080 píxeles cubren 2,1 teselas de
- * zoom 16 a 512, el mismo trozo de ciudad que cubrían 4,2 de zoom 17 a 256.
+ * What a tile measures on the canvas. An @2x is 512 real pixels, so drawing it
+ * at 512 is 1:1, with no rescaling, which is where map text gets dirty. The
+ * framing does not change: 1080 pixels cover 2.1 tiles of zoom 16 at 512, the
+ * same piece of city that 4.2 tiles of zoom 17 at 256 covered.
  *
- * Es también la unidad de `worldPixel()`, y por eso el píxel del mundo y el
- * píxel del lienzo son el mismo número en todo el módulo.
+ * It is also the unit of `worldPixel()`, so the world pixel and the canvas
+ * pixel are the same number across the module.
  */
 const TILE_DRAW = 512;
 
@@ -160,16 +158,15 @@ const TILE_URL = `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y
 
 const TILE_TIMEOUT_MS = 6000;
 /**
- * El tope del recorte entero, y no la suma de los topes de cada tesela: se
- * bajan en paralelo, así que veinte teselas lentas esperan veinte veces lo
- * mismo.
+ * The cap for the whole crop, not the sum of per-tile caps: they download in
+ * parallel, so twenty slow tiles wait the same time as one.
  *
- * Ocho segundos y no cuatro, a sabiendas de que Chrome solo le da cinco al
- * gesto del visitante: en una conexión lenta el mapa tarda más que eso y sigue
- * llegando, y quedarse sin recorte —que es lo que la imagen viene a mostrar—
- * es peor que caer en la descarga. Pasados los cinco, `navigator.share()`
- * rechaza y `features/share.ts` entrega el PNG por descarga; el mapa se pierde
- * solo cuando de verdad no llegó.
+ * Eight seconds and not four, knowing Chrome gives the visitor's gesture only
+ * five: on a slow connection the map takes longer and keeps arriving, and
+ * having no crop (what the image is for) is worse than falling to the
+ * download. After five, `navigator.share()` rejects and `features/share.ts`
+ * delivers the PNG as a download; the map is lost only when it truly did not
+ * arrive.
  */
 const MAP_TIMEOUT_MS = 8000;
 
@@ -234,9 +231,9 @@ function tileJobs(
 }
 
 /**
- * Pide las teselas del recorte sin dibujarlas y sin esperar por ellas, para que
- * estén en la caché del navegador cuando alguien toque el botón. Los fallos no
- * importan acá: el dibujo de verdad las vuelve a pedir.
+ * Requests the crop tiles without drawing or awaiting them, so they sit in the
+ * browser cache when someone taps the button. Failures do not matter here: the
+ * real draw requests them again.
  */
 export function prefetchShareTiles(card: ShareCard): void {
   const { jobs } = tileJobs(card.lat, card.lng, MAP_MAX);
@@ -244,13 +241,13 @@ export function prefetchShareTiles(card: ShareCard): void {
 }
 
 /**
- * Pinta el recorte del mapa centrado en el punto, con las teselas que hayan
- * llegado: una que falte deja un cuadro gris, no tumba la imagen entera —en una
- * conexión lenta, un recorte incompleto dice mucho más que ningún recorte.
+ * Paints the map crop centered on the point, with the tiles that arrived: a
+ * missing one leaves a gray square and does not sink the whole image (on a
+ * slow connection, an incomplete crop says much more than none).
  *
- * La excepción es la tesela del centro, donde va el marcador: sin ella el
- * marcador flota sobre un vacío y señala un lugar que la imagen no muestra. Ahí
- * sí lanza, y quien llama decide qué dibujar en su lugar.
+ * The exception is the center tile, where the marker goes: without it the
+ * marker floats over a void and points at a place the image does not show. That
+ * one throws, and the caller decides what to draw instead.
  */
 async function drawMap(
   ctx: CanvasRenderingContext2D,
@@ -391,9 +388,8 @@ function wrap(
 }
 
 /**
- * El chip encoge cuando hay muchos insumos, y no por gusto: la lista completa es
- * el dato que la imagen viene a dar, así que lo que cede es el tamaño, nunca el
- * contenido.
+ * The chip shrinks with many items, and not for fun: the full list is the data
+ * the image exists to give, so what yields is the size, never the content.
  */
 const CHIP_SIZES = [30, 27, 24, 21, 18];
 const CHIP_GAP = 12;
@@ -407,8 +403,8 @@ function chipMetrics(size: number) {
 }
 
 /**
- * Recorre los chips envolviéndolos en filas y devuelve dónde queda cada uno.
- * Sirve para medir antes de dibujar: el alto del bloque decide cuánto mapa cabe.
+ * Walks the chips wrapping them into rows and returns where each lands. Used
+ * to measure before drawing: the block height decides how much map fits.
  */
 function layoutChips(
   ctx: CanvasRenderingContext2D,
@@ -489,10 +485,10 @@ type Layout = {
 };
 
 /**
- * Mide la ficha entera y reparte el alto: el texto y los insumos se llevan lo
- * que necesitan, el recorte del mapa se queda con el resto. Si ni con el chip
- * más pequeño cabe todo, el mapa baja hasta `MAP_MIN` y la ficha se estira sobre
- * él — antes que esconder un insumo.
+ * Measures the whole card and splits the height: text and items take what they
+ * need, the map crop keeps the rest. If even the smallest chip does not fit
+ * everything, the map shrinks to `MAP_MIN` and the card stretches over it,
+ * rather than hide an item.
  */
 function measure(ctx: CanvasRenderingContext2D, card: ShareCard): Layout {
   ctx.font = `700 64px ${FONT}`;
@@ -714,9 +710,9 @@ function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /**
- * Dibuja la tarjeta y la devuelve como PNG. Si el mapa no se puede pintar
- * —teselas caídas, red bloqueada, canvas contaminado— la vuelve a dibujar sin
- * él: una imagen sin mapa sirve, un botón que lanza no.
+ * Draws the card and returns it as a PNG. If the map cannot be painted (tiles
+ * down, blocked network, tainted canvas) it redraws without it: an image
+ * without a map is useful, a button that throws is not.
  */
 export async function renderShareCard(card: ShareCard): Promise<Blob> {
   try {

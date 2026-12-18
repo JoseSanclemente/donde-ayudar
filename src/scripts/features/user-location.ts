@@ -13,26 +13,26 @@ import { $ } from "@/scripts/ui/dom";
 import { showToast } from "@/scripts/ui/toast";
 
 /**
- * Dónde está quien mira el mapa: la vista inicial, el punto azul y el botón
- * para volver a él.
+ * Where the map viewer is: the initial view, the blue dot and the button to go
+ * back to it.
  *
- * El permiso se pide al cargar y la respuesta puede tardar o no llegar nunca:
- * mientras tanto el mapa ya está pintado y ahí se queda si toca. En el arranque
- * no se avisa nada — nadie preguntó, y que el mapa abra en un sitio u otro no es
- * un error que la persona tenga que atender. Al tocar el botón sí: eso es una
- * pregunta explícita y tiene que contestar algo.
+ * Permission is asked on load and the answer may be slow or never come: the map
+ * is already painted meanwhile and stays if tapped. At boot nothing is announced —
+ * nobody asked, and the map opening here or there is not an error the person must
+ * handle. On tapping the button it is: that is an explicit question and must be
+ * answered.
  *
- * El punto solo se dibuja con una respuesta viva del navegador, nunca con la
- * coordenada guardada: centrar el mapa en una posición de hace semanas no le
- * hace daño a nadie, pero un punto que dice «estás acá» sí estaría mintiendo.
+ * The dot is drawn only with a live browser answer, never with the saved
+ * coordinate: centering the map on a weeks-old position hurts nobody, but a dot
+ * saying «estás acá» would be lying.
  */
 let coords: Coords | null = null;
 let inFlight = false;
 
 /**
- * La posición viva, o `null` si el permiso no ha contestado. No cae a la caché
- * a propósito: quien la quiera vieja que la pida a `readCachedCoords()` y sepa
- * lo que está leyendo.
+ * The live position, or `null` if permission has not answered. Deliberately does
+ * not fall back to the cache: whoever wants the old one asks `readCachedCoords()`
+ * and knows what they are reading.
  */
 export function getUserCoords(): Coords | null {
   return coords;
@@ -61,13 +61,13 @@ function locateAndFly(): void {
 }
 
 /**
- * `onLocate` corre al tocar el botón, antes de saber si hay posición. Lo usa la
- * tarjeta de cifras para quitarse: acercarse al punto propio es lo contrario de
- * mirar el país entero, y esperar a que el permiso conteste dejaría la tarjeta
- * puesta encima durante todo ese rato.
+ * `onLocate` runs on tapping the button, before knowing if there is a position.
+ * The figures card uses it to dismiss itself: approaching your own point is the
+ * opposite of viewing the whole country, and waiting for permission to answer
+ * would leave the card up all that while.
  *
- * Entra por parámetro y no por import porque una feature no importa otra:
- * `app.ts` las une.
+ * Passed as a parameter, not imported, because a feature does not import another:
+ * `app.ts` wires them.
  */
 export function initUserLocation(onLocate?: () => void): void {
   void locateUser().then((next) => {

@@ -110,9 +110,9 @@ const pulseIcon = L.divIcon({
 });
 
 /**
- * Lo que el mapa necesita saber de un reporte y no vive en la fila: hace cuánto
- * se sabe algo del punto y si eso ya quedó viejo. Llega por parámetro para que
- * `map.ts` no tenga que importar los stores.
+ * What the map needs to know about a report that does not live in the row:
+ * how long ago anything was known about the point and whether that is stale.
+ * Passed in so `map.ts` does not import the stores.
  */
 export type MarkerExtra = {
   freshAt: string;
@@ -123,14 +123,14 @@ export type MarkerExtra = {
 };
 
 /**
- * Lo que hay que saber de un punto para dibujar su imagen, listo desde que se
- * arma el popup. Va en un registro y no en atributos `data-` del botón porque
- * habría que serializar los chips y escapar el HTML dos veces; acá el objeto ya
- * está armado y `features/share.ts` lo pide por llave.
+ * What must be known about a point to draw its image, ready from the moment
+ * the popup is built. Kept in a registry and not in `data-` attributes on the
+ * button because that would mean serializing the chips and escaping the HTML
+ * twice; here the object is already built and `features/share.ts` asks for it
+ * by key.
  *
- * Las llaves llevan prefijo —`r:` un grupo de reportes, `c:` un punto— porque
- * los dos registros se repintan por su cuenta y cada uno solo puede borrar lo
- * suyo.
+ * Keys carry a prefix (`r:` a report group, `c:` a point) because the two
+ * registries repaint on their own and each may only delete its own.
  */
 const shareCards = new Map<string, ShareCard>();
 
@@ -151,10 +151,10 @@ const STATUS_ACCENT: Record<ReportStatus, string> = {
 };
 
 /**
- * El botón de compartir. Es un icono y no un botón con texto porque va al lado
- * de «Cómo llegar», que es a lo que viene todo el mundo y se queda con todo el
- * peso; en el popup de un reporte —donde no hay CTA— va solo, alineado a la
- * derecha, con las mismas clases para que se reconozca como el mismo control.
+ * The share button. An icon and not a text button because it sits next to
+ * "Cómo llegar", which is what everyone comes for and gets all the weight; in a
+ * report popup (no CTA) it goes alone, right-aligned, with the same classes so
+ * it reads as the same control.
  */
 function shareButtonHtml(key: string): string {
   return `<button
@@ -212,15 +212,15 @@ function reportPopupHtml(group: ReportGroup, extra: MarkerExtra): string {
 }
 
 /**
- * Lo que ve quien toca un marcador. Es el mismo HTML del popup: el sheet es otro
- * envase para el mismo contenido, no una segunda versión que mantener.
+ * What whoever taps a marker sees. The same popup HTML: the sheet is another
+ * container for the same content, not a second version to maintain.
  */
 export type MarkerSelection = { html: string; lat: number; lng: number };
 
 /**
- * Lo que puede abrir detalle. Un marcador, y desde las zonas afectadas también
- * un círculo: las dos capas usan el mismo envase —popup en escritorio, sheet en
- * móvil— y una segunda mecánica de popup sería la misma idea dos veces.
+ * What can open detail. A marker, and from the affected zones also a circle:
+ * both layers use the same container (popup on desktop, sheet on mobile) and a
+ * second popup mechanism would be the same idea twice.
  */
 type DetailLayer = L.Marker | L.Circle;
 
@@ -251,9 +251,9 @@ export function clearSelection(): void {
 }
 
 /**
- * En móvil el marcador ni siquiera lleva popup: la burbuja de Leaflet queda
- * bajo el header y los botones flotantes, así que el detalle va al sheet. Atar
- * el popup y cerrarlo a mano dejaría un parpadeo en cada toque.
+ * On mobile the marker carries no popup at all: Leaflet's bubble ends up under
+ * the header and floating buttons, so detail goes to the sheet. Binding the
+ * popup and closing it by hand would flicker on every tap.
  */
 function attachPopup(marker: DetailLayer, build: () => string): void {
   popupBuilders.set(marker, build);
@@ -427,12 +427,12 @@ function collapseAttribution(instance: L.Map): void {
 }
 
 /**
- * Mueve un elemento ya presente en la página a una esquina de Leaflet, para que
- * quede alineado con los controles del mapa sin repetir a mano dónde termina el
- * mapa: en móvil es la pantalla entera y en escritorio es la columna del medio.
+ * Moves an element already on the page into a Leaflet corner, so it aligns
+ * with the map controls without hand-tracking where the map ends: on mobile
+ * it is the whole screen and on desktop the middle column.
  *
- * `disableClickPropagation` no es opcional: sin ella el clic sobre el botón le
- * llega también al mapa, y con el modo de marcar activo eso suelta un pin.
+ * `disableClickPropagation` is not optional: without it the click on the
+ * button also reaches the map, and with mark mode on that drops a pin.
  */
 export function mountControl(
   element: HTMLElement,
@@ -457,9 +457,9 @@ function claimView(): void {
 }
 
 /**
- * Centra el mapa en la persona, si todavía nadie pidió mirar otra cosa. Va con
- * `setView` y no con `flyTo`: esto es de dónde arranca el mapa, y un vuelo de
- * segundo y pico entre dos ciudades se ve como un mapa que se escapa.
+ * Centers the map on the person, if nobody has yet asked to look elsewhere.
+ * Uses `setView` and not `flyTo`: this is where the map starts, and a
+ * one-second-plus flight between two cities looks like a map running away.
  */
 export function setInitialView(lat: number, lng: number): void {
   if (viewClaimed) return;
@@ -477,8 +477,8 @@ const meIcon = L.divIcon({
 let meMarker: L.Marker | null = null;
 
 /**
- * Dibuja dónde está la persona. No mueve la vista: pintar el punto no es pedir
- * que se mire, y el permiso puede contestar cuando ya se está mirando otra cosa.
+ * Draws where the person is. Does not move the view: painting the point is not
+ * asking to look, and the permission may answer when something else is on screen.
  */
 export function setUserMarker(lat: number, lng: number): void {
   if (meMarker) {
@@ -548,8 +548,8 @@ export function hideDraft(): void {
 }
 
 /**
- * Un solo atributo con la forma que toca, y no cinco clases que se pisan. La
- * precedencia entre estado, cubierto y urgencia vive en `status.ts`.
+ * A single attribute with the right shape, and not five clashing classes. The
+ * precedence between status, covered and urgency lives in `status.ts`.
  */
 function paintEstado(
   marker: L.Marker,
@@ -812,9 +812,9 @@ let reportsVisible = true;
 let reportsOnlyRecent = false;
 
 /**
- * Qué reportes deja ver el filtro del mapa. `onlyRecent` usa la misma frescura
- * que pinta la tarjeta y el punto ámbar del marcador (`extra.stale`): el mapa y
- * la lista no pueden discrepar sobre qué tan viejo es un punto.
+ * Which reports the map filter lets through. `onlyRecent` uses the same
+ * freshness that paints the card and the marker's amber dot (`extra.stale`):
+ * the map and the list cannot disagree on how old a point is.
  */
 export function setReportVisibility(
   visible: boolean,
@@ -868,9 +868,9 @@ let visibleCenterTypes = new Set<CenterType>(ALL_CENTER_TYPES);
 let centersOnlyActive = false;
 
 /**
- * Qué puntos deja ver el filtro del mapa: los tipos marcados, y con
- * `onlyActive`, solo los que hoy cuentan como abiertos — el mismo `isPaused` que
- * ya decide si el cuadrito va gris.
+ * Which points the map filter lets through: the checked types, and with
+ * `onlyActive`, only those that count as open today: the same `isPaused` that
+ * decides whether the square goes gray.
  */
 export function setCenterVisibility(
   types: Set<CenterType>,
@@ -1136,23 +1136,23 @@ const zoneCircles: L.Circle[] = [];
 let zonesVisible = true;
 
 /**
- * Más cerca que esto la capa se apaga, y no es solo por cuadros por segundo.
+ * Closer than this the layer turns off, and not only for frames per second.
  *
- * Una zona es una afirmación a escala de ciudad —«por acá hubo reportes»—, y a
- * zoom de calle una mancha sobre cuatro cuadras se empieza a leer como algo
- * dicho de los edificios que quedan debajo, que es justo lo que la fuente pide
- * no leer. Lo otro es el costo: el desenfoque es un filtro SVG, su superficie
- * crece con el zoom, y a 20 el círculo más grande pasa de 6.000 px de radio.
+ * A zone is a city-scale claim ("there were reports here"), and at street zoom
+ * a blot over four blocks starts to read as a statement about the buildings
+ * under it, which is what the source asks not to read. The other reason is
+ * cost: the blur is an SVG filter, its surface grows with zoom, and at 20 the
+ * largest circle passes 6,000 px of radius.
  */
 const ZONE_MAX_ZOOM = 17;
 
 let zonesInRange = true;
 
 /**
- * Cuántos reportes y de qué tipo, sin nombrar una sola dirección. El colapso se
- * cuenta aparte porque es la única distinción que la fuente hace, y va como
- * conteo y no como color: pintar dos intensidades sería insinuar una gradación
- * de daño que estos datos no miden.
+ * How many reports and of what kind, naming no address. Collapse is counted
+ * apart because it is the only distinction the source makes, and it goes as a
+ * count and not a color: painting two intensities would suggest a damage
+ * gradation this data does not measure.
  */
 function affectedPopupHtml(zone: AffectedZone): string {
   const reports = `${zone.reports} ${zone.reports === 1 ? "reporte" : "reportes"}`;
@@ -1173,10 +1173,9 @@ function affectedPopupHtml(zone: AffectedZone): string {
 }
 
 /**
- * Reemplaza la capa entera. Acá sí se puede vaciar de golpe, al revés que en
- * `applyCenters`: son datos estáticos que llegan una sola vez, así que no hay
- * un repintado que pueda arrancar de debajo el detalle que alguien esté
- * leyendo.
+ * Replaces the whole layer. Here it can be emptied at once, unlike in
+ * `applyCenters`: the data is static and arrives once, so no repaint can rip
+ * out the detail somebody is reading.
  */
 export function setAffectedZones(zones: AffectedZone[]): void {
   if (selected && isZoneCircle(selected)) emit(null);
@@ -1201,9 +1200,9 @@ export function setAffectedZones(zones: AffectedZone[]): void {
 }
 
 /**
- * Un marcador ocupa 18 píxeles y una zona media ciudad: mientras se elige un
- * punto en el mapa, el clic tiene que atravesarla. Sin esto la capa se traga el
- * gesto justo en las cuadras donde más se va a reportar.
+ * A marker takes 18 pixels and a zone half a city: while picking a point on
+ * the map, the click has to go through it. Without this the layer swallows the
+ * gesture on the very blocks where most reports happen.
  */
 function onZoneClick(event: L.LeafletMouseEvent): void {
   if (!pickHandler) {

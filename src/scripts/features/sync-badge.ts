@@ -3,14 +3,14 @@ import { $ } from "@/scripts/ui/dom";
 import { relativeTimeExact } from "@/scripts/ui/time";
 
 /**
- * Insignia de frescura, al lado del título.
+ * Freshness badge, beside the title.
  *
- * Un mapa de emergencia que se quedó viejo sin avisar es peor que uno que dice
- * que no pudo actualizarse. Acá se ve cuándo fue la última lectura y si hay una
- * en curso.
+ * An emergency map that went stale without saying so is worse than one that says
+ * it could not update. Here you see when the last read was and whether one is in
+ * flight.
  *
- * Las clases van escritas literales: el escáner de Tailwind lee este archivo
- * como texto plano y un nombre de clase interpolado nunca se compila.
+ * Classes are written literal: Tailwind's scanner reads this file as plain text
+ * and an interpolated class name never compiles.
  */
 
 const DOT = {

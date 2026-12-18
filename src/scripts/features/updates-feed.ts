@@ -46,12 +46,16 @@ export function initUpdatesFeed(): void {
   const total = $<HTMLSpanElement>("updates-count");
   const more = $<HTMLButtonElement>("updates-more");
   let limit = PAGE;
-  /** Novedades que el lector ya tuvo a la vista: lo que no está acá enciende
-   * el punto. La carga inicial la siembra, así que abrir la página nunca lo
-   * enciende — solo lo que llega después. */
+  /**
+   * Updates the reader has already had in view: what is not here lights the
+   * dot. The initial load seeds it, so opening the page never lights it — only
+   * what arrives later.
+   */
   const seen = new Set<string>();
-  /** La carga inicial llega después del `init` — hasta entonces `seen` está
-   * vacío y todo parecería nuevo. */
+  /**
+   * The initial load arrives after `init` — until then `seen` is empty and
+   * everything would look new.
+   */
   let primed = false;
 
   body?.addEventListener("input", () => {
@@ -65,9 +69,9 @@ export function initUpdatesFeed(): void {
   });
 
   /**
-   * El selector se rearma con los puntos del mapa. Se conserva la selección: la
-   * lista se repinta cada vez que llega un reporte ajeno, y perder el punto
-   * elegido mientras alguien escribe es la peor forma de perder una novedad.
+   * The selector is rebuilt from the map's points. The selection is kept: the list
+   * repaints whenever someone else's report arrives, and losing the chosen point
+   * while someone types is the worst way to lose an update.
    */
   function renderOptions() {
     if (!select) return;
@@ -84,10 +88,10 @@ export function initUpdatesFeed(): void {
   }
 
   /**
-   * El punto amarillo del botón «Novedades». Con el panel a la vista no hay
-   * nada que avisar: todo lo que hay ya se está leyendo. Con el panel oculto,
-   * enciende con la primera novedad ajena que no se haya visto — la propia no
-   * es noticia para quien la escribió.
+   * The yellow dot on the «Novedades» button. With the panel in view there is
+   * nothing to announce: everything is already being read. With it hidden, it
+   * lights on the first unseen update by someone else — your own is not news to
+   * you.
    */
   function paintDot() {
     const updates = getUpdates();

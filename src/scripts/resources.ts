@@ -2,9 +2,9 @@ export type ResourceCategory = {
   id: string;
   label: string;
   /**
-   * Va delante de la etiqueta, y en todas partes: `categoryTitle` los pega. Va
-   * aparte y no dentro de `label` porque el acordeón lo pinta más grande que el
-   * texto, y para eso necesita su propio elemento.
+   * Goes before the label, everywhere: `categoryTitle` glues them. Separate and
+   * not inside `label` because the accordion paints it larger than the text and
+   * needs its own element.
    */
   emoji: string;
   items: string[];
@@ -13,10 +13,10 @@ export type ResourceCategory = {
 
   chipOn: string;
   /**
-   * Subconjunto de `items` que tiene sentido en un punto de donación. Hoy solo
-   * lo usa `categoryItemsEnPunto`, al expandir un `recibe` viejo guardado por
-   * categoría: es lo que ese punto mostraba antes, y así no empieza a prometer
-   * lo que ahí no pasa.
+   * Subset of `items` that makes sense at a donation point. Today only used by
+   * `categoryItemsEnPunto`, when expanding an old `recibe` saved by category: it
+   * is what that point showed before, so it does not start promising what does
+   * not happen there.
    */
   itemsEnPunto?: string[];
 };
@@ -214,21 +214,21 @@ const BY_ID = new Map(
 );
 
 /**
- * Ids de categoría que ya no existen, y en qué se convirtieron. Un `recibe`
- * viejo guardado por categoría —no por insumo— sigue diciendo `salud`, y sin
- * esta tabla ese punto de acopio caería a «Otros», en gris, prometiendo menos de
- * lo que recibe. No hay que migrar la fila: se traduce al leer.
+ * Category ids that no longer exist, and what they became. An old `recibe`
+ * saved by category (not by item) still says `salud`, and without this table
+ * that collection point would fall to "Otros", gray, promising less than it
+ * receives. No row migration needed: it is translated on read.
  */
 const LEGACY_CATEGORY_IDS: Record<string, string[]> = {
   salud: ["primeros-auxilios", "medicamentos", "aseo-personal"],
 };
 
 /**
- * El catálogo es texto escrito a mano y alguno trae un espacio de sobra al
- * final, así que la llave va recortada y todo el que pregunta recorta también
- * (`key`). Sin eso, un reporte guardado con el nombre limpio y otro con el
- * espacio serían dos recursos distintos: dos chips, dos colores, y ninguno de
- * los dos se deja marcar como cubierto por el otro.
+ * The catalog is handwritten text and some entries carry a trailing space, so
+ * the key is trimmed and everyone asking trims too (`key`). Without that, a
+ * report saved with the clean name and another with the space would be two
+ * different resources: two chips, two colors, neither markable as covered by
+ * the other.
  */
 const BY_RESOURCE = new Map(
   CATEGORIES.flatMap((category) =>
@@ -241,9 +241,9 @@ function key(resource: string): string {
 }
 
 /**
- * El texto del ítem es la llave del catálogo: si un mismo recurso aparece en
- * dos categorías, la última gana en silencio —`BY_RESOURCE` la pisa— y les
- * cambia el color a reportes ya guardados.
+ * The item text is the catalog key: if one resource appears in two categories,
+ * the last wins silently (`BY_RESOURCE` overwrites it) and changes the color of
+ * already-saved reports.
  *
  * Only runs in dev (see below). It used to run at build time, from the schema
  * of the content collection that no longer exists; dev is the next-closest
@@ -274,10 +274,10 @@ export const COVERED_CHIP =
   "border-slate-400 bg-slate-100 text-slate-400 line-through";
 
 /**
- * Ni los bancos de sangre ni los albergues son categorías del catálogo — no son
- * algo que un edificio afectado pueda pedir — pero sí valores del filtro de
- * puntos curados: filtran por tipo de punto, no por qué se recibe. Cada uno
- * necesita entonces su propio par de clases.
+ * Neither blood banks nor shelters are catalog categories (not something an
+ * affected building can ask for) but they are values of the curated-points
+ * filter: they filter by point type, not by what is received. Each needs its
+ * own pair of classes.
  */
 export const SANGRE_FILTER = "sangre";
 export const SANGRE_CHIP = "border-rose-800 bg-rose-50 text-rose-800";
@@ -304,10 +304,10 @@ export function categoryChip(categoryId: string): string {
 }
 
 /**
- * El nombre de la categoría con su emoji delante, para donde el encabezado es
- * una sola línea de texto y no puede darle al emoji su propio tamaño: el
- * `<option>` de las ofertas, el chip de una oferta, el bloque de un popup. El
- * acordeón no llama acá — pinta las dos partes por separado.
+ * The category name with its emoji in front, for where the heading is a single
+ * line of text and cannot give the emoji its own size: the offers `<option>`,
+ * an offer chip, a popup block. The accordion does not call this: it paints
+ * the two parts separately.
  */
 export function categoryTitle(categoryId: string): string {
   const category = BY_ID.get(categoryId);
@@ -315,8 +315,8 @@ export function categoryTitle(categoryId: string): string {
 }
 
 /**
- * La categoría a la que pertenece un insumo. `byCategory` responde lo mismo,
- * pero reparte una lista entera: el filtro del mapa pregunta por uno solo.
+ * The category an item belongs to. `byCategory` answers the same but splits a
+ * whole list: the map filter asks about a single one.
  */
 export function categoryIdOf(resource: string): string | undefined {
   return BY_RESOURCE.get(key(resource))?.id;
@@ -327,15 +327,15 @@ export function isCategoryId(value: string): boolean {
 }
 
 /**
- * Qué entra en una categoría, visto desde un punto de donación. Es la traducción
- * de un `recibe` viejo, guardado por categoría y no por insumo: si la categoría
- * declaró un `itemsEnPunto`, ese manda — un acopio sigue recibiendo
- * «Voluntarios», solo que la lista no promete lo que ahí no pasa. Los nombres se
- * recortan: el catálogo es texto escrito a mano y alguno trae un espacio de
- * sobra al final.
+ * What goes in a category, seen from a donation point. It translates an old
+ * `recibe`, saved by category and not by item: if the category declared an
+ * `itemsEnPunto`, that rules (a collection point still receives "Voluntarios",
+ * the list just does not promise what does not happen there). Names are
+ * trimmed: the catalog is handwritten text and some entries carry a trailing
+ * space.
  *
- * Una categoría que se partió responde por sus herederas, unidas: es lo mismo
- * que ese punto venía mostrando antes de la partición.
+ * A category that was split answers for its heirs, joined: the same as what
+ * that point showed before the split.
  */
 export function categoryItemsEnPunto(categoryId: string): string[] {
   const heirs = LEGACY_CATEGORY_IDS[categoryId];
@@ -352,12 +352,12 @@ export type CategoryBucket<T> = { id: string; label: string; items: T[] };
 const OTHER_BUCKET = { id: "otros", label: "Otros" };
 
 /**
- * Reparte recursos en sus categorías, en el orden de `CATEGORIES`, y deja al
- * final lo que no está en el catálogo. Solo devuelve categorías con ítems: una
- * zona pide cinco cosas, no las siete familias.
+ * Splits resources into their categories, in `CATEGORIES` order, leaving what
+ * is not in the catalog at the end. Returns only categories with items: a zone
+ * asks for five things, not all seven families.
  *
- * Genérica a propósito — la llaman tanto con `string[]` como con los recursos
- * agregados de una zona, que traen su propio estado de cubierto.
+ * Generic on purpose: called both with `string[]` and with a zone's aggregated
+ * resources, which carry their own covered state.
  */
 export function byCategory<T>(
   items: T[],

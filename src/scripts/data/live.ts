@@ -14,8 +14,8 @@ let started = false;
 let wasSubscribed = false;
 
 /**
- * Registra una tabla en el canal compartido. No abre nada: solo apunta. Cada
- * store llama esto al cargarse y `startLive()` va una sola vez en el boot.
+ * Registers a table on the shared channel. Opens nothing, only records it. Each
+ * store calls this on load and `startLive()` runs once at boot.
  */
 export function bindTable(
   table: string,
@@ -25,18 +25,18 @@ export function bindTable(
 }
 
 /**
- * Avisa cuando el canal vuelve después de haberse caído. No importa nada de
- * `data/` acá: los stores importan este módulo, así que llamarlos desde acá
- * sería un ciclo. El arranque es el que conecta esta señal con la relectura.
+ * Fires when the channel comes back after dropping. Imports nothing from `data/`:
+ * the stores import this module, so calling them from here would be a cycle. Boot
+ * wires this signal to the re-read.
  */
 export function onReconnect(cb: () => void): void {
   reconnects.push(cb);
 }
 
 /**
- * Un solo canal para todas las tablas. Lo que cuenta contra el límite de
- * conexiones de Supabase es el canal, no cuántos `postgres_changes` lleve
- * dentro: tres canales por visitante triplicarían los joins sin ganar nada.
+ * One channel for all tables. What counts against Supabase's connection limit is
+ * the channel, not how many `postgres_changes` it carries: three channels per
+ * visitor would triple the joins for nothing.
  */
 export function startLive(): void {
   if (!supabase || started) return;

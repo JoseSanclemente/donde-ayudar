@@ -4,18 +4,18 @@ import { createEmitter } from "@/scripts/data/emitter";
 import { bindTable, type RealtimePayload } from "@/scripts/data/live";
 
 /**
- * Stats — los balances de la emergencia, un corte por fila.
+ * Stats — the emergency tallies, one snapshot per row.
  *
- * La única tienda de solo lectura del proyecto: la tabla no tiene policy de
- * insert, ni de update, ni de delete, así que acá no hay nada que empujar.
- * Escribe un mantenedor con SQL y llega por realtime, que es justo por lo que
- * esto es una tabla y no un JSON en `public/`: la UNGRD publicó un balance nuevo
- * cada día de la semana, y corregir un número no puede pedir un deploy.
+ * The only read-only store in the project: the table has no insert, update or
+ * delete policy, so there is nothing to push. A maintainer writes with SQL and it
+ * arrives via realtime, which is exactly why this is a table and not a JSON in
+ * `public/`: the UNGRD published a new tally every weekday, and fixing a number
+ * must not need a deploy.
  *
- * Se guardan los últimos cortes y no solo el más nuevo, porque la tarjeta arma
- * dos bloques con fechas distintas: el total nacional sale del corte más
- * reciente y el desglose por departamento del más reciente que lo traiga, que no
- * es el mismo. Nunca se mezclan en un solo número — cada bloque muestra el suyo.
+ * The latest snapshots are kept, not just the newest, because the card builds two
+ * blocks with different dates: the national total comes from the newest snapshot
+ * and the per-department breakdown from the newest one that carries it, which is
+ * not the same. They are never mixed into one number — each block shows its own.
  */
 type Row = {
   id: string;
@@ -29,9 +29,9 @@ type Row = {
 const TABLE = "stats";
 
 /**
- * Cuántos cortes se traen. Con uno no alcanza —el desglose puede estar dos
- * balances atrás— y traerlos todos crece sin techo: la tabla gana una fila al
- * día y nadie va a mirar el balance del mes pasado desde el mapa.
+ * How many snapshots to fetch. One is not enough — the breakdown can be two
+ * tallies back — and fetching all grows unbounded: the table gains a row a day
+ * and nobody looks at last month's tally from the map.
  */
 const RECENT_CUTS = 10;
 
@@ -43,10 +43,9 @@ function emit(): void {
 }
 
 /**
- * Solo lo que se puede pintar. `figures` viene de `jsonb`, así que llega como lo
- * que sea que haya en la fila: se filtra a números y se descarta el resto, que
- * es lo mismo que hace `isRow` en `data/centers.ts` con una columna que no
- * entiende.
+ * Only what can be painted. `figures` comes from `jsonb`, so it arrives as
+ * whatever is in the row: it is filtered to numbers and the rest is dropped, same
+ * as `isRow` in `data/centers.ts` does with a column it does not understand.
  */
 function isRow(value: unknown): value is Row {
   const r = value as Row;
@@ -89,8 +88,9 @@ export function getNationalCut(): Snapshot | null {
 }
 
 /**
- * El corte más reciente que trae desglose por departamento, que casi nunca es el
- * mismo del total: el balance del 15 de agosto no lo publicó y el del 13 sí.
+ * The newest snapshot that carries a per-department breakdown, which is almost
+ * never the same as the total's: the 15 August tally did not publish it and the
+ * 13th did.
  */
 export function getDepartmentCut(): Snapshot | null {
   return cache.find(hasDepartmental) ?? null;

@@ -31,11 +31,10 @@ export type ReportPrefill = {
 };
 
 /**
- * El formulario guarda sus campos en el cierre de `initReportForm`, así que
- * llenarlo desde afuera pasa por acá. Antes de arrancar no hay a quién
- * llamarle: `app.ts` inicializa el formulario antes que el historial, y aun así
- * un `null` es más barato que un error para algo que nadie pudo haber tocado
- * todavía.
+ * The form keeps its fields in the `initReportForm` closure, so filling it from
+ * outside goes through here. Before boot there is no one to call: `app.ts`
+ * initializes the form before the history, and still a `null` is cheaper than an
+ * error for something nobody could have touched yet.
  */
 let applyPrefill: ((zone: ReportPrefill) => void) | null = null;
 

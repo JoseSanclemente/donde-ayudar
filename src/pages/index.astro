@@ -33,10 +33,10 @@ const HEART_ICON = {
     <div
       class:list={[ARCHIVE ? "lg:h-[calc(100vh-2.5rem)]" : "lg:h-screen", "lg:flex lg:w-104 lg:shrink-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:p-5 lg:[scrollbar-gutter:stable]"]}
     >
-      <!-- Sin `backdrop-blur`: en móvil este header está fijo encima del mapa,
-           así que cada frame de un arrastre obliga a desenfocar de nuevo la
-           franja entera. El blanco casi opaco separa igual del mapa y el
-           desenfoque solo existía en móvil, que es donde más caro sale. -->
+      <!-- No `backdrop-blur`: on mobile this header is fixed above the map, so
+           every drag frame forces re-blurring the whole strip. The near-opaque
+           white separates from the map anyway and the blur only existed on
+           mobile, where it costs the most. -->
       <header
         id="site-header"
         class:list={[ARCHIVE ? "top-10" : "top-0", "fixed inset-x-0 z-900 border-b border-slate-200/60 bg-white/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0"]}
@@ -74,15 +74,14 @@ const HEART_ICON = {
         <PickHint />
       </header>
 
-      <!-- Debajo del header, y en escritorio eso es literal: primera tarjeta de
-           la columna, en el flujo. En móvil el header flota sobre el mapa, así
-           que esta también flota y su `top` sale de `--header-offset` —la regla
-           está en `global.css`—. No se llega a ella navegando: la saca «ver toda
-           la emergencia». -->
+      <!-- Below the header, literally so on desktop: first card of the column, in
+           flow. On mobile the header floats over the map, so this floats too and
+           its `top` comes from `--header-offset` (the rule is in `global.css`).
+           Not reached by navigating: "ver toda la emergencia" brings it out. -->
       <EmergencyStats />
 
-      <!-- Cerrado, el sheet sale entero de la pantalla: mientras está abierto el
-           scrim atenúa el mapa y lo cierra al tocarlo. -->
+      <!-- Closed, the sheet leaves the screen entirely: while open the scrim dims
+           the map and closes it on tap. -->
       <div
         id="sheet-scrim"
         hidden
@@ -136,10 +135,9 @@ const HEART_ICON = {
                 icon={BELL_ICON}
                 dot="novedades-dot"
               />
-              <!-- `tab="ayuda"` es el id de siempre: lo que cambió es la
-                   etiqueta. Esta pestaña es la de las cosas —«¿Tienes algo para
-                   donar?»— y se llamaba «Voluntarios», que era el nombre de la
-                   de al lado. -->
+              <!-- `tab="ayuda"` is the usual id: the label is what changed. This tab
+                   is the things one ("¿Tienes algo para donar?") and used to be
+                   called "Voluntarios", the name of the one next to it. -->
               {!ARCHIVE && (
                 <>
                   <SheetTab
@@ -165,23 +163,23 @@ const HEART_ICON = {
         >
           {!ARCHIVE && <div id="form-card" data-tab-panel="reportar"><ReportTabs /></div>}
 
-          <!-- Detalle de un punto del mapa. Como el formulario, es una pestaña
-               sin botón en el encabezado: solo se llega tocando un marcador, y
-               la ✕ del encabezado del sheet es la única salida. En escritorio no
-               existe — allá el detalle sigue siendo el popup de Leaflet. -->
+          <!-- Detail of a map point. Like the form, a tab with no button in the
+               header: reached only by tapping a marker, and the sheet header X is
+               the only exit. Absent on desktop, where detail stays the Leaflet
+               popup. -->
           <div id="detail-card" data-tab-panel="detalle">
             <div id="detail-body" class="space-y-2"></div>
           </div>
 
-          <!-- Como el detalle: una pestaña sin botón en el encabezado, a la que
-               solo se llega por el botón flotante del embudo. En escritorio el
-               stylesheet la saca del sheet y la vuelve un popover sobre ese
-               mismo botón, igual que con `#updates-card`. -->
+          <!-- Like the detail: a tab with no button in the header, reached only by
+               the floating funnel button. On desktop the stylesheet takes it out
+               of the sheet and makes it a popover over that same button, as with
+               `#updates-card`. -->
           <div id="filters-card" data-tab-panel="filtros"><MapFilters /></div>
 
-          <!-- «Puntos» es la lista de edificios. En escritorio el sheet es
-               `display: contents`, y el `contents` de acá deja que la tarjeta
-               caiga igual que antes en la barra lateral. -->
+          <!-- "Puntos" is the building list. On desktop the sheet is
+               `display: contents`, and the `contents` here lets the card fall as
+               before in the sidebar. -->
           <div id="list-card" data-tab-panel="puntos" class="lg:contents">
             <ReportList />
           </div>
@@ -206,11 +204,11 @@ const HEART_ICON = {
             <UpdatesFeed />
           </div>
 
-          <!-- Sin `data-tab-panel`: no es una pestaña. Por eso mismo se esconde en
-               móvil, donde ese atributo es lo que decide qué se ve y esto saldría
-               debajo de todas; en escritorio el sheet es `display: contents` y cae
-               al final de la barra lateral, que es donde va un pie. En móvil el
-               enlace vive en `/mascotas`. -->
+          <!-- No `data-tab-panel`: not a tab. So it hides on mobile, where that
+               attribute decides what shows and this would appear under all of
+               them; on desktop the sheet is `display: contents` and this falls
+               at the end of the sidebar, where a footer goes. On mobile the link
+               lives in `/mascotas`. -->
           <footer class="hidden pt-1 text-xs text-slate-500 lg:block">
             <a href="/privacidad" class="transition hover:text-slate-600">
               Privacidad
@@ -230,9 +228,9 @@ const HEART_ICON = {
       </div>
     </main>
 
-    <!-- Único acceso al formulario: el reporte es la excepción, no lo primero
-         que se ve. Va fuera del mapa y del sheet para que el `fixed` valga
-         igual en móvil y en escritorio. -->
+    <!-- Only entry to the form: the report is the exception, not the first thing
+         seen. Outside the map and sheet so `fixed` holds the same on mobile and
+         desktop. -->
     {ARCHIVE && <span id="fab-report" hidden></span>}
     {!ARCHIVE && (
     <button
@@ -245,8 +243,8 @@ const HEART_ICON = {
     </button>
     )}
 
-    <!-- Con el sheet cerrado del todo, este es el único modo de volver a abrirlo
-         en móvil. En escritorio no existe: allá el panel es la barra lateral. -->
+    <!-- With the sheet fully closed, this is the only way to reopen it on mobile.
+         Absent on desktop: there the panel is the sidebar. -->
     <button
       type="button"
       id="sheet-toggle"
@@ -266,11 +264,10 @@ const HEART_ICON = {
       >
         <path d="M3 5h14M3 10h14M3 15h14"></path>
       </svg>
-      <!-- El mismo aviso ámbar de las pestañas: con el sheet cerrado el
-           encabezado no se ve, y este botón es lo único que queda para
-           enterarse. El borde lo separa del blanco del botón; es un borde y no
-           un `ring` porque el `ring` de Tailwind es una `box-shadow`, y esa la
-           usa el latido. -->
+      <!-- The same amber notice as the tabs: with the sheet closed the header is
+           not visible, and this button is all that is left to find out. The
+           border separates it from the button's white; a border and not a `ring`
+           because Tailwind's `ring` is a `box-shadow`, which the pulse uses. -->
       <NewDot
         id="menu-dot"
         hidden
@@ -278,10 +275,10 @@ const HEART_ICON = {
       />
     </button>
 
-    <!-- Con todo dibujado a la vez el mapa es ilegible: acá se decide qué pines
-         quedan. El orden en el marcado importa —las reglas que bajan la pila
-         cuando falta un botón son selectores `~` en `global.css`—, así que va
-         entre «Ver panel» y «Centrar en mí». -->
+    <!-- With everything drawn at once the map is unreadable: this decides which
+         pins stay. Markup order matters (the rules that lower the stack when a
+         button is missing are `~` selectors in `global.css`), so it goes
+         between "Ver panel" and "Centrar en mí". -->
     <button
       type="button"
       id="fab-filter"
@@ -304,11 +301,10 @@ const HEART_ICON = {
       </svg>
     </button>
 
-    <!-- Después de mover el mapa, el único camino de vuelta al punto propio. En
-         escritorio también existe: la ubicación no es cosa de móvil. No lleva
-         posición: `features/user-location.ts` lo monta en la esquina de arriba a
-         la derecha del mapa, debajo del zoom, y de ahí en adelante la alineación
-         la pone Leaflet. -->
+    <!-- After moving the map, the only way back to one's own point. Also on
+         desktop: location is not a mobile-only thing. Carries no position:
+         `features/user-location.ts` mounts it at the top right of the map,
+         under the zoom, and from there Leaflet handles alignment. -->
     <button
       type="button"
       id="locate-me"
@@ -329,17 +325,16 @@ const HEART_ICON = {
       </svg>
     </button>
 
-    <!-- El otro lado de la pregunta que contesta el botón de arriba: no dónde
-         estoy yo, sino dónde está todo. El mapa abre encima de quien lo mira, y
-         un municipio del norte del Valle o del Chocó queda a cientos de
-         kilómetros de ahí — sin esto no existe hasta que alguien arrastre.
-         Tampoco lleva posición: `features/emergency-view.ts` lo monta debajo de
-         «Centrar en mí», en la misma esquina, y el orden lo decide en qué orden
-         se montan.
+    <!-- The other side of the question the button above answers: not where I am
+         but where everything is. The map opens over the viewer, and a
+         municipality in north Valle or Chocó is hundreds of kilometers away:
+         without this it does not exist until someone drags. Carries no position
+         either: `features/emergency-view.ts` mounts it under "Centrar en mí", in
+         the same corner, and mount order decides the order.
 
-         Las cuatro esquinas son la figura de «encuadrar todo» en cualquier mapa,
-         y no se parecen ni a la mira de arriba ni al +/- de Leaflet encima: los
-         tres botones de la pila se leen aparte de un vistazo. -->
+         The four corners are the "fit all" figure on any map, and look like
+         neither the crosshair above nor Leaflet's +/- over it: the three stack
+         buttons read apart at a glance. -->
     <button
       type="button"
       id="see-emergency"
@@ -360,13 +355,12 @@ const HEART_ICON = {
       </svg>
     </button>
 
-    <!-- Las mascotas encontradas no están en el mapa: no tienen dirección. La
-         única puerta a esa página es este botón, y va de último en el marcado
-         porque es el escalón de más arriba de la pila y las reglas que la bajan
-         cuando falta un botón son selectores `~` en `global.css`. Rojo claro y
-         no rojo lleno: el rojo sólido es de «Pedir ayuda», que es la acción
-         urgente de la página, y dos botones iguales en la misma esquina no
-         dirían cuál es cuál. -->
+    <!-- Found pets are not on the map: they have no address. The only door to
+         that page is this button, last in the markup because it is the topmost
+         step of the stack and the rules that lower it when a button is missing
+         are `~` selectors in `global.css`. Light red and not full red: solid
+         red belongs to "Pedir ayuda", the page's urgent action, and two
+         identical buttons in one corner would not say which is which. -->
     <a
       href="/mascotas"
       id="fab-pets"

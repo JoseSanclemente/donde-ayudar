@@ -1,19 +1,19 @@
 ---
 /**
- * Lugares que ya se reportaron alguna vez, encima del formulario de necesidad.
+ * Places already reported at some point, above the need form.
  *
- * Las mismas cuadras se reportan una y otra vez, y un punto se cae del mapa a
- * las 24 horas sin que nadie lo toque — pero la fila sigue en la base con su
- * dirección y sus coordenadas. En vez de volver a escribirlas se toca la
- * tarjeta del lugar, y lo único que queda por llenar son los insumos.
+ * The same blocks get reported again and again, and a point falls off the map
+ * after 24 hours untouched, but the row stays in the database with its address
+ * and coordinates. Instead of typing them again, tap the place's card and only
+ * the items remain to fill.
  *
- * Plegado con `<details>` y sin JavaScript, igual que las categorías de
- * `ResourcePicker.astro`: no es un paso del formulario, es un atajo para quien
- * lo reconoce en la lista, así que arranca cerrado y no le quita la primera
- * pantalla al campo de dirección.
+ * Folded with `<details>` and no JavaScript, like the categories in
+ * `ResourcePicker.astro`: not a form step but a shortcut for whoever
+ * recognizes it in the list, so it starts closed and does not take the first
+ * screen from the address field.
  *
- * Vacío al arrancar y oculto mientras lo esté: la lista la arma
- * `features/report-history.ts` con lo que ya tiene el store.
+ * Empty at start and hidden while so: `features/report-history.ts` builds the
+ * list from what the store already has.
  */
 ---
 

@@ -10,14 +10,13 @@ import { loadUpdates } from "@/scripts/data/updates";
 import { loadVolunteers } from "@/scripts/data/volunteers";
 
 /**
- * Frescura del dato: cuándo se leyó la base por última vez y si hay una lectura
- * en curso.
+ * Data freshness: when the database was last read and whether a read is in
+ * flight.
  *
- * Realtime no reenvía lo que pasó mientras el socket estuvo caído, así que un
- * celular que durmió veinte minutos vuelve con un mapa que *parece* vivo. Este
- * módulo es el que lo desmiente: relee todas las tablas cuando el canal se
- * reconecta o cuando la pestaña vuelve al frente, y publica el estado para que
- * la insignia del encabezado lo muestre.
+ * Realtime does not replay what happened while the socket was down, so a phone
+ * that slept twenty minutes returns with a map that *looks* live. This module
+ * refutes that: it re-reads every table when the channel reconnects or the tab
+ * returns to the foreground, and publishes the state for the header badge.
  */
 export type SyncState = {
   lastSyncAt: string | null;
@@ -53,12 +52,12 @@ export function markSynced(): void {
 }
 
 /**
- * Relee todas las tablas. `force` se salta el throttle — lo usa la reconexión,
- * donde el hueco puede ser de segundos pero igual se perdieron eventos.
+ * Re-reads every table. `force` skips the throttle — used on reconnect, where the
+ * gap may be seconds but events were still missed.
  *
- * A propósito no toca `setReportsState("loading")`: la caché ya está pintada y
- * convertir la lista en esqueleto cada vez que alguien vuelve a la pestaña sería
- * peor que el problema. El estado de carga lo lleva la insignia.
+ * Deliberately does not touch `setReportsState("loading")`: the cache is already
+ * painted and turning the list into a skeleton every time someone returns to the
+ * tab would be worse than the problem. The badge carries the loading state.
  */
 export async function resyncAll(
   options: { force?: boolean } = {},

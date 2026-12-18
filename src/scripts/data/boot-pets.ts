@@ -4,18 +4,15 @@ import { onReconnect, startLive } from "@/scripts/data/live";
 import { loadPets, setPetsState } from "@/scripts/data/pets";
 
 /**
- * El arranque de `/mascotas`: carga inicial, realtime y relectura.
+ * Boot for `/mascotas`: initial load, realtime and re-read.
  *
- * Es aparte de `data/boot.ts` y no una rama suya porque aquel importa los seis
- * stores para llamarles su `load…()`, y un import estático se lleva el módulo al
- * bundle: reusarlo acá le habría cobrado a esta página las seis tablas, sus
- * suscripciones de realtime y Leaflet de arrastre. Lo mismo vale para `sync.ts`,
- * que importa los mismos seis — la relectura de esta página son estas veinte
- * líneas.
+ * Separate from `data/boot.ts` because that one imports all six stores to call their
+ * `load…()`, and a static import drags the module into the bundle: reusing it here
+ * would charge this page for six tables, their realtime subscriptions and Leaflet.
+ * The same goes for `sync.ts`, which imports the same six.
  *
- * Tampoco hay sesión anónima: la página solo lee, y la policy de SELECT es
- * `to anon`. Registrarse le pondría a cada primera visita una ida y vuelta
- * entera por delante de la primera foto.
+ * No anonymous session either: the page only reads, and the SELECT policy is
+ * `to anon`. Signing in would put a full round trip before the first photo.
  */
 
 const THROTTLE_MS = 30_000;

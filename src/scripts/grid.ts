@@ -1,13 +1,13 @@
 /**
- * Cálculo de un punto a partir de la malla vial.
+ * Computes a point from the street grid.
  *
- * OSM tiene la numeración de apenas 1.086 edificios en toda Cali (~0,1%), así
- * que buscar la dirección casi nunca funciona. Pero sí tiene el callejero
- * completo, y la nomenclatura colombiana ya dice dónde está el punto: en el
- * cruce de dos vías, a tantos metros de la esquina. Eso se puede calcular.
+ * OSM has numbering for barely 1,086 buildings in all of Cali (~0.1%), so
+ * searching the address almost never works. But it has the full street map, and
+ * Colombian nomenclature says where the point is: at the crossing of two
+ * streets, so many meters from the corner. That can be computed.
  *
- * Medido contra esas 1.086 direcciones reales como referencia:
- * mediana 24 m, p75 86 m, p90 241 m — 65% por debajo de 50 m.
+ * Measured against those 1,086 real addresses as reference:
+ * median 24 m, p75 86 m, p90 241 m; 65% under 50 m.
  */
 import type { CaliAddress } from "@/scripts/address";
 import {
@@ -20,8 +20,8 @@ import {
 const MAX_CORNER_MISS = 80;
 
 /**
- * Muchas vías de Cali están cortadas en OSM y nunca llegan a tocarse. Con este
- * margen la esquina sigue sirviendo, aunque el punto sea bastante menos fiable.
+ * Many Cali streets are cut in OSM and never touch. With this margin the
+ * corner still works, though the point is much less reliable.
  */
 const LOOSE_CORNER_MISS = 250;
 
@@ -29,8 +29,8 @@ const MIN_BLOCK = 40;
 const MAX_BLOCK = 300;
 
 /**
- * Una placa mayor que esto casi siempre significa que la manzana elegida no es
- * la correcta, no que haya que caminar medio kilómetro.
+ * A plate above this almost always means the chosen block is wrong, not that
+ * one must walk half a kilometer.
  */
 const MAX_PLACA = 200;
 
@@ -67,9 +67,9 @@ function projectOnSegment(p: Point, a: Point, b: Point): [Point, number] {
 type Corner = { point: Point; way: Polyline; segment: number; miss: number };
 
 /**
- * Una esquina por cada tramo de la vía: el punto del tramo más cercano a la
- * vía que cruza. Se proyecta sobre el segmento en vez de quedarse en el vértice
- * más próximo — solo ese detalle baja la mediana de error de 66 m a 27 m.
+ * One corner per street segment: the segment point closest to the crossing
+ * street. Projected onto the segment instead of the nearest vertex: that detail
+ * alone drops the median error from 66 m to 27 m.
  */
 function findCorners(
   via: Polyline[],
@@ -138,11 +138,11 @@ function neighbour(name: string, delta: number): string | null {
 }
 
 /**
- * "Calle 13" nombra tramos repartidos por 20 km: hay una en el centro y otra en
- * el oriente, y ambas cruzan con una "Carrera 32" real. La esquina sola no
- * desempata — pero la numeración de Cali sí es monótona a escala de ciudad: el
- * número de calle predice la longitud (r=0,94) y el de carrera la latitud
- * (r=-0,995). Con eso se sabe en qué zona debería caer la dirección.
+ * "Calle 13" names segments spread over 20 km: one downtown and one in the
+ * east, both crossing a real "Carrera 32". The corner alone does not break the
+ * tie, but Cali numbering is monotonic at city scale: the street number
+ * predicts longitude (r=0.94) and the avenue number latitude (r=-0.995). That
+ * tells which zone the address should fall in.
  */
 type GridModel = { calle: Map<number, number>; carrera: Map<number, number> };
 
@@ -151,8 +151,8 @@ const models = new WeakMap<StreetIndex, GridModel>();
 const median = (values: number[]) =>
   values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-/** "Calle 13", "Avenida Carrera 15" → familia y número. Sin cardinal: el norte
- * y el oeste numeran aparte y mezclarlos rompería el modelo. */
+/** "Calle 13", "Avenida Carrera 15" to family and number. No cardinal: north
+ * and west number separately and mixing them would break the model. */
 function classify(name: string): { calleLike: boolean; number: number } | null {
   const match =
     /^(Avenida Calle|Avenida Carrera|Calle|Carrera|Diagonal|Transversal) (\d+)$/.exec(
@@ -236,9 +236,9 @@ function waysFor(
 }
 
 /**
- * Sentido en el que crece la numeración y, de paso, el largo de la manzana:
- * se busca el cruce siguiente (carrera N+1) sobre el mismo tramo y se camina
- * hacia él. Si no existe, sirve el anterior con el sentido invertido.
+ * Direction in which numbering grows and, along the way, the block length:
+ * find the next crossing (avenue N+1) on the same segment and walk toward it.
+ * If none exists, the previous one works with the direction reversed.
  */
 function orient(
   corner: Corner,

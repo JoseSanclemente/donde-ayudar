@@ -1,16 +1,16 @@
 /**
- * Regresión de precisión del geocodificador de malla.
+ * Accuracy regression for the grid geocoder.
  *
  *   node scripts/eval-geo.mjs
  *
- * Usa como referencia las direcciones que OSM sí tiene numeradas: se les pasa
- * el texto de la dirección al parser, se calcula el punto con `grid.locate` y
- * se compara con la coordenada real.
+ * Reference: the addresses OSM has numbered. Each address text goes through the
+ * parser, the point is computed with `grid.locate` and compared with the real
+ * coordinate.
  *
- * La muestra son las 1.086 direcciones tal y como están escritas en OSM, con
- * su ruido incluido ("Calle 55 # 28E 2-55", "Carrera 65 # 1|2 32"). Un
- * prototipo sobre el subconjunto limpio daba mediana 22 m y 72% bajo 50 m; la
- * puerta va sobre la muestra completa, que es lo que la app va a ver.
+ * The sample is the 1,086 addresses as written in OSM, noise included
+ * ("Calle 55 # 28E 2-55", "Carrera 65 # 1|2 32"). A prototype on the clean
+ * subset gave a 22 m median and 72% under 50 m; the gate runs on the full
+ * sample, which is what the app will see.
  */
 import { readFile } from "node:fs/promises";
 import { registerHooks } from "node:module";

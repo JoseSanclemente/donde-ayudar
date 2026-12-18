@@ -1,14 +1,13 @@
 /**
- * Parser de nomenclatura urbana colombiana.
+ * Colombian street-address parser.
  *
- * Una dirección de Cali no es una etiqueta: es una coordenada en la malla.
+ * A Cali address is a grid coordinate, not a label:
  *
- *   Calle 8B # 45-17  =  sobre la Calle 8B, en el cruce con la Carrera 45,
- *                        a 17 m de esa esquina.
+ *   Calle 8B # 45-17  =  on Calle 8B, at the crossing with Carrera 45,
+ *                        17 m from that corner.
  *
- * De ahí que el parser no devuelva un texto para buscar, sino las dos vías que
- * se cruzan y la distancia a la esquina, que es lo que `grid.ts` necesita para
- * calcular el punto.
+ * So the parser returns the two crossing streets and the distance to the
+ * corner, which is what `grid.ts` needs to compute the point.
  */
 
 export type CaliAddress = {
@@ -20,15 +19,15 @@ export type CaliAddress = {
 
   label: string;
   /**
-   * Lo que quedó sin leer después de la vía y la placa, ya normalizado. Casi
-   * siempre vacío; cuando trae algo suele ser el municipio ("…, Yumbo").
+   * What is left unread after the street and plate, normalized. Almost always
+   * empty; when not, usually the municipality ("..., Yumbo").
    */
   rest: string;
 };
 
 /**
- * Nominatim y el índice local usan el nombre completo: sin expandir las
- * abreviaturas locales ("Cra. 56") no hay forma de casar la vía.
+ * Nominatim and the local index use full names: without expanding local
+ * abbreviations ("Cra. 56") the street cannot be matched.
  */
 const ABBREVIATIONS: Array<[RegExp, string]> = [
   [/\bak\b/g, "avenida carrera"],
@@ -67,10 +66,9 @@ const VIA_TYPES = [
 ] as const;
 
 /**
- * Las calles corren este-oeste y las carreras norte-sur, así que una dirección
- * siempre cruza con la familia contraria. Diagonales y transversales son la
- * misma malla girada; la avenida sin apellido, en el norte de Cali, se comporta
- * como carrera ("Avenida 6 Norte").
+ * Streets run east-west and avenues north-south, so an address always crosses
+ * the opposite family. Diagonals and transversals are the same grid rotated;
+ * a bare avenue in north Cali behaves like a carrera ("Avenida 6 Norte").
  */
 const CROSS_TYPES: Record<string, string[]> = {
   calle: ["Carrera", "Avenida Carrera", "Transversal", "Avenida"],
@@ -116,8 +114,8 @@ const unique = (values: string[]) => [...new Set(values.filter(Boolean))];
 type Token = { number: string; letter: string; bis: boolean; cardinal: string };
 
 /**
- * Todas las formas en que ese tramo puede estar escrito en OSM, de la más
- * literal a la más laxa. Resuelve la primera que exista en el índice.
+ * Every way the segment may be written in OSM, from most literal to loosest.
+ * Resolves the first one present in the index.
  */
 function candidates(
   types: string[],
@@ -131,19 +129,19 @@ function candidates(
     names.push(
       buildName(type, token.number, token.letter, token.bis, cardinal),
     );
-    // "6N" es ambiguo: puede ser la letra N o el cardinal ("Avenida 6 Norte").
+    // "6N" is ambiguous: the letter N or the cardinal ("Avenida 6 Norte").
     const asCardinal = CARDINALS[token.letter.toLowerCase()];
     if (asCardinal) {
       names.push(buildName(type, token.number, "", token.bis, asCardinal));
     }
-    // Último recurso: "Calle 3D" no está mapeada pero "Calle 3" sí, y para
-    // ubicar la esquina la manzana es la misma.
+    // Last resort: "Calle 3D" is not mapped but "Calle 3" is, and the block is
+    // the same for locating the corner.
     if (token.letter || token.bis) {
       names.push(buildName(type, token.number, "", false, cardinal));
     }
-    // Un cardinal escrito jamás se descarta: el norte de Cali numera aparte, y
-    // una "Calle 5 Norte" resuelta como "Calle 5" cae a diez kilómetros. El
-    // cardinal heredado de la otra vía sí es una conjetura, y admite descarte.
+    // A written cardinal is never dropped: north Cali numbers separately, and
+    // "Calle 5 Norte" resolved as "Calle 5" lands ten kilometers off. A
+    // cardinal inherited from the other street is a guess and may be dropped.
     if (!token.cardinal) {
       names.push(buildName(type, token.number, token.letter, token.bis, ""));
       if (token.letter || token.bis) {
@@ -159,34 +157,34 @@ const LETTER = "([a-z](?![a-z]))?";
 const CARDINAL = "(norte|sur|este|oeste)?";
 
 const VIA_PATTERN = new RegExp(
-  `^(${VIA_TYPES.join("|")})\\s*` + // tipo de vía
-    `(\\d+)\\s*${LETTER}\\s*` + //    número y letra
+  `^(${VIA_TYPES.join("|")})\\s*` + // street type
+    `(\\d+)\\s*${LETTER}\\s*` + //    number and letter
     `(bis)?\\s*` + //                 bis
     `${CARDINAL}`, //                 cardinal
 );
 
 /**
- * "# 45-17", "#45 - 17", "# 45 17" e incluso "# Carrera 45": lo que va tras la
- * almohadilla es la vía que cruza, y lo que va tras el guion son los metros.
- * En Cali se escribe de todas estas formas.
+ * "# 45-17", "#45 - 17", "# 45 17" and even "# Carrera 45": what follows the
+ * hash is the crossing street, what follows the dash is the meters.
+ * Cali writes it all these ways.
  */
 const PLACA_PATTERN = new RegExp(
-  `#\\s*(?:(?:${VIA_TYPES.join("|")})\\s*)?` + // tipo del cruce, casi siempre implícito
-    `(\\d+)\\s*${LETTER}\\s*(bis)?\\s*${CARDINAL}` + // el cruce
-    `(?:\\s*[-–]\\s*|\\s+)(\\d+)`, //                 los metros hasta la esquina
+  `#\\s*(?:(?:${VIA_TYPES.join("|")})\\s*)?` + // crossing type, mostly implicit
+    `(\\d+)\\s*${LETTER}\\s*(bis)?\\s*${CARDINAL}` + // the crossing
+    `(?:\\s*[-–]\\s*|\\s+)(\\d+)`, //                 meters to the corner
 );
 
-/** Sin almohadilla: "Calle 8B 45-17". El guion es lo único que lo delata. */
+/** No hash: "Calle 8B 45-17". The dash is the only giveaway. */
 const BARE_PLACA_PATTERN = new RegExp(
   `^\\s*(\\d+)\\s*${LETTER}\\s*[-–]\\s*(\\d+)`,
 );
 
-/** Solo el cruce, sin metros: "Calle 6A # 31" ubica la esquina y nada más. */
+/** Crossing only, no meters: "Calle 6A # 31" locates the corner and nothing more. */
 const CORNER_PATTERN = new RegExp(
   `#\\s*(?:(?:${VIA_TYPES.join("|")})\\s*)?(\\d+)\\s*${LETTER}\\s*(bis)?\\s*${CARDINAL}`,
 );
 
-/** `end` es dónde termina la placa dentro del tramo, para poder cortar la cola. */
+/** `end` is where the plate ends inside the segment, so the tail can be cut. */
 type Placa = { token: Token; metres: number; end: number };
 
 function parsePlaca(rest: string): Placa | null {
@@ -234,21 +232,21 @@ function parsePlaca(rest: string): Placa | null {
 }
 
 /**
- * Palabras que sobran sin nombrar un lugar: la forma larga de escribir una
- * esquina —"Calle 5 con Carrera 100"— no lleva placa, así que el cruce entero
- * cae en `rest` y hay que descontarlo antes de mirar si quedó un municipio.
+ * Words that add nothing without naming a place: the long form of a corner
+ * ("Calle 5 con Carrera 100") has no plate, so the whole crossing lands in
+ * `rest` and must be discounted before checking for a municipality.
  */
 const CONNECTORS =
   /\b(con|esquina|esq|cruce|entre|y|sector|via|vía|frente|al?)\b/g;
 
 /**
- * Una palabra de tres letras o más entre lo que sobró. El umbral es lo que
- * separa un municipio de la basura que deja el recorte del ruido: "2do piso"
- * pierde el "piso" con `NOISE` y deja un "2do" que no nombra a nadie.
+ * A word of three or more letters among what is left. The threshold separates
+ * a municipality from the junk left by noise trimming: "2do piso" loses
+ * "piso" to `NOISE` and leaves a "2do" that names nothing.
  */
 const CITY_WORD = /[a-záéíóúñü]{3,}/;
 
-/** Queda algo que nombre un lugar, descontadas las vías y los conectores. */
+/** Something that names a place remains, after discounting streets and connectors. */
 function hasCityWord(leftovers: string): boolean {
   const words = leftovers
     .replace(new RegExp(`\\b(${VIA_TYPES.join("|")})\\b`, "g"), " ")
@@ -257,19 +255,18 @@ function hasCityWord(leftovers: string): boolean {
 }
 
 /**
- * Si la dirección nombra un municipio que los índices locales no pueden servir.
- * `NOISE` ya se comió "cali", "valle del cauca", "colombia" y los complementos
- * ("barrio", "apto", "torre"), así que lo que sobra tras leer la nomenclatura
- * es, en la práctica, otro municipio.
+ * Whether the address names a municipality the local indexes cannot serve.
+ * `NOISE` already ate "cali", "valle del cauca", "colombia" and complements
+ * ("barrio", "apto", "torre"), so what remains after reading the nomenclature
+ * is, in practice, another municipality.
  *
- * No es una conjetura sobre comas: es lo que el parser no logró consumir de una
- * dirección bien formada, y por eso "Calle 15 # 31-20 Yumbo" cuenta igual que
- * "Calle 15 # 31-20, Yumbo".
+ * Not a comma guess: it is what the parser could not consume from a well-formed
+ * address, so "Calle 15 # 31-20 Yumbo" counts like "Calle 15 # 31-20, Yumbo".
  *
- * Hace falta porque los índices son de Cali y solo de Cali, y resolver la
- * placa de Yumbo contra ellos no falla: devuelve un punto de Cali, con cara de
- * exacto. Un lugar escrito por nombre —"Lomitas, La Cumbre"— no pasa por acá:
- * ese no toca los índices y lo resuelve el segundo intento en `geocode()`.
+ * Needed because the indexes cover Cali only, and resolving a Yumbo plate
+ * against them does not fail: it returns a Cali point that looks exact. A
+ * place written by name ("Lomitas, La Cumbre") does not come here: it skips
+ * the indexes and the second attempt in `geocode()` resolves it.
  */
 export function namesAnotherCity(address: CaliAddress): boolean {
   return hasCityWord(address.rest);

@@ -1,12 +1,12 @@
 /**
- * Utilidades de DOM compartidas por las features. No conocen ni el store ni el
- * mapa: solo hablan con elementos que ya existen en el HTML.
+ * DOM utilities shared by the features. They know neither the store nor the
+ * map: they only talk to elements already in the HTML.
  */
 
 /**
- * Los ids los pone el layout, así que faltar uno es un error de programación,
- * no un caso a manejar. Antes el cast silencioso dejaba pasar el `undefined` y
- * el fallo aparecía diez líneas después, en otra función.
+ * The layout sets the ids, so a missing one is a programming error, not a case
+ * to handle. The silent cast used to let `undefined` through and the failure
+ * showed up ten lines later, in another function.
  */
 export function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -29,11 +29,11 @@ export function clearError(el: HTMLElement): void {
 }
 
 /**
- * Espacia las llamadas de una ráfaga: solo corre la última, y `ms` después de
- * que la ráfaga paró. Vivía en `geocode.ts` —su único uso es espaciar las
- * búsquedas mientras alguien escribe—, pero de ahí obligaba a `location-picker`
- * a importar el geocoder entero en el arranque solo por esta función, y el
- * geocoder no hace falta hasta que hay un formulario abierto.
+ * Spaces out the calls of a burst: only the last one runs, `ms` after the
+ * burst stopped. It lived in `geocode.ts` (its only use is spacing searches
+ * while someone types), but from there it forced `location-picker` to import
+ * the whole geocoder at boot just for this function, and the geocoder is not
+ * needed until a form is open.
  */
 export function debounce<A extends unknown[]>(
   fn: (...args: A) => void,
@@ -47,9 +47,9 @@ export function debounce<A extends unknown[]>(
 }
 
 /**
- * Envuelve un render para que una ráfaga de cambios pinte una sola vez. Cada
- * store emite por su cuenta y realtime los dispara casi a la vez: sin esto, un
- * insert que toca dos tablas rearma la lista dos veces en el mismo frame.
+ * Wraps a render so a burst of changes paints once. Each store emits on its
+ * own and realtime fires them almost together: without this, an insert that
+ * touches two tables rebuilds the list twice in the same frame.
  */
 export function scheduleRender(render: () => void): () => void {
   let queued = false;

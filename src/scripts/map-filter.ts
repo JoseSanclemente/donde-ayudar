@@ -1,17 +1,17 @@
 /**
- * Catálogo del filtro del mapa: qué se puede esconder y cómo se llama.
+ * Map filter catalog: what can be hidden and what it is called.
  *
- * Vive acá y no en la feature por lo mismo que `status.ts` y `resources.ts`: el
- * componente que dibuja las casillas lo lee para armarse, y la feature lo lee
- * para saber qué existe. Sin dominio de Supabase ni de DOM.
+ * Lives here and not in the feature for the same reason as `status.ts` and
+ * `resources.ts`: the component that draws the checkboxes reads it to build
+ * itself, and the feature reads it to know what exists. No Supabase or DOM domain.
  */
 import type { CenterType } from "@/scripts/centers";
 
 /**
- * Un reporte no es un `Center`, pero en el mapa son la misma pregunta: qué pin.
- * `afectada` tampoco lo es y ni siquiera es un pin —es la mancha de las zonas
- * con reportes de daño—, pero se apaga desde la misma fila, y esa fila es la
- * leyenda: es el único lugar donde la capa dice cómo se llama.
+ * A report is not a `Center`, but on the map they are the same question: which
+ * pin. `afectada` is not one either and is not even a pin (it is the blot of
+ * zones with damage reports), but it toggles from the same row, and that row is
+ * the legend: the only place the layer says its name.
  */
 export type MarkerKind = "reporte" | "afectada" | CenterType;
 
@@ -24,21 +24,21 @@ export type MapFilter = {
 };
 
 /**
- * Cada tipo con su chip y su figura.
+ * Each type with its chip and shape.
  *
- * Las clases van literales, igual que en `resources.ts` y en `status.ts`: el
- * escáner de Tailwind lee este archivo como texto plano y una clase armada por
- * interpolación nunca se compila. `pin` no es de Tailwind sino de `global.css`,
- * donde vive el dibujo — es el mismo cuadrado, la misma gota y la misma casita
- * que el mapa, y agregar un tipo obliga a tocar los dos lados.
+ * Classes are literal, as in `resources.ts` and `status.ts`: the Tailwind
+ * scanner reads this file as plain text and an interpolated class never
+ * compiles. `pin` is not Tailwind but `global.css`, where the drawing lives:
+ * the same square, drop and little house as the map, and adding a type means
+ * touching both sides.
  */
 export type KindInfo = {
   id: MarkerKind;
   label: string;
 
   pin: string;
-  /** El chip marcado, con el color de su marcador. Apagado lo pinta
-   *  `ui/chip-group.ts`, que es de donde salen la forma y el gris. */
+  /** The checked chip, in its marker color. When off, `ui/chip-group.ts` paints
+   *  it, which is where the shape and the gray come from. */
   chipOn: string;
 };
 
@@ -93,13 +93,12 @@ export const CENTER_KINDS = MARKER_KINDS.map(({ id }) => id).filter(
 );
 
 /**
- * El mapa abre mostrándolo todo, menos lo que ya está apagado.
+ * The map opens showing everything, except what is already off.
  *
- * `onlyActiveCenters` arranca encendido porque un cuadrito gris es un punto que
- * hoy no recibe a nadie, y el problema que resuelve este filtro es la cantidad
- * de pines. `onlyRecentReports` arranca apagado: que nadie haya confirmado una
- * necesidad en seis horas no la resuelve, y esconderla de entrada sería
- * contestarla borrándola.
+ * `onlyActiveCenters` starts on because a gray square is a point that receives
+ * nobody today, and the problem this filter solves is the number of pins.
+ * `onlyRecentReports` starts off: nobody confirming a need in six hours does
+ * not resolve it, and hiding it by default would answer it by erasing it.
  */
 export const DEFAULT_MAP_FILTER: MapFilter = {
   kinds: new Set<MarkerKind>(MARKER_KINDS.map(({ id }) => id)),

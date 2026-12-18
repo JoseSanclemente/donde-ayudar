@@ -1,10 +1,10 @@
 /**
- * Carga (una sola vez) los índices que genera `scripts/build-geo-index.mjs`.
+ * Loads (once) the indexes built by `scripts/build-geo-index.mjs`.
  *
- * Se sirven como estáticos y se cachean en memoria: una búsqueda de dirección
- * no dispara ni una petición de red después del primer arranque.
+ * Served as static files and cached in memory: an address lookup fires no
+ * network request after the first load.
  *
- * Datos © colaboradores de OpenStreetMap, bajo ODbL.
+ * Data (c) OpenStreetMap contributors, under ODbL.
  */
 
 type RawWay = [name: string, points: Array<[number, number]>];
@@ -30,9 +30,9 @@ export type AddressEntry = {
 export type AddressIndex = Map<string, AddressEntry[]>;
 
 /**
- * Proyección plana local. A la latitud de Cali (3,44°) el error frente a una
- * geodésica es de centímetros a escala de ciudad, y permite trabajar toda la
- * geometría en metros con aritmética plana.
+ * Local flat projection. At Cali's latitude (3.44 deg) the error against a
+ * geodesic is centimeters at city scale, and it allows working in meters with
+ * flat arithmetic.
  */
 export const LAT_METRES = 111_320;
 export const LON_METRES = 111_320 * Math.cos((3.44 * Math.PI) / 180);

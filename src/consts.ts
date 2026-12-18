@@ -1,13 +1,13 @@
 /**
- * Identidad del sitio en un solo lugar.
+ * Site identity in one place.
  *
- * El nombre y la descripción viajan a varios sitios a la vez — `<title>`, la meta
- * description, Open Graph, la Twitter card, el manifest y el `<h1>` — y antes
- * estaban copiados a mano en cada uno. Acá se escriben una vez.
+ * The name and description travel to several places at once (`<title>`, meta
+ * description, Open Graph, Twitter card, manifest and the `<h1>`) and used to
+ * be copied by hand in each. Here they are written once.
  *
- * `astro.config.mjs` repite `SITE_URL` como literal a propósito: el config se
- * evalúa fuera del grafo de módulos de `src/` y no puede importar de acá. Si
- * cambia el dominio, hay que tocar los dos.
+ * `astro.config.mjs` repeats `SITE_URL` as a literal on purpose: the config is
+ * evaluated outside the `src/` module graph and cannot import from here. If the
+ * domain changes, both must be touched.
  */
 
 export const SITE_URL = "https://dondeayudar.com.co";

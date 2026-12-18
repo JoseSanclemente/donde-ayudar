@@ -1,12 +1,12 @@
 ---
 /**
- * Dirección + ubicación en el mapa. Lo comparten el reporte de una necesidad y
- * el registro de un punto de acopio: los dos preguntan lo mismo y lo resuelven
- * con la misma cascada de geocodificación y el mismo pin arrastrable.
+ * Address + map location. Shared by the need report and the collection point
+ * registration: both ask the same thing and resolve it with the same geocoding
+ * cascade and the same draggable pin.
  *
- * Los ids llevan prefijo porque los dos formularios viven a la vez en el DOM,
- * escondido uno detrás de la otra pestaña. `createLocationPicker(prefix)` en
- * `src/scripts/features/location-picker.ts` es la mitad de este componente.
+ * The ids carry a prefix because both forms live in the DOM at once, one hidden
+ * behind the other tab. `createLocationPicker(prefix)` in
+ * `src/scripts/features/location-picker.ts` is half of this component.
  */
 interface Props {
   prefix: string;
@@ -47,10 +47,9 @@ const { prefix, label, placeholder } = Astro.props;
       >
     </p>
     <div class="flex flex-wrap items-center gap-2">
-      <!-- Primero el del GPS: quien reporta parado frente al edificio resuelve
-           dirección y punto de un toque, y ese es el caso que corre contra el
-           reloj. Señalar en el mapa sigue ahí para quien reporta desde otro
-           lado. -->
+      <!-- GPS first: whoever reports standing in front of the building resolves
+           address and point in one tap, and that is the case racing the clock.
+           Pointing on the map stays for whoever reports from elsewhere. -->
       <button
         type="button"
         id={`${prefix}-use-gps`}
@@ -67,10 +66,9 @@ const { prefix, label, placeholder } = Astro.props;
       </button>
     </div>
   </div>
-  <!-- El consejo va antes de buscar, no después de que la búsqueda falle:
-       OpenStreetMap no tiene la mayoría de los edificios residenciales de
-       Cali, así que la dirección escrita casi siempre cae a media cuadra.
-       Quien lo pone a mano acierta a la primera. -->
+  <!-- The advice goes before searching, not after the search fails: OpenStreetMap
+       lacks most residential buildings in Cali, so the typed address almost
+       always lands half a block off. Placing it by hand hits first try. -->
   <p class="mt-2 text-xs leading-snug text-slate-500">
     <span class="font-semibold text-slate-700">Lo más preciso es fijarlo tú: </span>
     Toca «Ubicar en el mapa» y marca la zona.
@@ -79,9 +77,9 @@ const { prefix, label, placeholder } = Astro.props;
 </div>
 
 <style>
-  /* Sin texto no hay error que mostrar. `clearError` ya pone la clase `hidden`,
-     pero el hueco tampoco debe aparecer si alguna vez se vacía el párrafo sin
-     pasar por ahí — el margen de un error invisible se ve igual. */
+  /* No text means no error to show. `clearError` already sets the `hidden` class,
+     but the gap must not appear either if the paragraph is ever emptied without
+     going through it: the margin of an invisible error still shows. */
   p[id$="-name-error"]:empty,
   p[id$="-geo-note"]:empty {
     display: none;

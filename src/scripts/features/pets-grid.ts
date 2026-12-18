@@ -29,35 +29,38 @@ import { $, scheduleRender } from "@/scripts/ui/dom";
 import { paintTime } from "@/scripts/ui/time";
 
 /**
- * La cuadrícula de mascotas encontradas y su ficha.
+ * The grid of found pets and their detail card.
  *
- * La tarjeta es la foto y poco más: quien busca a su perro lo reconoce de un
- * vistazo o no, así que lo que la lista tiene que hacer es caber en una pantalla
- * y cargar rápido. El teléfono no se pinta acá — está una sola vez, en la ficha
- * que abre el panel de abajo, que es donde alguien ya decidió que ese es.
+ * The card is the photo and little else: whoever looks for their dog recognizes
+ * it at a glance or not, so the list only has to fit on one screen and load fast.
+ * The phone number is not painted here — it appears once, in the detail card
+ * opened by the panel below, where someone has already decided it is theirs.
  */
 
 /**
- * La ficha de una mascota, como dirección. No hay una página por mascota —el
- * sitio es estático— así que la ficha es un parámetro sobre la cuadrícula, el
- * segundo de esta página después de `lugar`. Es lo que viaja en el WhatsApp de
- * una tanda: quien recibe el mensaje abre la ficha del animal por el que le
- * escriben. Van acá y no en `pets-filter.ts` porque no filtran nada; el arranque
- * los lee para pasárselos a `focusPet`.
+ * A pet's card, as an address. There is no page per pet — the site is static — so
+ * the card is a parameter on the grid, the second on this page after `lugar`. It
+ * is what travels in a batch's WhatsApp message: the recipient opens the card of
+ * the animal they are being written about. Here and not in `pets-filter.ts`
+ * because they filter nothing; boot reads them to pass to `focusPet`.
  */
 export const PET_PATH = "/mascotas";
 export const PET_PARAM = "mascota";
 
-/** Esta página se lee en un celular y a un brazo de distancia: los chips van en
- *  el tamaño del cuerpo del texto, no en el de una nota al pie. */
+/**
+ * This page is read on a phone at arm's length: chips use body text size,
+ * not footnote size.
+ */
 const CHIP = "rounded-full border px-2.5 py-0.5 text-sm font-medium";
 
 function kindOf(pet: Pet) {
   return PET_KINDS[pet.kind] ?? PET_KINDS.other;
 }
 
-/** Sin sexo no hay chip: quien la encontró no supo decirlo, o la publicó antes
- *  de que se preguntara. Un «no sé» pintado no le sirve a nadie. */
+/**
+ * No sex, no chip: the finder could not tell, or published before it was asked.
+ * A painted «no sé» helps nobody.
+ */
 function sexOf(pet: Pet) {
   return pet.sex ? (PET_SEXES[pet.sex] ?? null) : null;
 }
@@ -103,10 +106,9 @@ function buildPlace(pet: Pet): HTMLDivElement | null {
 }
 
 /**
- * La tarjeta y la ficha piden dos tamaños distintos del mismo objeto, y esa es
- * la idea: la tarjeta pinta un cuadrado del tamaño de un dedo y no tiene por qué
- * bajarse la foto entera, que sale de WhatsApp en 1200×1600. Los bytes grandes
- * los paga quien toca.
+ * The card and the detail ask for two sizes of the same object, by design: the
+ * card paints a finger-sized square and need not download the whole photo, which
+ * comes out of WhatsApp at 1200×1600. Whoever taps pays for the big bytes.
  */
 function buildPhoto(
   pet: Pet,
@@ -126,15 +128,14 @@ function buildPhoto(
 }
 
 /**
- * El marco de la foto de la ficha, con su altura puesta de antemano y la ruedita
- * girando debajo. Los 800×800 de la ficha son una transformación aparte de la
- * que ya se bajó para la tarjeta: se piden recién al tocar, y hasta que
- * contestan la `img` no mide nada. Sin marco el panel abría del alto de los
- * chips y daba un salto cuando llegaban los bytes, justo encima del botón de
- * contacto, que es lo único que hay que tocar ahí.
+ * The detail's photo frame, with its height set up front and the spinner turning
+ * beneath. The detail's 800×800 is a separate transform from the one already
+ * downloaded for the card: it is requested on tap, and until it answers the `img`
+ * measures nothing. Without a frame the panel opened at chip height and jumped
+ * when the bytes arrived, right above the contact button, the only thing to tap.
  *
- * La ruedita es la misma de `mascotas.astro`, clase por clase: dos esperas de la
- * misma página no tienen por qué verse distinto.
+ * The spinner is `mascotas.astro`'s, class for class: two waits on the same page
+ * should not look different.
  */
 const PHOTO_FRAME =
   "relative flex h-[50svh] w-full items-center justify-center overflow-hidden rounded-xl bg-slate-100";
@@ -197,11 +198,10 @@ function buildContactCta(pet: Pet, contact: PetContact): HTMLAnchorElement {
 }
 
 /**
- * El mismo botón, antes de que llegue el contacto. La fila no trae el contacto
- * —dos columnas revocadas— pero sí trae `contact_type`, que dice qué app abre y
- * ningún dato de nadie: sin eso el botón adivinaba WhatsApp y a las mascotas de
- * Instagram les cambiaba el texto y el color al pasar el mouse, justo encima de
- * lo único que hay que tocar.
+ * The same button, before the contact arrives. The row carries no contact — two
+ * revoked columns — but does carry `contact_type`, which says which app opens and
+ * exposes nobody's data: without it the button guessed WhatsApp and Instagram
+ * pets got a text and color change on hover, right above the only thing to tap.
  */
 const PENDING_LABEL: Record<PetContactType, string> = {
   phone: "Escribir al WhatsApp",
@@ -215,26 +215,28 @@ function buildPetPendingCta(pet: Pet): HTMLButtonElement {
   return buildPendingCta(PENDING_LABEL[pet.contactType], instagram);
 }
 
-/** El destino ya resuelto, abierto sin depender de un `click` sintético: un
- *  `target="_blank"` después de una espera lo bloquean varios navegadores. */
+/**
+ * The resolved destination, opened without a synthetic `click`: several
+ * browsers block a `target="_blank"` after an await.
+ */
 function openContact(url: string): void {
   if (!window.open(url, "_blank", "noopener")) location.href = url;
 }
 
 /**
- * El botón de una mascota, que al pintarse todavía no sabe a dónde lleva.
+ * A pet's button, which does not yet know where it leads when painted.
  *
- * El contacto ya no viaja con la lista —doscientas filas eran doscientos
- * teléfonos en una sola respuesta— así que se pide de a uno. Cuándo se pide es
- * lo único que cambia entre los dos anchos: la ficha de móvil se abre porque
- * alguien tocó esa mascota y el contacto es lo que vino a buscar, así que se
- * pide de una; la tarjeta de escritorio está en una cuadrícula de veinte y
- * pedirlo al pintar sería exactamente lo que se quitó, así que espera al mouse
- * o al tabulador, que es lo que pasa siempre antes de un clic.
+ * The contact no longer travels with the list — two hundred rows were two hundred
+ * phone numbers in one response — so it is fetched one at a time. Only when it is
+ * fetched differs between the two widths: the mobile detail opens because someone
+ * tapped that pet and the contact is what they came for, so it is fetched at once;
+ * the desktop card sits in a grid of twenty and fetching on paint would be exactly
+ * what was removed, so it waits for the mouse or tab, which always precede a
+ * click.
  *
- * Tocar antes de que llegue no se pierde: el botón resuelve y abre. Y si no
- * llega —sin conexión, la mascota retirada mientras se miraba— se queda como
- * está, que es lo que un botón que no puede cumplir tiene que hacer.
+ * A tap before it arrives is not lost: the button resolves and opens. If it never
+ * arrives — offline, pet withdrawn while viewing — it stays as is, which is what a
+ * button that cannot deliver should do.
  */
 function buildPetCta(
   pet: Pet,
@@ -269,11 +271,11 @@ function buildPetCta(
 }
 
 /**
- * El primer mensaje ya escrito, para las mascotas de una tanda: todas comparten
- * un mismo chat, así que quien lo recibe no tiene con qué distinguir veinte
- * mensajes sobre veinte animales. El código es el que ya usa en su propio
- * registro, y el enlace abre esta misma ficha —`wa.me` no lleva adjuntos, solo
- * texto, así que la foto solo puede viajar como dirección.
+  * The first message already written, for a batch's pets: they share one chat, so
+  * the recipient cannot tell twenty messages about twenty animals apart. The code
+  * is the one they already use in their own register, and the link opens this
+  * same card — `wa.me` carries no attachments, only text, so the photo can only
+  * travel as an address.
  *
  * Without a code there is no register and no card to link to, so the message is
  * only the reason for writing: whoever published from the form answers about
@@ -347,10 +349,10 @@ function buildCardFooter(pet: Pet): HTMLDivElement {
 }
 
 /**
- * La tarjeta de móvil: toda ella es el botón que abre la ficha. El blanco
- * alrededor de la foto es la mitad del área que el dedo alcanza, y el teléfono
- * no cabe acá —una fila de tarjetas con un botón verde cada una es una pantalla
- * de botones verdes—, así que el contacto vive una sola vez, en la ficha.
+ * The mobile card: all of it is the button that opens the detail. The white around
+ * the photo is half the area a finger reaches, and the phone does not fit here — a
+ * row of cards with a green button each is a screen of green buttons — so the
+ * contact lives once, in the detail.
  */
 function buildTapCard(pet: Pet): HTMLButtonElement {
   const card = document.createElement("button");
@@ -365,10 +367,10 @@ function buildTapCard(pet: Pet): HTMLButtonElement {
 }
 
 /**
- * La de escritorio: nada que tocar y el WhatsApp a la vista. Con el ratón no hay
- * que ahorrar espacio ni pasos —la cuadrícula ya cabe entera y el panel de abajo
- * era una parada de más para llegar al único dato que importa—, y el CTA es un
- * enlace, que dentro de un botón no sería HTML válido.
+ * The desktop one: nothing to tap and WhatsApp in view. With a mouse there is no
+ * space or steps to save — the grid already fits and the panel below was an extra
+ * stop to reach the one datum that matters — and the CTA is a link, which inside a
+ * button would not be valid HTML.
  */
 function buildOpenCard(pet: Pet): HTMLElement {
   const card = document.createElement("article");
@@ -387,17 +389,19 @@ function buildOpenCard(pet: Pet): HTMLElement {
 export type PetsGrid = {
   setFilter(next: PetsFilter): void;
   /**
-   * Llevar a quien llega desde un mensaje hasta la mascota por la que escriben.
-   * En móvil es abrir la ficha, que es lo mismo que hace tocar la tarjeta; en
-   * escritorio no hay ficha que abrir —la tarjeta ya lleva su propio botón— así
-   * que la trae a la vista y la marca un momento. Un código que no existe (una
-   * mascota ya retirada, un enlace viejo) no hace nada.
+   * Takes whoever arrives from a message to the pet they are being written about.
+   * On mobile it opens the card, same as tapping; on desktop there is no card to
+   * open — the card has its own button — so it brings it into view and marks it
+   * briefly. A code that does not exist (a withdrawn pet, an old link) does
+   * nothing.
    */
   focusPet(refCode: string): void;
 };
 
-/** El anillo que dice cuál es, y cuánto dura antes de devolver la tarjeta a la
- *  fila. Las clases van literales: el escáner de Tailwind lee esto como texto. */
+/**
+ * The ring that says which one it is, and how long it lasts before the card
+ * returns to the row. Classes are literal: Tailwind's scanner reads this as text.
+ */
 const FOCUS_RING = ["ring-2", "ring-red-500", "ring-offset-2", "rounded-xl"];
 const FOCUS_MS = 2600;
 
@@ -421,9 +425,8 @@ export function initPetsGrid(): PetsGrid {
   }
 
   /**
-   * Mientras las mascotas vienen en camino no se puede decir «no hay
-   * mascotas»: sería mentira, y quien está buscando a la suya la leería como un
-   * no definitivo.
+   * While pets are on their way «no hay mascotas» cannot be said: it would be a
+   * lie, and whoever is looking for theirs would read it as a final no.
    */
   function paintEmptyState(matches: number, published: number) {
     const { state, message } = getPetsState();
