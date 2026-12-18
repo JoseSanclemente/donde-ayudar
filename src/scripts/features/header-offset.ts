@@ -15,7 +15,7 @@ export function initHeaderOffset(): void {
   const publish = () => {
     document.documentElement.style.setProperty(
       "--header-h",
-      `${header.offsetHeight}px`,
+      `${header.getBoundingClientRect().bottom}px`,
     );
   };
 

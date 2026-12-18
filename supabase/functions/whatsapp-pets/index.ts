@@ -232,9 +232,30 @@ Deno.serve(async (request) => {
   // resends anything slower, and downloading several megabytes and uploading
   // them again does not fit in that. A retry we would only answer with a
   // duplicate.
-  EdgeRuntime.waitUntil(handle(payload));
+  EdgeRuntime.waitUntil(ARCHIVE ? replyClosed(payload) : handle(payload));
   return new Response("ok");
 });
+
+const ARCHIVE = true;
+
+async function replyClosed(payload: Webhook): Promise<void> {
+  const answered = new Set<string>();
+  for (const entry of payload.entry ?? []) {
+    for (const change of entry.changes ?? []) {
+      for (const message of change.value?.messages ?? []) {
+        const sender = senderOf(message, change.value?.contacts);
+        if (!sender || answered.has(sender.address)) continue;
+        answered.add(sender.address);
+        await sendText(
+          sender,
+          "Gracias por escribir 🐾 Este servicio cerró: ya no publicamos " +
+            "mascotas nuevas. Las que se publicaron siguen en " +
+            "dondeayudar.com.co/mascotas como archivo.",
+        );
+      }
+    }
+  }
+}
 
 async function signatureMatches(
   raw: string,

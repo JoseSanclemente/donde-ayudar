@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { ARCHIVE } from "@/consts";
 import { clearSelection, refreshSize } from "./map";
 import { isMobile, onBreakpointChange } from "./ui/breakpoint";
 
@@ -405,7 +406,9 @@ export function initSheet(): void {
 
   body = document.getElementById("sheet-body") as HTMLDivElement | null;
   scrim = document.getElementById("sheet-scrim") as HTMLDivElement | null;
-  fab = document.getElementById("fab-report") as HTMLButtonElement | null;
+  fab = ARCHIVE
+    ? null
+    : (document.getElementById("fab-report") as HTMLButtonElement | null);
   menu = document.getElementById("sheet-toggle") as HTMLButtonElement | null;
   funnel = document.getElementById("fab-filter") as HTMLButtonElement | null;
   pets = document.getElementById("fab-pets") as HTMLAnchorElement | null;

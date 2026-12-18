@@ -1,3 +1,4 @@
+import { ARCHIVE } from "@/consts";
 import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
 import { createEmitter } from "./emitter";
 import { errorMessage, reportError } from "./errors";
@@ -163,8 +164,8 @@ function fromRow(row: Row): Report {
     statusAt:
       typeof row.status_at === "string" ? row.status_at : row.created_at,
     note: text(row.note),
-    contactName: text(row.contact_name),
-    contactPhone: text(row.contact_phone),
+    contactName: ARCHIVE ? null : text(row.contact_name),
+    contactPhone: ARCHIVE ? null : text(row.contact_phone),
     createdAt: row.created_at,
     userId: row.user_id,
   };

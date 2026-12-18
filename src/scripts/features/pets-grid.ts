@@ -1,3 +1,4 @@
+import { ARCHIVE } from "@/consts";
 import {
   fetchPetContact,
   getPetContact,
@@ -305,8 +306,8 @@ function buildDetail(pet: Pet): {
 
   const place = buildPlace(pet);
 
-  const cta = buildPetCta(pet, true);
-  detail.append(when, meta, ...(place ? [place] : []), cta);
+  const cta = ARCHIVE ? [] : [buildPetCta(pet, true)];
+  detail.append(when, meta, ...(place ? [place] : []), ...cta);
   return { detail, attachPhoto: attach };
 }
 
@@ -378,7 +379,7 @@ function buildOpenCard(pet: Pet): HTMLElement {
   card.append(
     buildPhoto(pet, pet.thumbUrl, "aspect-square w-full object-cover"),
     buildCardFooter(pet),
-    body,
+    ...(ARCHIVE ? [] : [body]),
   );
   return card;
 }

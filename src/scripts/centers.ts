@@ -6,6 +6,7 @@
  * This module is only the shape of one. They live in the `centers` table;
  * reading them is `data/centers.ts`, and drawing them is `map.ts`.
  */
+import { ARCHIVE } from "@/consts";
 import { hoursSince } from "./ui/time";
 
 export type CenterType =
@@ -69,6 +70,7 @@ export const EXPIRY_HOURS = 24;
  */
 export function isExpired(center: Center): boolean {
   return (
+    !ARCHIVE &&
     center.type === "acopio" && isCommunity(center) && hoursSince(center.updatedAt) >= EXPIRY_HOURS
   );
 }
@@ -93,6 +95,7 @@ export const MUNICIPIO_DAYS = 30;
  */
 export function isLapsed(center: Center): boolean {
   return (
+    !ARCHIVE &&
     center.type === "municipio" && hoursSince(center.updatedAt) >= MUNICIPIO_DAYS * 24
   );
 }

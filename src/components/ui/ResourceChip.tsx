@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, FC, MouseEvent } from "react";
+import { ARCHIVE } from "@/consts";
 import { chipClass, COVERED_CHIP } from "@/scripts/resources";
 import { escapeHtml } from "@/scripts/ui/html";
 
@@ -35,6 +36,13 @@ export const ResourceChip: FC<ResourceChipProps> = ({
   ...buttonProps
 }) => {
   const { name, covered, reportIds } = resource;
+  if (ARCHIVE) {
+    return (
+      <span className={`${chipStyle(name, covered)} ${className}`.trim()}>
+        {chipLabel(name, covered)}
+      </span>
+    );
+  }
   const action = covered
     ? `Volver a marcar ${name} como necesario`
     : `Marcar ${name} como cubierto`;
@@ -72,9 +80,15 @@ export default ResourceChip;
 /**
  * Builds an HTMLButtonElement for imperative DOM rendering contexts.
  */
-export function buildResourceChip(resource: ChipResource): HTMLButtonElement {
-  const chip = document.createElement("button");
+export function buildResourceChip(resource: ChipResource): HTMLElement {
   const { name, covered, reportIds } = resource;
+  if (ARCHIVE) {
+    const span = document.createElement("span");
+    span.className = chipStyle(name, covered);
+    span.textContent = chipLabel(name, covered);
+    return span;
+  }
+  const chip = document.createElement("button");
   const action = covered
     ? `Volver a marcar ${name} como necesario`
     : `Marcar ${name} como cubierto`;
@@ -96,6 +110,9 @@ export function buildResourceChip(resource: ChipResource): HTMLButtonElement {
  */
 export function resourceChipHtml(resource: ChipResource): string {
   const { name, covered, reportIds } = resource;
+  if (ARCHIVE) {
+    return `<span class="${chipStyle(name, covered)}">${escapeHtml(chipLabel(name, covered))}</span>`;
+  }
   const action = covered
     ? `Volver a marcar ${name} como necesario`
     : `Marcar ${name} como cubierto`;

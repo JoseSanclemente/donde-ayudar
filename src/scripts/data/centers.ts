@@ -1,3 +1,4 @@
+import { ARCHIVE } from "@/consts";
 import {
   isLapsed,
   type Center,
@@ -130,8 +131,8 @@ function fromRow(row: Row): Center {
     lat: row.lat,
     lng: row.lng,
     hours: row.hours ?? "",
-    contactWhatsapp: text(row.contact_whatsapp),
-    contactInstagram: text(row.contact_instagram),
+    contactWhatsapp: ARCHIVE ? undefined : text(row.contact_whatsapp),
+    contactInstagram: ARCHIVE ? undefined : text(row.contact_instagram),
     notes: text(row.notes),
     donations: expandDonations(row.donations),
 

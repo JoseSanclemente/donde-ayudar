@@ -15,6 +15,7 @@ import {
 import { flyTo } from "../map";
 import { closeSheet, isTabVisible, onTabChange, setTabDot } from "../sheet";
 import { $, clearError, maybe$, scheduleRender, showError } from "../ui/dom";
+import { ARCHIVE } from "@/consts";
 import { buildNewDot } from "@/components/ui/NewDot";
 import { isFresh, paintTime } from "../ui/time";
 
@@ -23,12 +24,12 @@ const PAGE = 20;
 const TAB = "novedades";
 
 export function initUpdatesFeed(): void {
-  const form = $<HTMLFormElement>("update-form");
-  const body = $<HTMLTextAreaElement>("update-body");
+  const form = maybe$<HTMLFormElement>("update-form");
+  const body = maybe$<HTMLTextAreaElement>("update-body");
 
   const count = maybe$<HTMLSpanElement>("update-count");
-  const select = $<HTMLSelectElement>("update-report");
-  const error = $<HTMLParagraphElement>("update-error");
+  const select = maybe$<HTMLSelectElement>("update-report");
+  const error = maybe$<HTMLParagraphElement>("update-error");
   const list = $<HTMLUListElement>("updates-list");
   const empty = $<HTMLParagraphElement>("updates-empty");
   const total = $<HTMLSpanElement>("updates-count");
@@ -42,9 +43,9 @@ export function initUpdatesFeed(): void {
    * vacío y todo parecería nuevo. */
   let primed = false;
 
-  body.addEventListener("input", () => {
+  body?.addEventListener("input", () => {
     if (count) count.textContent = String(body.value.length);
-    if (body.value.trim().length >= 3) clearError(error);
+    if (error && body.value.trim().length >= 3) clearError(error);
   });
 
   more.addEventListener("click", () => {
@@ -58,6 +59,7 @@ export function initUpdatesFeed(): void {
    * elegido mientras alguien escribe es la peor forma de perder una novedad.
    */
   function renderOptions() {
+    if (!select) return;
     const chosen = select.value;
     const groups = groupReports(getReports(), reportFreshAt);
 
@@ -122,7 +124,7 @@ export function initUpdatesFeed(): void {
         when.append(dot, time);
         meta.append(when);
 
-        if (isMine(update)) {
+        if (!ARCHIVE && isMine(update)) {
           const del = document.createElement("button");
           del.type = "button";
           del.className =
@@ -159,8 +161,9 @@ export function initUpdatesFeed(): void {
     );
   }
 
-  form.addEventListener("submit", (event) => {
+  form?.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!body || !select || !error) return;
     const text = body.value.trim();
 
     if (text.length < 3) {

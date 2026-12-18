@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { ARCHIVE } from "@/consts";
 import { isCommunity, isExpired, type Center } from "@/scripts/centers";
 import { byCategory } from "@/scripts/resources";
 import { chipStyle } from "@/components/ui/ResourceChip";
@@ -163,7 +164,7 @@ function CenterPopup({ center, mine, shareButtonHtml }: CenterPopupProps) {
         </a>
         <div dangerouslySetInnerHTML={{ __html: shareButtonHtml }} />
       </div>
-      {expired && (
+      {!ARCHIVE && expired && (
         <button
           type="button"
           data-confirm-center={center.id}
@@ -172,7 +173,7 @@ function CenterPopup({ center, mine, shareButtonHtml }: CenterPopupProps) {
           Sigue abierto
         </button>
       )}
-      {mine && isCommunity(center) && (
+      {!ARCHIVE && mine && isCommunity(center) && (
         <button
           type="button"
           data-delete-center={center.id}

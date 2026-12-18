@@ -1,3 +1,4 @@
+import { ARCHIVE } from "@/consts";
 import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
 import { onReconnect, startLive } from "./live";
 import { loadPets, setPetsState } from "./pets";
@@ -47,6 +48,7 @@ export async function initPetsData(): Promise<void> {
   }
   setPetsState("loading");
   await resync(true);
+  if (ARCHIVE) return;
 
   onReconnect(() => void resync(true));
   startLive();

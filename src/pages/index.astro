@@ -11,7 +11,7 @@ import SheetTab from "@/components/SheetTab.astro";
 import UpdatesFeed from "@/components/UpdatesFeed.astro";
 import EmergencyStats from "@/components/EmergencyStats.astro";
 import NewDot from "@/components/NewDot.astro";
-import { SITE_NAME, SITE_TITLE } from "@/consts";
+import { ARCHIVE, SITE_NAME, SITE_TITLE } from "@/consts";
 import { VOLUNTEER_ICON } from "@/scripts/volunteers";
 
 const PIN_ICON = {
@@ -28,10 +28,10 @@ const HEART_ICON = {
 
 <Base title={SITE_TITLE}>
   <div
-    class="mx-auto max-w-[1920px] lg:relative lg:flex lg:h-screen lg:overflow-hidden"
+    class:list={[ARCHIVE ? "lg:h-[calc(100vh-2.5rem)]" : "lg:h-screen", "mx-auto max-w-[1920px] lg:relative lg:flex lg:overflow-hidden"]}
   >
     <div
-      class="lg:flex lg:h-screen lg:w-104 lg:shrink-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:p-5 lg:[scrollbar-gutter:stable]"
+      class:list={[ARCHIVE ? "lg:h-[calc(100vh-2.5rem)]" : "lg:h-screen", "lg:flex lg:w-104 lg:shrink-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:p-5 lg:[scrollbar-gutter:stable]"]}
     >
       <!-- Sin `backdrop-blur`: en móvil este header está fijo encima del mapa,
            así que cada frame de un arrastre obliga a desenfocar de nuevo la
@@ -39,13 +39,14 @@ const HEART_ICON = {
            desenfoque solo existía en móvil, que es donde más caro sale. -->
       <header
         id="site-header"
-        class="fixed inset-x-0 top-0 z-900 border-b border-slate-200/60 bg-white/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0"
+        class:list={[ARCHIVE ? "top-10" : "top-0", "fixed inset-x-0 z-900 border-b border-slate-200/60 bg-white/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0"]}
       >
         <h1
           class="mt-2 text-2xl font-bold tracking-tight text-slate-900 lg:mt-3 lg:text-2xl"
         >
           {SITE_NAME}
         </h1>
+        {!ARCHIVE && (
         <span
           id="sync-badge"
           class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
@@ -54,11 +55,12 @@ const HEART_ICON = {
           ></span>
           <span id="sync-label">Cargando…</span>
         </span>
+        )}
         <p class="mt-1 hidden text-sm text-slate-600 lg:block">
           Mapa colaborativo de edificios afectados y los recursos que necesitan.
         </p>
 
-        <AlertBanner />
+        {!ARCHIVE && <AlertBanner />}
         <PickHint />
       </header>
 
@@ -128,17 +130,21 @@ const HEART_ICON = {
                    etiqueta. Esta pestaña es la de las cosas —«¿Tienes algo para
                    donar?»— y se llamaba «Voluntarios», que era el nombre de la
                    de al lado. -->
-              <SheetTab
-                tab="ayuda"
-                label="Donaciones"
-                icon={HEART_ICON}
-                dot="ayuda-dot"
-              />
-              <SheetTab
-                tab="voluntarios"
-                label="Voluntarios"
-                icon={VOLUNTEER_ICON}
-              />
+              {!ARCHIVE && (
+                <>
+                  <SheetTab
+                    tab="ayuda"
+                    label="Donaciones"
+                    icon={HEART_ICON}
+                    dot="ayuda-dot"
+                  />
+                  <SheetTab
+                    tab="voluntarios"
+                    label="Voluntarios"
+                    icon={VOLUNTEER_ICON}
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -147,7 +153,7 @@ const HEART_ICON = {
           id="sheet-body"
           class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 pb-4 lg:contents"
         >
-          <div id="form-card" data-tab-panel="reportar"><ReportTabs /></div>
+          {!ARCHIVE && <div id="form-card" data-tab-panel="reportar"><ReportTabs /></div>}
 
           <!-- Detalle de un punto del mapa. Como el formulario, es una pestaña
                sin botón en el encabezado: solo se llega tocando un marcador, y
@@ -170,13 +176,17 @@ const HEART_ICON = {
             <ReportList />
           </div>
 
-          <div id="offers-card" data-tab-panel="ayuda">
-            <OffersPanel />
-          </div>
+          {!ARCHIVE && (
+            <>
+              <div id="offers-card" data-tab-panel="ayuda">
+                <OffersPanel />
+              </div>
 
-          <div id="volunteer-card" data-tab-panel="voluntarios">
-            <VolunteerPanel />
-          </div>
+              <div id="volunteer-card" data-tab-panel="voluntarios">
+                <VolunteerPanel />
+              </div>
+            </>
+          )}
 
           <!-- On desktop this card does not stay in the sidebar: the stylesheet
                lifts it out to be the third column, to the right of the map. It
@@ -201,7 +211,7 @@ const HEART_ICON = {
     </div>
 
     <main
-      class="fixed inset-0 z-0 lg:static lg:h-screen lg:flex-1 lg:p-5 lg:pr-(--right-column)"
+      class:list={[ARCHIVE ? "top-10 lg:h-[calc(100vh-2.5rem)]" : "top-0 lg:h-screen", "fixed inset-x-0 bottom-0 z-0 lg:static lg:flex-1 lg:p-5 lg:pr-(--right-column)"]}
     >
       <div
         id="map"
@@ -213,6 +223,8 @@ const HEART_ICON = {
     <!-- Único acceso al formulario: el reporte es la excepción, no lo primero
          que se ve. Va fuera del mapa y del sheet para que el `fixed` valga
          igual en móvil y en escritorio. -->
+    {ARCHIVE && <span id="fab-report" hidden></span>}
+    {!ARCHIVE && (
     <button
       type="button"
       id="fab-report"
@@ -221,6 +233,7 @@ const HEART_ICON = {
       <span aria-hidden="true" class="text-2xl leading-none">+</span>
       Publicar
     </button>
+    )}
 
     <!-- Con el sheet cerrado del todo, este es el único modo de volver a abrirlo
          en móvil. En escritorio no existe: allá el panel es la barra lateral. -->

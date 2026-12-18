@@ -1,5 +1,6 @@
 import { confirmCenter, removeCenter } from "../data/centers";
 import { setReportStatus, setResourceCovered } from "../data/reports";
+import { ARCHIVE } from "@/consts";
 import { isStatus } from "../status";
 import { confirmClose } from "../ui/status-select";
 
@@ -15,6 +16,8 @@ import { confirmClose } from "../ui/status-select";
  * to the node would have to be stuck again on every tick.
  */
 export function initMarkerActions(): void {
+  if (ARCHIVE) return;
+
   document.addEventListener("change", (event) => {
     const select = (
       event.target as HTMLElement | null

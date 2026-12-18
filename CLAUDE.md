@@ -17,6 +17,26 @@
 - **Imports**: Always use absolute imports with the `@/` alias (e.g. `@/scripts/...`,
   `@/components/...`) instead of relative paths (`../`, `./`).
 
+## Archive Mode
+
+The site is a read-only archive. `ARCHIVE` in `src/consts.ts` (currently `true`)
+disables, on the client:
+
+- Time-based hiding: `isRetired`, `isExpired`, `isLapsed`, `isStale` return false and
+  `DEFAULT_LIST_FILTER` is `null`.
+- Data layer: `initData`/`initPetsData` skip session, realtime, sync and the retire
+  sweep; contact fields are nulled at row mapping; `fetchPetContact` returns null.
+- UI: no FAB, report/center forms, Donaciones/Voluntarios tabs, composer, or
+  delete/covered/status/confirm controls; `Base.astro` shows the archive banner.
+
+`supabase/migrations/20261218-archive-lockdown.sql` drops the insert/delete policies
+(tables and pet-photo storage) and revokes the communal RPCs and `pet_contact`. The
+`whatsapp-pets` function replies that the service is closed and writes nothing.
+
+The sections below describe the live (non-archive) design. To reverse: set
+`ARCHIVE = false`, re-run the matching policy and grant blocks of `supabase/schema.sql`,
+and remove the closed reply in the bot.
+
 ## Security Headers
 
 The CSP requires the Supabase host name. To prevent desync,

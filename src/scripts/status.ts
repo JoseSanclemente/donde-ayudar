@@ -8,6 +8,7 @@
  * compilar.
  */
 
+import { ARCHIVE } from "@/consts";
 import { hoursSince } from "./ui/time";
 
 export type ReportStatus = "activo" | "urgente" | "saturado" | "cerrado";
@@ -137,6 +138,7 @@ export function isRetired(
   statusAt: string,
   freshAt: string,
 ): boolean {
+  if (ARCHIVE) return false;
   if (status === "cerrado") return hoursSince(statusAt) >= RETIRE_HOURS;
   return hoursSince(freshAt) >= IDLE_HOURS;
 }
@@ -147,4 +149,4 @@ export const LIST_FILTERS = [
   { id: "abiertos" as const, label: "Abiertos" },
 ];
 
-export const DEFAULT_LIST_FILTER: string | null = "urgente";
+export const DEFAULT_LIST_FILTER: string | null = ARCHIVE ? null : "urgente";

@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReportGroup } from "@/scripts/cluster";
+import { ARCHIVE } from "@/consts";
 import { byCategory } from "@/scripts/resources";
+import { statusInfo } from "@/scripts/status";
 import { ContactCta } from "@/components/ui/ContactCta";
 import { ResourceChip } from "@/components/ui/ResourceChip";
 import { relativeTime } from "@/scripts/ui/time";
@@ -57,7 +59,15 @@ function ReportPopup({
 
   return (
     <div className="space-y-6">
-      <div dangerouslySetInnerHTML={{ __html: statusSelectHtml }} />
+      {ARCHIVE ? (
+        <span
+          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${statusInfo(lead.status).chip}`}
+        >
+          {statusInfo(lead.status).label}
+        </span>
+      ) : (
+        <div dangerouslySetInnerHTML={{ __html: statusSelectHtml }} />
+      )}
       <p
         className={`text-xs ${stale ? "font-medium text-amber-700" : "text-slate-500"}`}
       >

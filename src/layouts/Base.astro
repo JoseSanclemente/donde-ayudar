@@ -1,6 +1,12 @@
 ---
 import "@/styles/global.css";
-import { OG_IMAGE, OG_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME } from "@/consts";
+import {
+  ARCHIVE,
+  OG_IMAGE,
+  OG_IMAGE_ALT,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from "@/consts";
 import { Toaster } from "@/components/ui/Toast";
 
 interface Props {
@@ -60,6 +66,20 @@ const ogImage = new URL(OG_IMAGE, Astro.site);
     <link rel="manifest" href="/site.webmanifest" />
   </head>
   <body class={bodyClass}>
+    {
+      ARCHIVE && (
+        <p
+          id="archive-banner"
+          class:list={[
+            scroll ? "z-40" : "z-1100",
+            "sticky top-0 flex h-10 items-center justify-center bg-slate-900 px-4 text-center text-xs leading-tight text-white",
+          ]}
+        >
+          Archivo del sismo del 10 de agosto de 2026. Este sitio ya no recibe
+          reportes y no se actualiza.
+        </p>
+      )
+    }
     <slot />
     <Toaster client:load />
   </body>

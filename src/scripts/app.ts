@@ -27,6 +27,7 @@ import { initMap } from "./map";
 import { initSheet } from "./sheet";
 import { startTimeTicker } from "./ui/time";
 import { showToast } from "@/lib/toast";
+import { ARCHIVE } from "@/consts";
 
 initMap("map");
 
@@ -46,23 +47,28 @@ initAffectedLayer();
 initMapFilter();
 
 initHeaderOffset();
-initAlertBanner();
+if (!ARCHIVE) initAlertBanner();
 
-initReportTabs();
-initReportForm();
+if (!ARCHIVE) {
+  initReportTabs();
+  initReportForm();
+}
 
-initReportHistory();
-initCenterForm();
-
-initCenterHistory();
+if (!ARCHIVE) {
+  initReportHistory();
+  initCenterForm();
+  initCenterHistory();
+}
 initReportList();
 initUpdatesFeed();
-initOffersPanel();
-initVolunteerPanel();
-initAccordion("report", "report-card");
-initAccordion("offers");
-initAccordion("volunteer");
-initSyncBadge();
+if (!ARCHIVE) {
+  initOffersPanel();
+  initVolunteerPanel();
+  initAccordion("report", "report-card");
+  initAccordion("offers");
+  initAccordion("volunteer");
+}
+if (!ARCHIVE) initSyncBadge();
 
 startTimeTicker();
 

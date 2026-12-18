@@ -21,7 +21,7 @@ export const PETS_NAME = "¿Dónde está mi mascota?";
 export const PETS_TITLE = "¿Dónde está mi mascota? — Mascotas encontradas";
 
 export const PETS_DESCRIPTION =
-  "Fotos de mascotas encontradas en la calle después del sismo, con el teléfono de quien las tiene.";
+  "Fotos de mascotas encontradas en la calle después del sismo. Archivo de consulta.";
 
 export const PRIVACY_NAME = "Privacidad";
 
@@ -37,3 +37,5 @@ export const OG_IMAGE = "/og.png";
 
 export const OG_IMAGE_ALT =
   "¿Dónde puedo ayudar? — mapa colaborativo de edificios afectados por el sismo y puntos de donación.";
+
+export const ARCHIVE = true;

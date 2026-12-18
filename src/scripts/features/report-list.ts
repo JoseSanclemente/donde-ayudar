@@ -28,6 +28,7 @@ import {
   STATUSES,
   type ReportStatus,
 } from "../status";
+import { ARCHIVE } from "@/consts";
 import { buildResourceChip } from "@/components/ui/ResourceChip";
 import { buildContactCta } from "@/components/ui/ContactCta";
 import { $, scheduleRender } from "../ui/dom";
@@ -82,13 +83,14 @@ export function initReportList(): void {
 
     for (const resource of group.resources) {
       const chip = buildResourceChip(resource);
-      chip.addEventListener("click", () =>
-        setResourceCovered(
-          resource.reportIds,
-          resource.name,
-          !resource.covered,
-        ),
-      );
+      if (!ARCHIVE)
+        chip.addEventListener("click", () =>
+          setResourceCovered(
+            resource.reportIds,
+            resource.name,
+            !resource.covered,
+          ),
+        );
       chips.append(chip);
     }
     return chips;
@@ -253,7 +255,7 @@ export function initReportList(): void {
 
     const statusRow = document.createElement("div");
     statusRow.className = "flex justify-end";
-    statusRow.append(buildStatusChip(group));
+    if (!ARCHIVE) statusRow.append(buildStatusChip(group));
 
     const meta = document.createElement("div");
     meta.className = "mt-2 flex items-center justify-between gap-2";
@@ -302,7 +304,7 @@ export function initReportList(): void {
     item.dataset.id = group.lead.id;
 
     for (const report of group.reports) {
-      if (isMine(report)) actions.append(buildDeleteButton(report.id));
+      if (!ARCHIVE && isMine(report)) actions.append(buildDeleteButton(report.id));
     }
 
     meta.append(time, actions);

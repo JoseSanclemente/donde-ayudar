@@ -7,6 +7,26 @@ Es un sitio estático de una sola ruta: un mapa de Cali (Leaflet) con dos capas 
 que nunca se mezclan — los **reportes** que levanta cualquier visitante y los **puntos de
 donación** curados por el equipo.
 
+## Modo archivo
+
+El sitio es un archivo de solo lectura del sismo del 10 de agosto de 2026. La bandera
+`ARCHIVE` en `src/consts.ts` (`true`) hace que el cliente:
+
+- lea cada tabla una sola vez, sin sesión anónima ni realtime;
+- muestre todos los reportes (también los `cerrado`) y todos los puntos, sin vencimientos
+  ni «Sin confirmar»;
+- oculte los datos de contacto (teléfono, WhatsApp, Instagram) y no renderice ningún
+  control de escritura (publicar, cubrir, confirmar, borrar, novedades, voluntarios);
+- muestre un aviso de archivo en todas las páginas, `/mascotas` incluida.
+
+La migración `supabase/migrations/20261218-archive-lockdown.sql` cierra la base: borra las
+policies de `insert` y `delete` (tablas y fotos de mascotas) y revoca los RPC comunales.
+Las policies de `select` y los datos no se tocan. El bot de WhatsApp
+(`supabase/functions/whatsapp-pets`) solo responde que el servicio cerró.
+
+Para reabrir: poner `ARCHIVE = false`, volver a correr los bloques de policies y `grant`
+correspondientes de `supabase/schema.sql`, y quitar el aviso de cierre del bot.
+
 ## Dos tipos de datos
 
 **Reportes.** Cualquiera los crea desde el formulario. Viven en Supabase

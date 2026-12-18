@@ -1,3 +1,5 @@
+import { ARCHIVE } from "@/consts";
+
 export function relativeTime(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
   const minutes = Math.round(diffMs / 60000);
@@ -60,6 +62,7 @@ export function hoursSince(iso: string): number {
 }
 
 export function isStale(iso: string): boolean {
+  if (ARCHIVE) return false;
   return hoursSince(iso) >= STALE_HOURS;
 }
 

@@ -1,3 +1,4 @@
+import { ARCHIVE } from "@/consts";
 import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
 import { loadCenters } from "./centers";
 import { onReconnect, startLive } from "./live";
@@ -22,7 +23,7 @@ export async function initData(): Promise<void> {
   }
   setReportsState("loading");
   try {
-    await restoreSession();
+    if (!ARCHIVE) await restoreSession();
 
     const loaded = Promise.all([
       loadReports(),
@@ -34,14 +35,16 @@ export async function initData(): Promise<void> {
       loadStats(),
     ]);
 
-    const session = ensureSession();
+    const session = ARCHIVE ? null : ensureSession();
     await Promise.all([loaded, session]);
     markSynced();
 
-    onReconnect(() => void resyncAll({ force: true }));
-    startLive();
-    initSync();
-    startRetireSweep();
+    if (!ARCHIVE) {
+      onReconnect(() => void resyncAll({ force: true }));
+      startLive();
+      initSync();
+      startRetireSweep();
+    }
     setReportsState("ready");
   } catch {
     setReportsState(

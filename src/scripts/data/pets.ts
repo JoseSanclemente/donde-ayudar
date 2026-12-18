@@ -1,3 +1,4 @@
+import { ARCHIVE } from "@/consts";
 import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
 import { createEmitter } from "./emitter";
 import { errorMessage, reportError } from "./errors";
@@ -400,7 +401,7 @@ export function getPetContact(id: string): PetContact | null {
 export async function fetchPetContact(id: string): Promise<PetContact | null> {
   const known = contacts.get(id);
   if (known) return known;
-  if (!supabase) return null;
+  if (ARCHIVE || !supabase) return null;
 
   const { data, error } = await supabase.rpc("pet_contact", { p_id: id });
   const row = Array.isArray(data) ? data[0] : null;
