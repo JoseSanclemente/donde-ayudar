@@ -255,6 +255,7 @@ async function replyClosed(payload: Webhook): Promise<void> {
       }
     }
   }
+  await sweepIntakes();
 }
 
 async function signatureMatches(

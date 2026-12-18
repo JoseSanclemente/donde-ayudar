@@ -21,8 +21,8 @@ import {
   CENTER_POPUP_ORIGIN,
   centerPopupChipsTitle,
   renderCenterPopup,
-} from "@/components/CenterPopup";
-import { renderReportPopup } from "@/components/ReportPopup";
+  renderReportPopup,
+} from "@/scripts/popups";
 import { escapeHtml, SHARE_ICON, stripUrls } from "@/scripts/ui/html";
 import { statusSelectHtml } from "@/scripts/ui/status-select";
 import { relativeTime } from "@/scripts/ui/time";
@@ -227,7 +227,8 @@ type DetailLayer = L.Marker | L.Circle;
 let selectHandler: ((selection: MarkerSelection | null) => void) | null = null;
 let selected: DetailLayer | null = null;
 
-const popupHtml = new WeakMap<DetailLayer, string>();
+const popupBuilders = new WeakMap<DetailLayer, () => string>();
+const boundHtml = new WeakMap<DetailLayer, string>();
 
 export function onMarkerSelect(
   handler: (selection: MarkerSelection | null) => void,
@@ -242,7 +243,7 @@ function emit(marker: DetailLayer | null): void {
     return;
   }
   const { lat, lng } = marker.getLatLng();
-  selectHandler?.({ html: popupHtml.get(marker) ?? "", lat, lng });
+  selectHandler?.({ html: popupBuilders.get(marker)?.() ?? "", lat, lng });
 }
 
 export function clearSelection(): void {
@@ -254,11 +255,17 @@ export function clearSelection(): void {
  * bajo el header y los botones flotantes, así que el detalle va al sheet. Atar
  * el popup y cerrarlo a mano dejaría un parpadeo en cada toque.
  */
-function attachPopup(marker: DetailLayer, html: string): void {
-  if (popupHtml.get(marker) === html) return;
-  popupHtml.set(marker, html);
-  if (isMobile()) marker.unbindPopup();
-  else if (marker.getPopup()) marker.setPopupContent(html);
+function attachPopup(marker: DetailLayer, build: () => string): void {
+  popupBuilders.set(marker, build);
+  if (isMobile()) {
+    marker.unbindPopup();
+    boundHtml.delete(marker);
+    return;
+  }
+  const html = build();
+  if (boundHtml.get(marker) === html) return;
+  boundHtml.set(marker, html);
+  if (marker.getPopup()) marker.setPopupContent(html);
   else marker.bindPopup(html);
 }
 
@@ -274,10 +281,16 @@ function syncPopupMode(): void {
     ...zoneCircles,
   ];
   for (const marker of all) {
-    const html = popupHtml.get(marker);
-    if (html === undefined) continue;
-    if (isMobile()) marker.unbindPopup();
-    else if (!marker.getPopup()) marker.bindPopup(html);
+    const build = popupBuilders.get(marker);
+    if (!build) continue;
+    if (isMobile()) {
+      marker.unbindPopup();
+      boundHtml.delete(marker);
+    } else if (!marker.getPopup()) {
+      const html = build();
+      boundHtml.set(marker, html);
+      marker.bindPopup(html);
+    }
   }
   if (isMobile()) map?.closePopup();
   else if (selected) emit(null);
@@ -587,7 +600,7 @@ export function syncReportMarkers(entries: MarkerEntry[]): void {
       markers.set(group.key, { marker, group, extra });
     }
 
-    attachPopup(marker, reportPopupHtml(group, extra));
+    attachPopup(marker, () => reportPopupHtml(group, extra));
     paintEstado(marker, group, extra);
 
     if (marker === selected) emit(marker);
@@ -1100,7 +1113,7 @@ export function setCenters(entries: CenterEntry[]): number {
       const at = existing.marker.getLatLng();
       if (at.lat !== data.lat || at.lng !== data.lng)
         existing.marker.setLatLng([data.lat, data.lng]);
-      attachPopup(existing.marker, centerPopupHtml(data, mine));
+      attachPopup(existing.marker, () => centerPopupHtml(data, mine));
 
       if (existing.marker === selected) emit(existing.marker);
       continue;
@@ -1110,7 +1123,7 @@ export function setCenters(entries: CenterEntry[]): number {
       icon: centerIconFor(data),
       zIndexOffset: -500,
     });
-    attachPopup(marker, centerPopupHtml(data, mine));
+    attachPopup(marker, () => centerPopupHtml(data, mine));
     marker.on("click", selectOnMobile);
     centers.set(data.id, { data, marker });
   }
@@ -1179,7 +1192,7 @@ export function setAffectedZones(zones: AffectedZone[]): void {
       fillColor: ZONE_FILL,
       fillOpacity: ZONE_FILL_OPACITY,
     });
-    attachPopup(circle, affectedPopupHtml(zone));
+    attachPopup(circle, () => affectedPopupHtml(zone));
     circle.on("click", onZoneClick);
     zoneCircles.push(circle);
   }

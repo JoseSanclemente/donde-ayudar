@@ -16,7 +16,7 @@ import { flyTo } from "../map";
 import { closeSheet, isTabVisible, onTabChange, setTabDot } from "../sheet";
 import { $, clearError, maybe$, scheduleRender, showError } from "../ui/dom";
 import { ARCHIVE } from "@/consts";
-import { buildNewDot } from "@/components/ui/NewDot";
+import { buildNewDot } from "@/scripts/ui/new-dot";
 import { isFresh, paintTime } from "../ui/time";
 
 const PAGE = 20;
@@ -118,7 +118,7 @@ export function initUpdatesFeed(): void {
         dot.hidden = !isFresh(update.createdAt);
 
         const time = document.createElement("span");
-        time.className = "text-xs text-slate-400";
+        time.className = "text-xs text-slate-500";
         paintTime(time, update.createdAt);
 
         when.append(dot, time);
@@ -128,7 +128,7 @@ export function initUpdatesFeed(): void {
           const del = document.createElement("button");
           del.type = "button";
           del.className =
-            "text-xs font-medium text-slate-400 transition hover:text-red-600";
+            "text-xs font-medium text-slate-500 transition hover:text-red-600";
           del.textContent = "Borrar";
           del.addEventListener("click", () => removeUpdate(update.id));
           meta.append(del);

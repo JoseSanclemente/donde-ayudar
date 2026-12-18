@@ -24,7 +24,7 @@ import {
   buildPendingCta,
   buildPhoneCta,
   buildUsernameCta,
-} from "@/components/ui/ContactCta";
+} from "@/scripts/ui/contact-cta";
 import { $, scheduleRender } from "../ui/dom";
 import { paintTime } from "../ui/time";
 
@@ -93,7 +93,7 @@ function buildPlace(pet: Pet): HTMLDivElement | null {
   if (!pet.placeName) return null;
   const block = document.createElement("div");
   const label = document.createElement("p");
-  label.className = "text-xs font-medium text-slate-400";
+  label.className = "text-xs font-medium text-slate-500";
   label.textContent = "¿Dónde fue visto?";
   const place = document.createElement("p");
   place.className = "line-clamp-2 text-sm text-slate-600";
@@ -331,7 +331,7 @@ function buildCardFooter(pet: Pet): HTMLDivElement {
   footer.className =
     "flex flex-1 flex-col items-start justify-between gap-4 p-3";
   const when = document.createElement("span");
-  when.className = "text-xs text-slate-400";
+  when.className = "text-xs text-slate-500";
   paintTime(when, pet.createdAt);
 
   const chips = document.createElement("div");

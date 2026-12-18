@@ -1,4 +1,4 @@
--- Delta over `20260814-mascotas.sql`. `supabase/schema.sql` stays the full
+-- Delta over the original `pets` table. `supabase/schema.sql` stays the full
 -- snapshot a new project runs in one paste; this is the only thing to run on the
 -- project already up. It can be run twice: the constraint is dropped first.
 --

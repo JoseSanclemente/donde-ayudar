@@ -20,7 +20,7 @@ El sitio es un archivo de solo lectura del sismo del 10 de agosto de 2026. La ba
   control de escritura (publicar, cubrir, confirmar, borrar, novedades, voluntarios);
 - muestre un aviso de archivo en todas las páginas, `/mascotas` incluida.
 
-La migración `supabase/migrations/20261218-archive-lockdown.sql` cierra la base: borra las
+La migración `supabase/migrations/20261218110000_archive_lockdown.sql` cierra la base: borra las
 policies de `insert` y `delete` (tablas y fotos de mascotas) y revoca los RPC comunales.
 Las policies de `select` y los datos no se tocan. El bot de WhatsApp
 (`supabase/functions/whatsapp-pets`) solo responde que el servicio cerró.
@@ -83,7 +83,7 @@ base no está garantizado.
 Para montar el backend desde cero: correr `supabase/schema.sql` tal cual en el SQL Editor
 del proyecto y habilitar Authentication → Sign In / Providers → **Anonymous sign-ins**
 (sin eso nadie puede insertar). Eso deja el proyecto abierto a escritura: para el modo
-archivo, correr después `supabase/migrations/20261218-archive-lockdown.sql`.
+archivo, correr después `supabase/migrations/20261218110000_archive_lockdown.sql`.
 
 ## 🧞 Comandos
 

@@ -6,13 +6,13 @@ import {
   removeVolunteer,
 } from "../data/volunteers";
 import { createChipGroup } from "../ui/chip-group";
-import { CHIP_SHAPE } from "@/components/ui/ResourceChip";
+import { CHIP_SHAPE } from "@/scripts/ui/resource-chip";
 import {
   instagramHandle,
   isValidInstagram,
   isValidPhone,
 } from "@/lib/contact";
-import { buildContactCta, buildInstagramCta } from "@/components/ui/ContactCta";
+import { buildContactCta, buildInstagramCta } from "@/scripts/ui/contact-cta";
 import { $, clearError, scheduleRender, showError } from "../ui/dom";
 import { paintTime } from "../ui/time";
 import {
@@ -101,7 +101,7 @@ export function initVolunteerPanel(): void {
           const del = document.createElement("button");
           del.type = "button";
           del.className =
-            "shrink-0 text-xs font-medium text-slate-400 transition hover:text-red-600";
+            "shrink-0 text-xs font-medium text-slate-500 transition hover:text-red-600";
           del.textContent = "Retirar";
           del.addEventListener("click", () => removeVolunteer(volunteer.id));
           head.append(del);
@@ -113,7 +113,7 @@ export function initVolunteerPanel(): void {
         trade.textContent = label.label;
 
         const time = document.createElement("span");
-        time.className = "mt-1 block text-xs text-slate-400";
+        time.className = "mt-1 block text-xs text-slate-500";
         paintTime(time, volunteer.createdAt);
 
         item.append(head, trade, time);

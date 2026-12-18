@@ -53,3 +53,21 @@ export function subscribeToasts(listener: ToastListener): () => void {
     listeners.delete(listener);
   };
 }
+
+const TOAST_CLASSES =
+  "rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg pointer-events-auto transition";
+
+export function initToaster(container: HTMLElement): void {
+  subscribeToasts((items) => {
+    container.replaceChildren(
+      ...items.map((item) => {
+        const el = document.createElement("p");
+        el.setAttribute("role", "status");
+        el.className = TOAST_CLASSES;
+        el.textContent = item.message;
+        el.addEventListener("click", () => dismissToast(item.id));
+        return el;
+      }),
+    );
+  });
+}

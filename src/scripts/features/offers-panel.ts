@@ -10,9 +10,9 @@ import { isMine } from "../data/session";
 import { flyTo } from "../map";
 import { categoryChip, categoryTitle } from "../resources";
 import { closeSheet, setTabDot } from "../sheet";
-import { CHIP_SHAPE } from "@/components/ui/ResourceChip";
+import { CHIP_SHAPE } from "@/scripts/ui/resource-chip";
 import { isValidPhone } from "@/lib/contact";
-import { buildContactCta } from "@/components/ui/ContactCta";
+import { buildContactCta } from "@/scripts/ui/contact-cta";
 import { $, clearError, scheduleRender, showError } from "../ui/dom";
 import { paintTime } from "../ui/time";
 
@@ -103,7 +103,7 @@ export function initOffersPanel(): void {
           const del = document.createElement("button");
           del.type = "button";
           del.className =
-            "shrink-0 text-xs font-medium text-slate-400 transition hover:text-red-600";
+            "shrink-0 text-xs font-medium text-slate-500 transition hover:text-red-600";
           del.textContent = "Retirar";
           del.addEventListener("click", () => removeOffer(offer.id));
           head.append(del);
@@ -113,7 +113,7 @@ export function initOffersPanel(): void {
         meta.className = "mt-1 flex flex-wrap items-center gap-2";
 
         const time = document.createElement("span");
-        time.className = "text-xs text-slate-400";
+        time.className = "text-xs text-slate-500";
         paintTime(time, offer.createdAt);
         meta.append(time);
 

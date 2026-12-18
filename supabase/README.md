@@ -1,7 +1,7 @@
 # Base de datos
 
 **Estado actual: modo archivo.** El sitio es de solo lectura. La migración
-`migrations/20261218-archive-lockdown.sql` borró las policies de `insert` y `delete`
+`migrations/20261218110000_archive_lockdown.sql` borró las policies de `insert` y `delete`
 (tablas y fotos de mascotas) y revocó los RPC comunales y `pet_contact`; el bot de
 WhatsApp solo responde que el servicio cerró. Lo que sigue en este archivo describe el
 diseño vivo (no archivo), salvo donde se diga lo contrario.
@@ -10,7 +10,7 @@ Dos archivos:
 
 - **`schema.sql`** — la fuente de verdad, la foto completa. Se corre tal cual, de un
   solo pegado, en el SQL Editor de un proyecto **nuevo**. Deja la base **abierta**: para
-  el modo archivo hay que correr después `20261218-archive-lockdown.sql`.
+  el modo archivo hay que correr después `20261218110000_archive_lockdown.sql`.
 - **`migrations/`** — deltas puntuales para el proyecto que **ya está arriba**. Los
   nombres son instantáneas parciales, no un historial completo, y no todos son
   idempotentes: el de cierre usa `drop policy` sin `if exists`, así que falla si una

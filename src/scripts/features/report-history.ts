@@ -109,7 +109,7 @@ export function initReportHistory(): void {
 
     const meta = document.createElement("p");
     meta.className =
-      "mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400";
+      "mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500";
 
     const time = document.createElement("span");
     paintTime(time, group.latestAt, "Actualizado ");

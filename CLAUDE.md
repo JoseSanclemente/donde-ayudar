@@ -29,7 +29,7 @@ disables, on the client:
 - UI: no FAB, report/center forms, Donaciones/Voluntarios tabs, composer, or
   delete/covered/status/confirm controls; `Base.astro` shows the archive banner.
 
-`supabase/migrations/20261218-archive-lockdown.sql` drops the insert/delete policies
+`supabase/migrations/20261218110000_archive_lockdown.sql` drops the insert/delete policies
 (tables and pet-photo storage) and revokes the communal RPCs and `pet_contact`. The
 `whatsapp-pets` function replies that the service is closed and writes nothing.
 

@@ -7,7 +7,6 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
 } from "@/consts";
-import { Toaster } from "@/components/ui/Toast";
 
 interface Props {
   title: string;
@@ -81,6 +80,15 @@ const ogImage = new URL(OG_IMAGE, Astro.site);
       )
     }
     <slot />
-    <Toaster client:load />
+    <div
+      id="toaster"
+      class="fixed inset-x-4 bottom-4 z-[1100] flex flex-col gap-2 pointer-events-none lg:inset-x-auto lg:left-5 lg:max-w-sm"
+    >
+    </div>
+    <script>
+      import { initToaster } from "@/lib/toast";
+
+      initToaster(document.getElementById("toaster") as HTMLElement);
+    </script>
   </body>
 </html>

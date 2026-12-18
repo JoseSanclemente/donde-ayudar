@@ -24,7 +24,7 @@ const { prefix, label, hint } = Astro.props;
 <div>
   <span class="block text-sm font-medium text-slate-700">
     {label}
-    {hint && <span class="font-normal text-slate-400">(opcional)</span>}
+    {hint && <span class="font-normal text-slate-500">(opcional)</span>}
   </span>
   {hint && <p class="mt-0.5 text-xs text-slate-500">{hint}</p>}
   <div id={`${prefix}-preset-chips`} class="mt-2 space-y-2">

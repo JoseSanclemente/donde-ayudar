@@ -4,7 +4,7 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
 ---
 
 <Base title={PRIVACY_TITLE} description={PRIVACY_DESCRIPTION} scroll>
-  <div class="mx-auto max-w-2xl px-4 pb-16">
+  <main class="mx-auto max-w-2xl px-4 pb-16">
     <header id="site-header" class="border-b border-slate-200/60 py-4">
       <a
         href="/"
@@ -178,11 +178,15 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
       <section class="space-y-2">
         <h2 class="text-base font-semibold text-slate-900">Cómo borrar algo</h2>
         <p>
-          Desde el mismo navegador con el que publicaste, cada cosa tuya tiene
-          su botón de retirar. Si perdiste esa sesión, o si aparece un dato tuyo
-          que no publicaste tú, escribe al mismo WhatsApp al que se mandan las
-          fotos de mascotas y lo bajamos. No pedimos que demuestres nada: si un
-          teléfono o una foto no deberían estar, se van.
+          El sitio ya es un archivo de solo lectura: no hay botones para retirar
+          ni WhatsApp que reciba pedidos. Si quieres que bajemos algo, escribe a
+          <a
+            href="mailto:jsanclemente20@gmail.com"
+            class="font-medium text-slate-900 underline transition hover:text-red-600"
+            >jsanclemente20@gmail.com</a
+          > y cuéntanos qué es (el reporte, la foto o el dato) y dónde aparece (en
+          el mapa, en qué lista o en la página de mascotas). No pedimos que demuestres
+          nada: si un teléfono o una foto no deberían estar, se van.
         </p>
       </section>
 
@@ -198,5 +202,5 @@ import { PRIVACY_NAME, PRIVACY_TITLE, PRIVACY_DESCRIPTION } from "@/consts";
         </p>
       </section>
     </div>
-  </div>
+  </main>
 </Base>

@@ -29,8 +29,8 @@ import {
   type ReportStatus,
 } from "../status";
 import { ARCHIVE } from "@/consts";
-import { buildResourceChip } from "@/components/ui/ResourceChip";
-import { buildContactCta } from "@/components/ui/ContactCta";
+import { buildResourceChip } from "@/scripts/ui/resource-chip";
+import { buildContactCta } from "@/scripts/ui/contact-cta";
 import { $, scheduleRender } from "../ui/dom";
 import { buildCaret, SELECT_CHIP } from "../ui/select";
 import { confirmClose } from "../ui/status-select";
@@ -195,7 +195,7 @@ export function initReportList(): void {
     const del = document.createElement("button");
     del.type = "button";
     del.className =
-      "text-xs font-medium text-slate-400 transition hover:text-red-600";
+      "text-xs font-medium text-slate-500 transition hover:text-red-600";
     del.textContent = "Eliminar";
     del.addEventListener("click", () => deleteReport(id));
     return del;
@@ -209,11 +209,9 @@ export function initReportList(): void {
 
     const resolved = group.resources.length > 0 && group.pending === 0;
 
-    const dim = group.status === "cerrado" ? " opacity-60" : "";
-
     item.className = resolved
-      ? `rounded-xl flex flex-col gap-3 border border-emerald-200 bg-emerald-50/40 px-3 py-4${dim}`
-      : `rounded-xl flex flex-col gap-3 border px-3 py-4 ${statusInfo(group.status).card}${dim}`;
+      ? `rounded-xl flex flex-col gap-3 border border-emerald-200 bg-emerald-50/40 px-3 py-4`
+      : `rounded-xl flex flex-col gap-3 border px-3 py-4 ${statusInfo(group.status).card}`;
 
     const head = document.createElement("div");
     head.className = "flex items-start justify-between gap-2";
@@ -265,7 +263,7 @@ export function initReportList(): void {
     const time = document.createElement("span");
     time.className = stale
       ? "text-xs font-medium text-amber-700"
-      : "text-xs text-slate-400";
+      : "text-xs text-slate-500";
     paintTime(time, freshAt, "Actualizado ");
     if (stale)
       time.title = "Nadie lo confirma hace horas: verifica antes de ir.";

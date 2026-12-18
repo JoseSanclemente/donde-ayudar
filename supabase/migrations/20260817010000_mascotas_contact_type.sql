@@ -1,4 +1,4 @@
--- Delta over `20260817-mascotas-instagram-perfil.sql`. `supabase/schema.sql`
+-- Delta over `20260817000000_mascotas_instagram_perfil.sql`. `supabase/schema.sql`
 -- stays the full snapshot a new project runs in one paste; this is the only
 -- thing to run on the project already up. It can be run twice: every statement
 -- is guarded.

@@ -3,7 +3,6 @@ import { defineConfig } from "astro/config";
 
 import tailwindcss from "@tailwindcss/vite";
 
-import react from "@astrojs/react";
 import { headers } from "./scripts/headers.mjs";
 
 try {
@@ -16,7 +15,7 @@ const { PUBLIC_SUPABASE_URL } = process.env;
 export default defineConfig({
   site: "https://dondeayudar.com.co",
 
-  integrations: [headers(PUBLIC_SUPABASE_URL), react()],
+  integrations: [headers(PUBLIC_SUPABASE_URL)],
 
   vite: {
     plugins: [tailwindcss()],
