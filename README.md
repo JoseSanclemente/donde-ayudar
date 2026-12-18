@@ -3,9 +3,10 @@
 Mapa colaborativo de los edificios afectados por el sismo en Cali, los recursos que
 necesitan, y los puntos donde donar.
 
-Es un sitio estático de una sola ruta: un mapa de Cali (Leaflet) con dos capas de datos
-que nunca se mezclan — los **reportes** que levanta cualquier visitante y los **puntos de
-donación** curados por el equipo.
+Es un sitio estático con tres páginas: `/` (el mapa de Cali con Leaflet), `/mascotas`
+(mascotas encontradas) y `/privacidad`. Lee de Supabase las tablas `reports`, `updates`,
+`offers`, `volunteers`, `centers`, `pets` y `stats`. En el mapa los **reportes** y los
+**puntos de donación** son capas de datos que nunca se mezclan.
 
 ## Modo archivo
 
@@ -24,6 +25,9 @@ policies de `insert` y `delete` (tablas y fotos de mascotas) y revoca los RPC co
 Las policies de `select` y los datos no se tocan. El bot de WhatsApp
 (`supabase/functions/whatsapp-pets`) solo responde que el servicio cerró.
 
+En un proyecto nuevo, correr `supabase/schema.sql` deja la base **abierta** (policies de
+escritura incluidas): para el modo archivo hay que correr después la migración de cierre.
+
 Para reabrir: poner `ARCHIVE = false`, volver a correr los bloques de policies y `grant`
 correspondientes de `supabase/schema.sql`, y quitar el aviso de cierre del bot.
 
@@ -37,17 +41,19 @@ recurso como cubierto es comunal y pasa por el RPC `set_resource_covered`, que n
 ninguna otra columna. El sitio sigue siendo estático: el navegador habla directo con
 Supabase usando la anon key.
 
-**Puntos de donación.** Curados. Viven en la tabla `centros` de Supabase, que es la única
-de solo lectura: tiene una policy de `select` y ninguna de `insert`, `update` ni `delete`,
-así que RLS se las niega a todo el mundo. Hay tres clases, separadas por el discriminador
-`tipo`: `acopio` (centros de acopio) y `albergue` (albergues) llevan `recibe` y se pueden
-pausar con `recibiendo: false`; `sangre` (bancos de sangre) no lleva ninguno de los dos.
+**Puntos de donación.** Viven en la tabla `centers` de Supabase. Hay cinco tipos,
+separados por la columna `type`: `acopio`, `albergue`, `sangre`, `healthcare` y
+`municipio` (un pueblo entero que pide ayuda, que vence a los 30 días). `donations` lista
+los insumos y `accepting_donations: false` marca un punto que no está recibiendo. Los
+puntos `curado` los escribe un mantenedor con SQL; en el modo vivo, la policy de `insert`
+dejaba además a cualquiera registrar uno `comunidad` de tipo `acopio`, y el RPC
+`confirm_center` renovaba su vigencia — ambos cerrados por la migración de archivo.
 
-Un visitante no tiene forma de escribir uno: se editan en el dashboard de Supabase
-(**Table Editor → centros**), que corre como `service_role` y se salta RLS. Tener acceso
-al dashboard —o al repositorio— es el único "permiso de administrador" del proyecto. Para
-agregar o corregir un punto, lee primero [`supabase/README.md`](supabase/README.md). El
-cambio sale al aire de inmediato, sin deploy.
+Un visitante no tiene forma de escribir un punto curado: se editan en el dashboard de
+Supabase (**Table Editor → centers**), que corre como `service_role` y se salta RLS. Tener
+acceso al dashboard —o al repositorio— es el único "permiso de administrador" del
+proyecto. Para agregar o corregir un punto, lee primero
+[`supabase/README.md`](supabase/README.md). El cambio sale al aire de inmediato, sin deploy.
 
 ## Stack
 
@@ -63,18 +69,21 @@ cp .env.example .env   # y llenar con las llaves del proyecto de Supabase
 pnpm dev
 ```
 
-Las dos variables (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`) salen de
-Project Settings → API. El prefijo `PUBLIC_` es lo que hace que Astro las inyecte en el
+Las variables `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_ANON_KEY` salen de
+Project Settings → API; `PUBLIC_CARTO_KEY` es la llave de teselas de CARTO
+(carto.com/basemaps/apikey). El prefijo `PUBLIC_` es lo que hace que Astro las inyecte en el
 bundle del navegador, que es donde se usan; ambas son públicas por diseño y lo que
 protege los datos es RLS, no el secreto de la llave. La `service_role` no va acá nunca.
 
-Sin las variables el sitio igual levanta, pero queda vacío: el mapa de Cali se dibuja y
-todo lo demás —reportes y puntos de donación— muestra un error en vez de cargar
-(`src/scripts/supabase.ts`).
+Sin las variables el sitio igual levanta, pero queda vacío: reportes y puntos de donación
+muestran un error en vez de cargar (`src/scripts/supabase.ts`). Las teselas del mapa se
+piden con `?key=${PUBLIC_CARTO_KEY}` (`src/scripts/map.ts`), así que sin esa llave el mapa
+base no está garantizado.
 
 Para montar el backend desde cero: correr `supabase/schema.sql` tal cual en el SQL Editor
 del proyecto y habilitar Authentication → Sign In / Providers → **Anonymous sign-ins**
-(sin eso nadie puede insertar).
+(sin eso nadie puede insertar). Eso deja el proyecto abierto a escritura: para el modo
+archivo, correr después `supabase/migrations/20261218-archive-lockdown.sql`.
 
 ## 🧞 Comandos
 
@@ -86,6 +95,7 @@ Todos se corren desde la raíz del proyecto:
 | `pnpm dev`     | Servidor local en `localhost:4321`                             |
 | `pnpm build`   | Construye a `./dist/`                                          |
 | `pnpm preview` | Previsualiza el build antes de desplegar                       |
+| `pnpm check`   | Typecheck (`astro check`); obligatorio antes de commitear      |
 | `pnpm astro …` | CLI de Astro (`astro add`, `astro check`, `astro -- --help`)   |
 
 ## 📍 Geocodificación de direcciones
@@ -110,6 +120,10 @@ primeros funcionan sin red.
 | `pnpm geo:build` | Regenera `public/geo/` desde OpenStreetMap (~2 min, necesita red)   |
 | `pnpm geo:eval`  | Mide la precisión del geocodificador y falla si baja del listón     |
 | `pnpm og`        | Regenera `public/og.png` y los iconos del manifest                  |
+| `pnpm zones:build` | Regenera las zonas afectadas (`scripts/build-affected-zones.mjs`)  |
+| `pnpm wa:avatar` | Genera el avatar del bot de WhatsApp                                |
+| `pnpm pets:seed` | Publica una tanda de mascotas desde `scripts/pets-seed.json` (ver `supabase/README.md`) |
+| `pnpm pets:royi` | Baja las mascotas de Royi; hoy no funciona: `API_KEY` está vacío en `scripts/fetch-royi-pets.mjs` |
 
 `geo:build` consulta la API de Overpass y **no** corre como parte de `pnpm build`: los
 índices de `public/geo/` están versionados en el repositorio, así que el sitio funciona
@@ -129,9 +143,15 @@ las URLs de Open Graph) y `public/robots.txt` + `public/sitemap.xml`.
 
 `netlify.toml` deja listo el despliegue en Netlify: `pnpm build` → `dist`, Node 22.12 y
 las cabeceras de seguridad (CSP que solo permite Supabase, las teselas de CARTO y
-Nominatim). Las dos variables `PUBLIC_*` hay que configurarlas en Site settings →
+Nominatim). Las tres variables `PUBLIC_*` (`PUBLIC_SUPABASE_URL`,
+`PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_CARTO_KEY`) hay que configurarlas en Site settings →
 Environment variables: tienen que existir en build time porque Astro las inyecta en el
 bundle.
+
+La Edge Function `whatsapp-pets` no sale por Netlify: `.github/workflows/edge-functions.yml`
+la despliega a Supabase en cada push a `main` que toque `supabase/functions/` o
+`supabase/config.toml`, y necesita los secretos de GitHub `SUPABASE_ACCESS_TOKEN` y
+`SUPABASE_PROJECT_ID`.
 
 Si el proyecto de Supabase cambia, actualizar también el dominio en la `connect-src` de
 la CSP.

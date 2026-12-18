@@ -1,7 +1,7 @@
 # Sitio estático: no hay adapter ni funciones. El navegador habla directo con
-# Supabase. PUBLIC_SUPABASE_URL y PUBLIC_SUPABASE_ANON_KEY se configuran en
-# Site settings -> Environment variables; tienen que existir en build time
-# porque Astro las inyecta en el bundle.
+# Supabase. PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY y PUBLIC_CARTO_KEY se
+# configuran en Site settings -> Environment variables; tienen que existir en
+# build time porque Astro las inyecta en el bundle.
 #
 # Las cabeceras no están acá: la CSP tiene que nombrar el host de Supabase, y
 # escrito en este archivo era el mismo dato en dos sitios. Lo genera

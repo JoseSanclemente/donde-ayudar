@@ -66,8 +66,10 @@ without a CSP.
 
 ### 3. Found Pets (`pets`)
 
-- **Writers**: The browser never writes. Written by maintainers (SQL or
-  `scripts/seed-pets.mjs`) or the `whatsapp-pets` Supabase Edge Function.
+- **Writers**: In live mode the browser uploads the photo and inserts the row
+  (`src/scripts/data/pets.ts`, under the insert policy); in archive mode it does not.
+  Also written by maintainers (SQL or `scripts/seed-pets.mjs`) and the `whatsapp-pets`
+  Supabase Edge Function.
 - **Constraints**: `photo_path` is mandatory; `contact_phone` or
   `contact_username` is required via a `CHECK` constraint.
 - **Storage**: Rows only store the object key. The client fetches two
@@ -78,7 +80,9 @@ without a CSP.
 
 ### 4. Donation Points (`centers`)
 
-- **Types**: `acopio`, `albergue`, `sangre`, `healthcare`.
+- **Types**: `acopio`, `albergue`, `sangre`, `healthcare`, `municipio`. A
+  `municipio` (a whole town asking for help, maintainer SQL only) expires client-side
+  after `MUNICIPIO_DAYS` (30) days and is then hidden.
 - **Origins & Insert Logic**:
   - `curado` points are added by maintainers (SQL).
   - `comunidad` points are added via the public form.

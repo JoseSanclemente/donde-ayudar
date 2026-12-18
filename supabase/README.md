@@ -1,11 +1,20 @@
 # Base de datos
 
-Dos archivos, una sola verdad:
+**Estado actual: modo archivo.** El sitio es de solo lectura. La migración
+`migrations/20261218-archive-lockdown.sql` borró las policies de `insert` y `delete`
+(tablas y fotos de mascotas) y revocó los RPC comunales y `pet_contact`; el bot de
+WhatsApp solo responde que el servicio cerró. Lo que sigue en este archivo describe el
+diseño vivo (no archivo), salvo donde se diga lo contrario.
 
-- **`schema.sql`** — la foto completa. Se corre tal cual, de un solo pegado, en
-  el SQL Editor de un proyecto **nuevo**.
-- **`migrations/`** — el delta. Es lo que se corre en el proyecto que **ya está
-  arriba**. Cada archivo es idempotente: correrlo dos veces no rompe nada.
+Dos archivos:
+
+- **`schema.sql`** — la fuente de verdad, la foto completa. Se corre tal cual, de un
+  solo pegado, en el SQL Editor de un proyecto **nuevo**. Deja la base **abierta**: para
+  el modo archivo hay que correr después `20261218-archive-lockdown.sql`.
+- **`migrations/`** — deltas puntuales para el proyecto que **ya está arriba**. Los
+  nombres son instantáneas parciales, no un historial completo, y no todos son
+  idempotentes: el de cierre usa `drop policy` sin `if exists`, así que falla si una
+  policy ya no está (por ejemplo, al correrlo dos veces).
 
 Cuando cambies el esquema, actualiza los dos: el delta para producción y la foto
 para que un proyecto nuevo siga arrancando de una sola corrida.
@@ -20,7 +29,7 @@ Fuera de estos archivos hay dos pasos manuales en el dashboard:
 
 ## Qué puede escribir un visitante
 
-Seis tablas abiertas a escritura anónima — `reports`, `updates`, `offers`,
+En modo vivo, seis tablas abiertas a escritura anónima — `reports`, `updates`, `offers`,
 `volunteers`, `pets` y, solo en parte, `centers` — con la misma forma: cualquiera lee
 todo, cualquiera inserta lo suyo, y solo el autor borra lo suyo (`auth.uid() =
 user_id`).
@@ -51,7 +60,8 @@ update public.volunteers set kind = 'funeraria'    where id = '…';
 ```
 
 **Ninguna tiene policy de UPDATE.** Lo que sí es comunitario pasa por funciones
-`security definer` que tocan una sola columna cada una:
+`security definer` que tocan una sola columna cada una (en modo archivo, la migración
+de cierre revocó el `execute` de todas):
 
 | Función | Qué toca | Por qué es comunitaria |
 | --- | --- | --- |
@@ -292,11 +302,14 @@ nadie las puede borrar desde el navegador —ni la fila ni el objeto, que queda 
 
 **El despliegue** va con `verify_jwt = false` —Meta no manda `Authorization`—, y
 `supabase/config.toml` lo deja escrito para que un deploy desde el CLI no lo
-vuelva a prender. La callback url es
+vuelva a prender. Cada push a `main` que toque `supabase/functions/` o
+`supabase/config.toml` la despliega con `.github/workflows/edge-functions.yml`, que
+necesita los secretos de GitHub `SUPABASE_ACCESS_TOKEN` y `SUPABASE_PROJECT_ID`. La callback url es
 `https://<project-ref>.supabase.co/functions/v1/whatsapp-pets`.
 
 **Cerrar la entrada** es quitar la callback url en Meta, o borrar la función. Lo
-ya publicado no se toca.
+ya publicado no se toca. En modo archivo la función sigue desplegada pero solo
+responde que el servicio cerró y no escribe nada.
 
 ## Las mascotas de una tanda
 
@@ -324,7 +337,8 @@ quedan igual de intocables desde el navegador —el objeto no tiene `owner`—, 
 que bajarlas es el SQL de «Bajar una foto publicada», más abajo.
 
 **Las credenciales** van en `.env`, que no se commitea, y no en `.env.example`,
-que solo lleva las dos públicas: `SUPABASE_SERVICE_ROLE_KEY` (Dashboard →
+que solo lleva las tres públicas (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` y
+`PUBLIC_CARTO_KEY`): `SUPABASE_SERVICE_ROLE_KEY` (Dashboard →
 Project Settings → API) y `PETS_BOT_USER_ID`. Con `service_role` el script se
 salta RLS y también el trigger `pets_throttle`, que si no dejaría pasar cuatro
 filas por minuto.
