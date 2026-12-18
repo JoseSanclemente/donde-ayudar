@@ -7,6 +7,7 @@ import { getUserId } from "./session";
 import { latestUpdateFor, onUpdates } from "./updates";
 import { isRetired, isStatus, type ReportStatus } from "../status";
 import { newestIso } from "../ui/time";
+import { fetchAll } from "@/scripts/data/fetch-all";
 
 export type Report = {
   id: string;
@@ -68,6 +69,10 @@ function text(value: unknown): string | null {
 export type StoreState = "loading" | "ready" | "error";
 
 const TABLE = "reports";
+
+const COLUMNS: string = ARCHIVE
+  ? "id, user_id, name, place_name, lat, lng, resources, covered, status, status_at, note, created_at"
+  : "*";
 
 let cache: Report[] = [];
 let state: StoreState = "loading";
@@ -362,14 +367,15 @@ export function onState(
 
 export async function loadReports(): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .order("created_at", { ascending: false })
-
-    .limit(500);
-  if (error) throw error;
-  cache = (data ?? []).filter(isRow).map(fromRow);
+  const data = await fetchAll<unknown>((from, to) =>
+    supabase!
+      .from(TABLE)
+      .select(COLUMNS)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  cache = (data).filter(isRow).map(fromRow);
   emit();
 }
 

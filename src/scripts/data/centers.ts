@@ -57,6 +57,10 @@ export type NewCollectionCenter = {
 
 const TABLE = "centers";
 
+const COLUMNS: string = ARCHIVE
+  ? "id, type, origin, user_id, name, address, lat, lng, hours, notes, donations, accepting_donations, is_active, updated_at, created_at"
+  : "*";
+
 const TYPES: CenterType[] = [
   "acopio",
   "albergue",
@@ -157,9 +161,9 @@ export const onCenters = changes.on;
 
 export async function loadCenters(): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase.from(TABLE).select("*");
+  const { data, error } = await supabase.from(TABLE).select(COLUMNS);
   if (error) throw error;
-  cache = sorted((data ?? []).filter(isRow).map(fromRow));
+  cache = sorted(((data ?? []) as unknown[]).filter(isRow).map(fromRow));
   emit();
 }
 

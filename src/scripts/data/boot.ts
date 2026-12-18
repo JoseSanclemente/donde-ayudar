@@ -25,18 +25,18 @@ export async function initData(): Promise<void> {
   try {
     if (!ARCHIVE) await restoreSession();
 
-    const loaded = Promise.all([
-      loadReports(),
+    const reports = loadReports();
+    const others = Promise.allSettled([
       loadUpdates(),
-      loadOffers(),
       loadCenters(),
-      loadVolunteers(),
-      loadPets(),
       loadStats(),
+      ...(ARCHIVE ? [] : [loadOffers(), loadVolunteers(), loadPets()]),
     ]);
 
     const session = ARCHIVE ? null : ensureSession();
-    await Promise.all([loaded, session]);
+    const [, settled] = await Promise.all([reports, others, session]);
+    for (const result of settled)
+      if (result.status === "rejected") console.error(result.reason);
     markSynced();
 
     if (!ARCHIVE) {

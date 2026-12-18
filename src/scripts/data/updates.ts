@@ -3,6 +3,7 @@ import { createEmitter } from "./emitter";
 import { errorMessage, reportError } from "./errors";
 import { bindTable, type RealtimePayload } from "./live";
 import { getUserId } from "./session";
+import { fetchAll } from "@/scripts/data/fetch-all";
 
 /**
  * Novedades: la bitácora de la ciudad. Una línea corta, con hora, en orden.
@@ -177,14 +178,15 @@ export function removeUpdate(id: string): void {
 
 export async function loadUpdates(): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .order("created_at", { ascending: false })
-
-    .limit(200);
-  if (error) throw error;
-  cache = (data ?? []).filter(isRow).map(fromRow);
+  const data = await fetchAll<unknown>((from, to) =>
+    supabase!
+      .from(TABLE)
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  cache = data.filter(isRow).map(fromRow);
   reindex();
   emit();
 }

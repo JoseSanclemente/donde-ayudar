@@ -1,8 +1,10 @@
+import { ARCHIVE } from "@/consts";
 import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
 import { createEmitter } from "./emitter";
 import { errorMessage, reportError } from "./errors";
 import { bindTable, type RealtimePayload } from "./live";
 import { getUserId } from "./session";
+import { fetchAll } from "@/scripts/data/fetch-all";
 
 /**
  * Ofertas: lo que alguien tiene a mano y todavía no sabe adónde llevar — una
@@ -37,8 +39,8 @@ type Row = {
   title: string;
   detail: string | null;
   category: string | null;
-  contact_name: string;
-  contact_phone: string;
+  contact_name?: string;
+  contact_phone?: string;
   report_id: string | null;
   assigned_at: string | null;
   finished_at: string | null;
@@ -46,6 +48,10 @@ type Row = {
 };
 
 const TABLE = "offers";
+
+const COLUMNS: string = ARCHIVE
+  ? "id, user_id, title, detail, category, report_id, assigned_at, finished_at, created_at"
+  : "*";
 
 let cache: Offer[] = [];
 const changes = createEmitter<Offer[]>();
@@ -65,8 +71,6 @@ function isRow(value: unknown): value is Row {
     typeof r.id === "string" &&
     typeof r.user_id === "string" &&
     typeof r.title === "string" &&
-    typeof r.contact_name === "string" &&
-    typeof r.contact_phone === "string" &&
     typeof r.created_at === "string"
   );
 }
@@ -77,8 +81,8 @@ function fromRow(row: Row): Offer {
     title: row.title,
     detail: text(row.detail),
     category: text(row.category),
-    contactName: row.contact_name,
-    contactPhone: row.contact_phone,
+    contactName: ARCHIVE ? "" : (row.contact_name ?? ""),
+    contactPhone: ARCHIVE ? "" : (row.contact_phone ?? ""),
     reportId: text(row.report_id),
     assignedAt: text(row.assigned_at),
     finishedAt: text(row.finished_at),
@@ -278,13 +282,15 @@ export function setOfferFinished(id: string, finished: boolean): void {
 
 export async function loadOffers(): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) throw error;
-  cache = sorted((data ?? []).filter(isRow).map(fromRow));
+  const data = await fetchAll<unknown>((from, to) =>
+    supabase!
+      .from(TABLE)
+      .select(COLUMNS)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  cache = sorted((data).filter(isRow).map(fromRow));
   emit();
 }
 

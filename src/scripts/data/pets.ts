@@ -4,6 +4,7 @@ import { createEmitter } from "./emitter";
 import { errorMessage, reportError } from "./errors";
 import { bindTable, type RealtimePayload } from "./live";
 import { getUserId } from "./session";
+import { fetchAll } from "@/scripts/data/fetch-all";
 
 /**
  * A pet found in the street: the photo whoever found it already took, a phone,
@@ -369,13 +370,15 @@ export function removePet(id: string): void {
 
 export async function loadPets(): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select(COLUMNS)
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) throw error;
-  cache = sorted((data ?? []).filter(isRow).map(fromRow));
+  const data = await fetchAll<unknown>((from, to) =>
+    supabase!
+      .from(TABLE)
+      .select(COLUMNS)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  cache = sorted(data.filter(isRow).map(fromRow));
   emit();
 }
 

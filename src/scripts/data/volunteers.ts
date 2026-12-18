@@ -1,9 +1,11 @@
+import { ARCHIVE } from "@/consts";
 import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
 import type { VolunteerKind } from "../volunteers";
 import { createEmitter } from "./emitter";
 import { errorMessage, reportError } from "./errors";
 import { bindTable, type RealtimePayload } from "./live";
 import { getUserId } from "./session";
+import { fetchAll } from "@/scripts/data/fetch-all";
 
 /**
  * Whoever offers their own time to the community: a name, how to write to them
@@ -45,6 +47,10 @@ type Row = {
 
 const TABLE = "volunteers";
 
+const COLUMNS: string = ARCHIVE
+  ? "id, kind, user_id, name, notes, created_at"
+  : "*";
+
 let cache: Volunteer[] = [];
 const changes = createEmitter<Volunteer[]>();
 
@@ -73,8 +79,8 @@ function fromRow(row: Row): Volunteer {
     id: row.id,
     kind: row.kind as VolunteerKind,
     name: row.name,
-    contactPhone: text(row.contact_phone),
-    contactInstagram: text(row.contact_instagram),
+    contactPhone: ARCHIVE ? null : text(row.contact_phone),
+    contactInstagram: ARCHIVE ? null : text(row.contact_instagram),
     notes: text(row.notes),
     createdAt: row.created_at,
     userId: row.user_id,
@@ -183,13 +189,15 @@ export function onVolunteers(
 
 export async function loadVolunteers(): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(400);
-  if (error) throw error;
-  cache = sorted((data ?? []).filter(isRow).map(fromRow));
+  const data = await fetchAll<unknown>((from, to) =>
+    supabase!
+      .from(TABLE)
+      .select(COLUMNS)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  cache = sorted((data).filter(isRow).map(fromRow));
   emit();
 }
 
