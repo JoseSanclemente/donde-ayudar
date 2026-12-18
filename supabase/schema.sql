@@ -725,93 +725,6 @@ create policy "authors delete their own pet photo"
   on storage.objects for delete to authenticated
   using (bucket_id = 'pets' and owner = (select auth.uid()));
 
-/* ---- The waiting room of the WhatsApp intake ---- */
-
--- `pets` has a second writer: the `whatsapp-pets` Edge Function, which publishes
--- what people send to the WhatsApp number. A photo arrives before anyone has
--- said what animal it is — or whether it is a male or a female, and a WhatsApp
--- message carries three buttons at most — so the function asks twice and waits;
--- this is what it keeps in the meantime.
---
--- Not the photo — the Graph media id. The bytes are downloaded only after the
--- last tap, so a photo nobody finishes classifying never reaches the bucket and
--- there are no orphan objects to sweep. The rows the function sweeps itself,
--- cheaply, on any invocation: nothing classified in a day is going to be.
-create table public.pet_intakes (
-  id            uuid primary key default gen_random_uuid(),
-  -- The dedupe. Meta resends a webhook it believes failed, and the second copy
-  -- of the same message must not open a second conversation.
-  wa_message_id text not null unique,
-  -- Who sent it. Normally the digits Meta uses — no `+`, no spaces — and it
-  -- becomes `contact_phone` on the published row. When the sender hides their
-  -- phone behind a WhatsApp username there are no digits to have, and what comes
-  -- instead is the business-scoped user id (`CO.1351106690554399`), which is what
-  -- the function addresses its replies to. The column holds either; it is not
-  -- read as a phone anywhere.
-  wa_from       text not null,
-  -- The handle of a sender with no phone, kept from the message that brought the
-  -- photo: it becomes `contact_username` on the published row. Null for everyone
-  -- else, which is almost everyone.
-  wa_username   text,
-  media_id      text not null,
-  mime_type     text not null,
-  -- What the first tap said. Null until then.
-  kind          text,
-  -- Which message that `kind` came from. A Meta resend of the same tap must not
-  -- send the sex buttons twice; a genuine second tap must, because it is a
-  -- correction, and the id is what tells them apart.
-  wa_kind_message_id text,
-  -- What the second tap said, kept for the same reason `kind` is: for a sender
-  -- who has not answered the consent question yet there is one more wait after
-  -- this one, and the answer has to survive it. `unknown` is «no sé», which
-  -- becomes NULL on the published row and is not the same as «not answered».
-  sex           text check (sex is null or sex in ('male', 'female', 'unknown')),
-  wa_sex_message_id text,
-  created_at    timestamptz not null default now()
-);
-
-create index pet_intakes_created_at_idx on public.pet_intakes (created_at desc);
-
--- RLS on and **not a single policy**: that is what makes the table invisible.
--- `anon` and `authenticated` get nothing, and only `service_role`, which skips
--- RLS, can see a phone number that has not agreed to being published yet. It is
--- not in `supabase_realtime` either: nothing subscribes to it.
-alter table public.pet_intakes enable row level security;
-
-/* ---- Who already answered the consent question ---- */
-
--- Publishing the photo publishes the way back to whoever sent it: their number,
--- or their username when the number is hidden behind one. That used to be
--- announced in the first message and taken as accepted by the last tap.
--- Announcing is not asking, so there is a fourth question with two buttons, and
--- no photo is published without a yes.
---
--- It is asked once. Whoever already said yes sends their second photo and
--- publishes it in three taps, the way it always worked — and this is the memory
--- that makes that possible, because `pet_intakes` cannot be: that one is deleted
--- on publish.
---
--- The key is the address the function already works with: the digits, or the
--- business-scoped user id of somebody writing from a username. Same value as
--- `pet_intakes.wa_from`, and read as a phone nowhere.
---
--- Kept in the clear rather than hashed on purpose: this is the record of a
--- consent, and a record nobody can read proves nothing. It lives behind the same
--- defences as `pet_intakes` — RLS on and not a single policy, so only
--- `service_role` sees it — and outside `supabase_realtime`.
---
--- Nothing sweeps it. An «already asked» with an expiry date is asking again the
--- person who already answered.
-create table public.pet_senders (
-  wa_from     text primary key,
-  consented   boolean not null,
-  -- When they said it. This is what gets shown if a published photo ever has to
-  -- be answered for.
-  decided_at  timestamptz not null default now()
-);
-
-alter table public.pet_senders enable row level security;
-
 /* ================================================================== */
 /* Emergency figures                                                   */
 /* ================================================================== */
@@ -878,10 +791,9 @@ declare
   limite    integer := coalesce(tg_argv[0]::integer, 10);
   recientes integer;
 begin
-  -- The WhatsApp Edge Function is not a browser: it has `service_role` and could
-  -- skip RLS entirely, so limiting it here would be theater. All it would do is
-  -- break it, since all its rows share one author and the fifth pet of the minute
-  -- would be rejected. Read from the claims, not `current_user`: this is
+  -- service_role (maintainer scripts) is not a browser and could skip RLS
+  -- entirely, so limiting it here would be theater. Read from the claims, not
+  -- `current_user`: this is
   -- `security definer`, so `current_user` is its owner and says nothing about
   -- the caller.
   if coalesce(

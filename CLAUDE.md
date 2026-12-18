@@ -40,8 +40,8 @@ guard: `20261218120000_archive_hide_contacts.sql` replaces table-level `select` 
 `reports`, `offers`, `volunteers` and `centers` with column grants that omit every
 `contact_*`; `20261218140000_archive_low.sql` also omits `pets.user_id` and
 `reports.status_by` and drops all archive tables from `supabase_realtime`;
-`20261218130000_archive_purge_intakes.sql` deletes pending `pet_intakes`. The
-`whatsapp-pets` function replies that the service is closed and writes nothing.
+`20261218130000_archive_purge_intakes.sql` and `20261218150000_drop_whatsapp_bot.sql` remove
+the WhatsApp bot's tables (the bot itself was removed on 2026-12-18).
 
 The sections below describe the live (non-archive) design. To reverse: set
 `ARCHIVE = false`, re-run the matching policy and grant blocks of `supabase/schema.sql`,
@@ -82,15 +82,12 @@ without a CSP.
 
 - **Writers**: In live mode the browser uploads the photo and inserts the row
   (`src/scripts/data/pets.ts`, under the insert policy); in archive mode it does not.
-  Also written by maintainers (SQL or `scripts/seed-pets.mjs`) and the `whatsapp-pets`
-  Supabase Edge Function.
+  Also written by maintainers (SQL or `scripts/seed-pets.mjs`). Older rows were published by the WhatsApp bot
+  (removed 2026-12-18).
 - **Constraints**: `photo_path` is mandatory; `contact_phone` or
   `contact_username` is required via a `CHECK` constraint.
 - **Storage**: Rows only store the object key. The client fetches two
   transformed URLs: a 400x400 cover and an 800x800 contain.
-- **Bot Workflow**: The Edge function handles a 3/4-step intake
-  (`media ingestion` -> `kind` -> `sex` -> `consent`) managed via
-  `pet_intakes` and `pet_senders`.
 
 ### 4. Donation Points (`centers`)
 

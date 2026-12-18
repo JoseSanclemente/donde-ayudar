@@ -2,13 +2,12 @@
 
 **Estado actual: modo archivo.** El sitio es de solo lectura. La migración
 `migrations/20261218110000_archive_lockdown.sql` borró las policies de `insert` y `delete`
-(tablas y fotos de mascotas) y revocó los RPC comunales y `pet_contact`; el bot de
-WhatsApp solo responde que el servicio cerró. `20261218120000_archive_hide_contacts.sql`
+(tablas y fotos de mascotas) y revocó los RPC comunales y `pet_contact`. `20261218120000_archive_hide_contacts.sql`
 cambió el `select` de tabla de `reports`, `offers`, `volunteers` y `centers` por un `grant`
 por columnas sin `contact_*`; `20261218140000_archive_low.sql` hizo lo mismo en `pets` y
 `reports` (sin `pets.user_id` ni `reports.status_by`) y sacó las seis tablas de
 `supabase_realtime`; `20261218130000_archive_purge_intakes.sql` borró los `pet_intakes`
-pendientes. Para reabrir, además de las policies y grants de `schema.sql`: `grant select on
+pendientes (luego la migración `20261218150000_drop_whatsapp_bot.sql` quitó el bot y sus tablas). Para reabrir, además de las policies y grants de `schema.sql`: `grant select on
 public.<tabla> to anon, authenticated` en `reports`, `offers`, `volunteers` y `centers`
 (`pets` solo recupera su `grant` por columnas de `schema.sql`) y `alter publication
 supabase_realtime add table public.<tabla>` en cada una. Lo que sigue en este archivo describe el
@@ -31,9 +30,6 @@ Fuera de estos archivos hay dos pasos manuales en el dashboard:
 
 1. **Authentication → Sign In / Providers → habilitar "Anonymous sign-ins"**. Sin
    eso nadie puede insertar, porque toda escritura pasa por una sesión anónima.
-2. **Authentication → Users → Add user**, un usuario para el bot de WhatsApp
-   (`whatsapp-bot@dondeayudar.com.co` sirve). Su uuid es el autor de todas las
-   mascotas que publica la Edge Function; ver «Las mascotas por WhatsApp».
 
 ## Qué puede escribir un visitante
 
@@ -85,8 +81,7 @@ Las que reciben listas topan en 50 ids por llamada, y todas levantan `errcode
 Además, un trigger `throttle_inserts` limita las inserciones por autor y por
 minuto: 6 reportes, 10 novedades, 4 ofertas, 4 inscripciones, 4 mascotas, 3
 puntos. **Quien llega con la `service_role` no cuenta**: no es un navegador —
-podría saltarse RLS entera— y frenarlo ahí sería teatro. Lo que sí haría es
-romper la Edge Function de WhatsApp, cuyas filas llevan todas el mismo autor.
+podría saltarse RLS entera— y frenarlo ahí sería teatro.
 
 ## Las mascotas encontradas
 
@@ -177,7 +172,7 @@ insert el que falla, el cliente borra el objeto antes de avisar.
 El host de Supabase entra en `img-src` de la CSP por esto — lo escribe
 `scripts/headers.mjs` a partir de `PUBLIC_SUPABASE_URL`, igual que `connect-src`.
 
-**La página nunca pide el original.** Una foto que llega por WhatsApp son
+**La página nunca pide el original.** Una foto de WhatsApp eran
 1200×1600 y un tercio de mega, y la tarjeta pinta un cuadrado del tamaño de un
 dedo: `src/scripts/data/pets.ts` arma dos URL del endpoint de transformación
 —400×400 `cover` para la cuadrícula (unos 20 KB, webp si el navegador lo acepta)
@@ -194,109 +189,15 @@ fija su hora igual: lo que se ganó es la hora, no el año.
 
 ## Las mascotas por WhatsApp
 
-`pets` tiene un segundo escritor: `supabase/functions/whatsapp-pets`, el único
-código de servidor del proyecto. Corre en Supabase y no en Netlify, así que el
-sitio sigue siendo estático y el navegador nunca lo llama.
-
-La conversación son tres pasos, porque una foto no dice qué animal es ni si es
-macho o hembra, y un mensaje de WhatsApp lleva tres botones como máximo:
-
-1. Llega la foto. Se guarda el **acuse** en `pet_intakes` —el id del mensaje, el
-   remitente y el **media id** de Graph— y salen tres botones: Perro / Gato /
-   Otro.
-2. Llega el toque de la clase. Se guarda en el acuse y salen tres botones más:
-   Macho / Hembra / No sé.
-3. Llega el toque del sexo. Se guarda en el acuse, y para quien ya contestó la
-   pregunta del paso 4 acá se descarga la foto, se sube al bucket, se publica la
-   fila y se borra el acuse.
-
-Y un cuarto paso la primera vez, y solo la primera:
-
-4. Publicar la foto publica también la forma de escribirle a quien la mandó — su
-   número, o su usuario cuando el número está detrás de uno. Antes eso se avisaba
-   en el paso 1 y se daba por aceptado con el toque del paso 3. Avisar no es
-   preguntar: a quien no le hemos preguntado le salen dos botones —«Sí, publicar»
-   / «No»— y es ese toque el que publica. La respuesta va a `pet_senders` y no se
-   vuelve a preguntar nunca: la segunda foto de quien dijo que sí sigue siendo de
-   tres toques.
-
-Un **no** no es publicar sin contacto: el CHECK de `pets` pide uno de los tres y
-una foto por la que nadie puede escribir no la reclama nadie. Es descartar la
-foto, y se le dice. Un no queda guardado igual, y si esa persona manda otra foto
-meses después se le vuelve a preguntar — lo contrario es que sus fotos se mueran
-en silencio para siempre.
-
-**`pet_senders`** es la memoria que `pet_intakes` no puede ser, porque esa se
-borra al publicar. La llave es la misma dirección que `wa_from`: los dígitos, o
-el user id de quien escribe desde un usuario. Se guarda en claro y no como hash a
-propósito — es la constancia de un consentimiento, y una constancia ilegible no
-prueba nada — con las mismas defensas que `pet_intakes`: RLS encendida, ni una
-policy, fuera de realtime. Nadie la barre: un «ya preguntamos» con vencimiento es
-volver a preguntarle a quien ya contestó.
-
-Ver o corregir una respuesta es SQL de mantenedor:
-
-```sql
-select * from public.pet_senders where wa_from = '573001112233';
--- Volver a preguntarle a alguien: borrar su fila.
-delete from public.pet_senders where wa_from = '573001112233';
-```
-
-Descargar en el último paso y no en el primero es para lo que existe la sala de
-espera: una foto que nadie termina de clasificar nunca llega al bucket, así que no
-hay objetos huérfanos que barrer — solo filas, y esas las barre la función sola
-cuando pasan 24 horas. Meta guarda el archivo 30 días; el toque llega en segundos.
-
-**«No sé» se guarda como NULL.** `pets.sex` tiene dos valores y nada más, y una
-fila publicada antes de que existiera la pregunta lo lleva igual en NULL: la
-tarjeta no pinta el chip y no hay forma de distinguir los dos casos.
-
-**Los reenvíos de Meta.** El paso 4 es idempotente solo, porque el acuse se borra
-al publicar y también al descartar. Los pasos 2 y 3 no borran nada, así que el
-acuse guarda `wa_kind_message_id` y `wa_sex_message_id`: si vuelve a llegar el
-mismo id de mensaje es un reenvío y no se responde; si llega otro, es alguien
-corrigiendo su respuesta antes de contestar la siguiente pregunta, y se le mandan
-otra vez los botones que siguen.
-
-`pet_intakes` tiene RLS **sin una sola policy**: eso es lo que la hace invisible.
-`anon` y `authenticated` no ven nada, y solo `service_role` —que se salta RLS—
-alcanza un teléfono que todavía no aceptó publicarse. Tampoco va en el canal de
-realtime.
-
-**El autor.** No hay `auth.uid()` en una función con `service_role`, y
-`pets.user_id` es obligatorio y apunta a `auth.users`. Por eso el usuario del bot
-del paso 2 de arriba: su uuid firma todas estas filas. Consecuencia buscada:
-nadie las puede borrar desde el navegador —ni la fila ni el objeto, que queda sin
-`owner`—, porque nadie las publicó desde un navegador. Bajarlas es el SQL de
-«Bajar una foto publicada», más abajo.
-
-**Los secretos** van en Dashboard → Edge Functions → Secrets. `SUPABASE_URL` y
-`SUPABASE_SERVICE_ROLE_KEY` los inyecta la plataforma sola.
-
-| Secreto | Qué es |
-| --- | --- |
-| `WHATSAPP_VERIFY_TOKEN` | La cadena que uno inventa y repite en Meta al guardar la callback url |
-| `WHATSAPP_APP_SECRET` | App secret de la app de Meta. Firma cada webhook (`x-hub-signature-256`); sin esa verificación cualquiera que sepa la url publica una mascota |
-| `WHATSAPP_TOKEN` | Token de acceso del número. Sirve para bajar el archivo y para responder |
-| `WHATSAPP_PHONE_NUMBER_ID` | El id del número que manda las respuestas |
-| `PETS_BOT_USER_ID` | El uuid del usuario del bot |
-
-**El despliegue** va con `verify_jwt = false` —Meta no manda `Authorization`—, y
-`supabase/config.toml` lo deja escrito para que un deploy desde el CLI no lo
-vuelva a prender. Cada push a `main` que toque `supabase/functions/` o
-`supabase/config.toml` la despliega con `.github/workflows/edge-functions.yml`, que
-necesita los secretos de GitHub `SUPABASE_ACCESS_TOKEN` y `SUPABASE_PROJECT_ID`. La callback url es
-`https://<project-ref>.supabase.co/functions/v1/whatsapp-pets`.
-
-**Cerrar la entrada** es quitar la callback url en Meta, o borrar la función. Lo
-ya publicado no se toca. En modo archivo la función sigue desplegada pero solo
-responde que el servicio cerró y no escribe nada.
+El bot de WhatsApp (`whatsapp-pets`) publicó parte de las mascotas hasta que el canal
+cerró; se retiró el 2026-12-18 y `20261218150000_drop_whatsapp_bot.sql` borró `pet_intakes` y
+`pet_senders`. Lo ya publicado no se toca.
 
 ## Las mascotas de una tanda
 
 `pets` tiene un tercer escritor y es el único que corre desde una terminal:
 `scripts/seed-pets.mjs`, para una tanda recogida por fuera del sitio —de
-Instagram— que ni el formulario ni el bot pueden recibir. Se corre a mano:
+Instagram— que que el formulario no podía recibir. Se corre a mano:
 
 ```
 pnpm pets:seed -- --dry-run   # valida y no toca nada

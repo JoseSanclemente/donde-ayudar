@@ -28,9 +28,9 @@ Las policies de `select` y los datos no se tocan. Además, las migraciones
 `20261218120000_archive_hide_contacts.sql` y `20261218140000_archive_low.sql` revocan el
 `select` de tabla de `reports`, `offers`, `volunteers`, `centers` y `pets` y lo reemplazan por
 un `grant` por columnas que deja fuera todo `contact_*`, `pets.user_id` y `reports.status_by`,
-y sacan esas tablas de `supabase_realtime`; `20261218130000_archive_purge_intakes.sql` borra
-los `pet_intakes` pendientes. El bot de WhatsApp
-(`supabase/functions/whatsapp-pets`) solo responde que el servicio cerró.
+y sacan esas tablas de `supabase_realtime`; `20261218130000_archive_purge_intakes.sql` y
+`20261218150000_drop_whatsapp_bot.sql` borran las tablas del bot de WhatsApp, que se
+retiró el 2026-12-18 (las mascotas las publicaron ese bot y los mantenedores).
 
 En un proyecto nuevo, correr `supabase/schema.sql` deja la base **abierta** (policies de
 escritura incluidas): para el modo archivo hay que correr después la migración de cierre.
@@ -135,7 +135,6 @@ primeros funcionan sin red.
 | `pnpm geo:eval`  | Mide la precisión del geocodificador y falla si baja del listón     |
 | `pnpm og`        | Regenera `public/og.png` y los iconos del manifest                  |
 | `pnpm zones:build` | Regenera las zonas afectadas (`scripts/build-affected-zones.mjs`)  |
-| `pnpm wa:avatar` | Genera el avatar del bot de WhatsApp                                |
 | `pnpm pets:seed` | Publica una tanda de mascotas desde `scripts/pets-seed.json` (ver `supabase/README.md`) |
 
 `geo:build` consulta la API de Overpass y **no** corre como parte de `pnpm build`: los
@@ -160,11 +159,6 @@ Nominatim). Las tres variables `PUBLIC_*` (`PUBLIC_SUPABASE_URL`,
 `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_CARTO_KEY`) hay que configurarlas en Site settings →
 Environment variables: tienen que existir en build time porque Astro las inyecta en el
 bundle.
-
-La Edge Function `whatsapp-pets` no sale por Netlify: `.github/workflows/edge-functions.yml`
-la despliega a Supabase en cada push a `main` que toque `supabase/functions/` o
-`supabase/config.toml`, y necesita los secretos de GitHub `SUPABASE_ACCESS_TOKEN` y
-`SUPABASE_PROJECT_ID`.
 
 Si el proyecto de Supabase cambia, actualizar también el dominio en la `connect-src` de
 la CSP.
