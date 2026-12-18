@@ -1,10 +1,14 @@
 import gsap from "gsap";
-import { getDepartmentCut, getNationalCut, onStats } from "../data/stats";
-import { formatFigure, readFigures, type Snapshot } from "../stats";
-import { isMobile } from "../ui/breakpoint";
-import { $, scheduleRender } from "../ui/dom";
-import { escapeHtml } from "../ui/html";
-import { absoluteTime } from "../ui/time";
+import {
+  getDepartmentCut,
+  getNationalCut,
+  onStats,
+} from "@/scripts/data/stats";
+import { formatFigure, readFigures, type Snapshot } from "@/scripts/stats";
+import { isMobile } from "@/scripts/ui/breakpoint";
+import { $, scheduleRender } from "@/scripts/ui/dom";
+import { escapeHtml } from "@/scripts/ui/html";
+import { absoluteTime } from "@/scripts/ui/time";
 
 /**
  * Las cifras de la emergencia: la tarjeta que baja del header al alejar el mapa.

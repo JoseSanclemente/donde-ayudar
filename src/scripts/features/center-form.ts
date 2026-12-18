@@ -1,22 +1,22 @@
-import { addCenter } from "../data/centers";
-import { flyTo, isPicking } from "../map";
+import { addCenter } from "@/scripts/data/centers";
+import { flyTo, isPicking } from "@/scripts/map";
 import {
   closeReportPanel,
   closeSheet,
   isTabVisible,
   onTabChange,
   openReportPanel,
-} from "../sheet";
+} from "@/scripts/sheet";
 import { instagramHandle, isValidInstagram, isValidPhone } from "@/lib/contact";
-import { $, clearError, showError } from "../ui/dom";
-import { flashField } from "../ui/flash";
-import { createLocationPicker } from "./location-picker";
+import { $, clearError, showError } from "@/scripts/ui/dom";
+import { flashField } from "@/scripts/ui/flash";
+import { createLocationPicker } from "@/scripts/features/location-picker";
 import {
   currentReportTab,
   onReportTabChange,
   showReportTab,
-} from "./report-tabs";
-import { createResourcePicker } from "./resource-picker";
+} from "@/scripts/features/report-tabs";
+import { createResourcePicker } from "@/scripts/features/resource-picker";
 
 /**
  * A point that was already published once, offered back by the history above the

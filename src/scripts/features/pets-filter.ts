@@ -8,18 +8,18 @@ import {
   type PetPlaceFilter,
   type PetsFilter,
   type PetSexFilter,
-} from "../pets-filter";
+} from "@/scripts/pets-filter";
 import {
   getPets,
   getPetsState,
   onPets,
   onPetsState,
   type PetKind,
-} from "../data/pets";
-import { openPetSheet } from "../pet-sheet";
-import { isMobile, onBreakpointChange } from "../ui/breakpoint";
-import { createChipGroup } from "../ui/chip-group";
-import { $ } from "../ui/dom";
+} from "@/scripts/data/pets";
+import { openPetSheet } from "@/scripts/pet-sheet";
+import { isMobile, onBreakpointChange } from "@/scripts/ui/breakpoint";
+import { createChipGroup } from "@/scripts/ui/chip-group";
+import { $ } from "@/scripts/ui/dom";
 
 /**
  * The chips of `PetsFilters.astro`.

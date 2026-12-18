@@ -1,6 +1,6 @@
-import type { Report } from "./data/reports";
-import { isRetired, type ReportStatus } from "./status";
-import { newestIso } from "./ui/time";
+import type { Report } from "@/scripts/types";
+import { isRetired, type ReportStatus } from "@/scripts/status";
+import { newestIso } from "@/scripts/ui/time";
 
 export type GroupResource = {
   name: string;

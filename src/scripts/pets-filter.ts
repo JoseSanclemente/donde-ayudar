@@ -11,8 +11,8 @@
  * scanner reads this file as plain text and an interpolated class never gets
  * compiled.
  */
-import type { Pet, PetKind, PetSex } from "./data/pets";
-import type { ChipOption } from "./ui/chip-group";
+import type { Pet, PetKind, PetSex } from "@/scripts/types";
+import type { ChipOption } from "@/scripts/ui/chip-group";
 
 export type PetLabel = { label: string; chip: string };
 

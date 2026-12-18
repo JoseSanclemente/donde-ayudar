@@ -1,27 +1,23 @@
-import { isMine } from "../data/session";
+import { isMine } from "@/scripts/data/session";
 import {
   addVolunteer,
   getVolunteers,
   onVolunteers,
   removeVolunteer,
-} from "../data/volunteers";
-import { createChipGroup } from "../ui/chip-group";
+} from "@/scripts/data/volunteers";
+import { createChipGroup } from "@/scripts/ui/chip-group";
 import { CHIP_SHAPE } from "@/scripts/ui/resource-chip";
-import {
-  instagramHandle,
-  isValidInstagram,
-  isValidPhone,
-} from "@/lib/contact";
+import { instagramHandle, isValidInstagram, isValidPhone } from "@/lib/contact";
 import { buildContactCta, buildInstagramCta } from "@/scripts/ui/contact-cta";
-import { $, clearError, scheduleRender, showError } from "../ui/dom";
-import { paintTime } from "../ui/time";
+import { $, clearError, scheduleRender, showError } from "@/scripts/ui/dom";
+import { paintTime } from "@/scripts/ui/time";
 import {
   DEFAULT_VOLUNTEER_KIND,
   matchesVolunteerFilter,
   VOLUNTEER_KIND_CHIPS,
   volunteerLabel,
   type VolunteerKind,
-} from "../volunteers";
+} from "@/scripts/volunteers";
 
 const PAGE = 10;
 

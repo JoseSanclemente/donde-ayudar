@@ -1,4 +1,4 @@
-import type { CenterType } from "../centers";
+import type { CenterType } from "@/scripts/centers";
 import {
   CENTER_KINDS,
   DEFAULT_MAP_FILTER,
@@ -6,14 +6,14 @@ import {
   MARKER_KINDS,
   type MapFilter,
   type MarkerKind,
-} from "../map-filter";
+} from "@/scripts/map-filter";
 import {
   setAffectedVisibility,
   setCenterVisibility,
   setReportVisibility,
-} from "../map";
-import { createChipGroup } from "../ui/chip-group";
-import { $ } from "../ui/dom";
+} from "@/scripts/map";
+import { createChipGroup } from "@/scripts/ui/chip-group";
+import { $ } from "@/scripts/ui/dom";
 
 /**
  * Las casillas de `MapFilters.astro`.
@@ -59,8 +59,7 @@ function paintFlags(card: HTMLElement): void {
     "[data-filter-flag]",
   )) {
     const flag = box.dataset.filterFlag as
-      | "onlyActiveCenters"
-      | "onlyRecentReports";
+      "onlyActiveCenters" | "onlyRecentReports";
     box.checked = filter[flag];
   }
 }
@@ -82,9 +81,7 @@ export function initMapFilter(): void {
   card.addEventListener("change", (event) => {
     const box = event.target as HTMLInputElement;
     const flag = box.dataset.filterFlag as
-      | "onlyActiveCenters"
-      | "onlyRecentReports"
-      | undefined;
+      "onlyActiveCenters" | "onlyRecentReports" | undefined;
     if (!flag) return;
     filter[flag] = box.checked;
     apply();

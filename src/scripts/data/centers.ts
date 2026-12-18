@@ -4,13 +4,13 @@ import {
   type Center,
   type CenterType,
   type Origin,
-} from "../centers";
-import { categoryItemsEnPunto, isCategoryId } from "../resources";
-import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
-import { createEmitter } from "./emitter";
-import { errorMessage, reportError } from "./errors";
-import { bindTable, type RealtimePayload } from "./live";
-import { getUserId } from "./session";
+} from "@/scripts/centers";
+import { categoryItemsEnPunto, isCategoryId } from "@/scripts/resources";
+import { MISSING_ENV_MESSAGE, supabase } from "@/scripts/supabase";
+import { createEmitter } from "@/scripts/data/emitter";
+import { errorMessage, reportError } from "@/scripts/data/errors";
+import { bindTable, type RealtimePayload } from "@/scripts/data/live";
+import { getUserId } from "@/scripts/data/session";
 
 /**
  * Centers — collection points, shelters, blood banks, healthcare points and

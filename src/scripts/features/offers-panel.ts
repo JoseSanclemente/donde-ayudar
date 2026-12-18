@@ -4,17 +4,17 @@ import {
   onOffers,
   removeOffer,
   setOfferFinished,
-} from "../data/offers";
-import { getReports, onChange } from "../data/reports";
-import { isMine } from "../data/session";
-import { flyTo } from "../map";
-import { categoryChip, categoryTitle } from "../resources";
-import { closeSheet, setTabDot } from "../sheet";
+} from "@/scripts/data/offers";
+import { getReports, onChange } from "@/scripts/data/reports";
+import { isMine } from "@/scripts/data/session";
+import { flyTo } from "@/scripts/map";
+import { categoryChip, categoryTitle } from "@/scripts/resources";
+import { closeSheet, setTabDot } from "@/scripts/sheet";
 import { CHIP_SHAPE } from "@/scripts/ui/resource-chip";
 import { isValidPhone } from "@/lib/contact";
 import { buildContactCta } from "@/scripts/ui/contact-cta";
-import { $, clearError, scheduleRender, showError } from "../ui/dom";
-import { paintTime } from "../ui/time";
+import { $, clearError, scheduleRender, showError } from "@/scripts/ui/dom";
+import { paintTime } from "@/scripts/ui/time";
 
 const PAGE = 10;
 
@@ -211,5 +211,4 @@ export function initOffersPanel(): void {
   onChange(scheduled);
 
   renderList();
-
 }

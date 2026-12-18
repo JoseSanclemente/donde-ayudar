@@ -1,7 +1,7 @@
 import type { LatLng } from "leaflet";
-import type { GeocodeResult } from "../geocode";
-import { loadStreets } from "../geo-index";
-import { locateUser } from "../geolocation";
+import type { GeocodeResult } from "@/scripts/geocode";
+import { loadStreets } from "@/scripts/geo-index";
+import { locateUser } from "@/scripts/geolocation";
 import {
   flyTo,
   hideDraft,
@@ -9,11 +9,16 @@ import {
   showDraft,
   startPicking,
   stopPicking,
-} from "../map";
-import { closeSheet, getSheetCover, openSheet, peekSheet } from "../sheet";
-import { $, clearError, debounce, showError } from "../ui/dom";
-import { flashField } from "../ui/flash";
-import { hidePickHint, showPickHint } from "../ui/pick-hint";
+} from "@/scripts/map";
+import {
+  closeSheet,
+  getSheetCover,
+  openSheet,
+  peekSheet,
+} from "@/scripts/sheet";
+import { $, clearError, debounce, showError } from "@/scripts/ui/dom";
+import { flashField } from "@/scripts/ui/flash";
+import { hidePickHint, showPickHint } from "@/scripts/ui/pick-hint";
 import { showToast } from "@/lib/toast";
 
 /**
@@ -48,7 +53,7 @@ const BADGES: Partial<Record<GeocodeResult["precision"], string>> = {
  * una sola vez, y arranca en el mismo foco que ya pedía `loadStreets()`, así que
  * para cuando alguien escribió tres letras el módulo ya está.
  */
-const loadGeocoder = () => import("../geocode");
+const loadGeocoder = () => import("@/scripts/geocode");
 
 export type Coords = { lat: number; lng: number };
 

@@ -9,7 +9,7 @@
  */
 
 import { ARCHIVE } from "@/consts";
-import { hoursSince } from "./ui/time";
+import { hoursSince } from "@/scripts/ui/time";
 
 export type ReportStatus = "activo" | "urgente" | "saturado" | "cerrado";
 

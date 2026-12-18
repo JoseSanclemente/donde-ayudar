@@ -1,11 +1,11 @@
-import { type Center, isExpired } from "../centers";
-import { distanceMeters } from "../cluster";
-import { getCenters, onCenters } from "../data/centers";
-import { readCachedCoords, type Coords } from "../geolocation";
-import { $, scheduleRender } from "../ui/dom";
-import { paintTime } from "../ui/time";
-import { prefillCenter } from "./center-form";
-import { getUserCoords } from "./user-location";
+import { type Center, isExpired } from "@/scripts/centers";
+import { distanceMeters } from "@/scripts/cluster";
+import { getCenters, onCenters } from "@/scripts/data/centers";
+import { readCachedCoords, type Coords } from "@/scripts/geolocation";
+import { $, scheduleRender } from "@/scripts/ui/dom";
+import { paintTime } from "@/scripts/ui/time";
+import { prefillCenter } from "@/scripts/features/center-form";
+import { getUserCoords } from "@/scripts/features/user-location";
 
 /**
  * The already-published collection points the acopio form offers back — the

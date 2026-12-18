@@ -1,5 +1,5 @@
-import { SITE_URL } from "../../consts";
-import { getShareCard } from "../map";
+import { SITE_URL } from "@/consts";
+import { getShareCard } from "@/scripts/map";
 import { showToast } from "@/lib/toast";
 
 /**
@@ -9,7 +9,7 @@ import { showToast } from "@/lib/toast";
  * módulos— y no cambia la forma de la operación: entre el clic y la hoja nativa
  * ya se esperaba a que se bajaran las teselas del recorte.
  */
-const loadRenderer = () => import("../share-card");
+const loadRenderer = () => import("@/scripts/share-card");
 
 /**
  * El botón de compartir del detalle de un marcador: dibuja la imagen del punto

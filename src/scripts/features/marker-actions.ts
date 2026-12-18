@@ -1,8 +1,8 @@
-import { confirmCenter, removeCenter } from "../data/centers";
-import { setReportStatus, setResourceCovered } from "../data/reports";
+import { confirmCenter, removeCenter } from "@/scripts/data/centers";
+import { setReportStatus, setResourceCovered } from "@/scripts/data/reports";
 import { ARCHIVE } from "@/consts";
-import { isStatus } from "../status";
-import { confirmClose } from "../ui/status-select";
+import { isStatus } from "@/scripts/status";
+import { confirmClose } from "@/scripts/features/status-select";
 
 /**
  * What can be done from a marker's detail — popup on desktop, bottom sheet on

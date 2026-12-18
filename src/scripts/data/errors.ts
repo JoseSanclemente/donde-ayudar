@@ -1,4 +1,4 @@
-import { createEmitter } from "./emitter";
+import { createEmitter } from "@/scripts/data/emitter";
 
 const errors = createEmitter<string>();
 

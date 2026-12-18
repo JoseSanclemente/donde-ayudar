@@ -1,4 +1,4 @@
-import { $ } from "../ui/dom";
+import { $ } from "@/scripts/ui/dom";
 
 /**
  * Las dos pestañas de `ReportTabs.astro`: reportar una necesidad o registrar un
@@ -28,8 +28,13 @@ export function onReportTabChange(fn: (tab: ReportTab) => void): void {
 export function showReportTab(tab: ReportTab): void {
   if (!container || currentReportTab() === tab) return;
   container.dataset.reportTab = tab;
-  for (const button of container.querySelectorAll<HTMLButtonElement>("[data-report-tab-btn]")) {
-    button.setAttribute("aria-selected", String(button.dataset.reportTabBtn === tab));
+  for (const button of container.querySelectorAll<HTMLButtonElement>(
+    "[data-report-tab-btn]",
+  )) {
+    button.setAttribute(
+      "aria-selected",
+      String(button.dataset.reportTabBtn === tab),
+    );
   }
   for (const fn of watchers) fn(tab);
 }
@@ -37,7 +42,9 @@ export function showReportTab(tab: ReportTab): void {
 export function initReportTabs(): void {
   container = $<HTMLDivElement>("report-tabs");
   container.addEventListener("click", (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-report-tab-btn]");
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      "[data-report-tab-btn]",
+    );
     if (!button) return;
     showReportTab(button.dataset.reportTabBtn as ReportTab);
   });

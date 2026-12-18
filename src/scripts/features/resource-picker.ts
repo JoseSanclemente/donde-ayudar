@@ -1,6 +1,11 @@
 import gsap from "gsap";
-import { CATEGORIES, CHIP_OFF, chipClass, chipOnClass } from "../resources";
-import { $, clearError, showError } from "../ui/dom";
+import {
+  CATEGORIES,
+  CHIP_OFF,
+  chipClass,
+  chipOnClass,
+} from "@/scripts/resources";
+import { $, clearError, showError } from "@/scripts/ui/dom";
 
 /**
  * El selector de insumos del catálogo. Lo comparten el reporte de una necesidad

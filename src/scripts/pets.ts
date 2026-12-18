@@ -1,10 +1,14 @@
-import { initPetsData } from "./data/boot-pets";
-import { onError } from "./data/errors";
-import { getPetsState, onPetsState } from "./data/pets";
-import { initPetsFilter } from "./features/pets-filter";
-import { initPetsGrid, PET_PARAM, type PetsGrid } from "./features/pets-grid";
-import { initPetSheet } from "./pet-sheet";
-import { startTimeTicker } from "./ui/time";
+import { initPetsData } from "@/scripts/data/boot-pets";
+import { onError } from "@/scripts/data/errors";
+import { getPetsState, onPetsState } from "@/scripts/data/pets";
+import { initPetsFilter } from "@/scripts/features/pets-filter";
+import {
+  initPetsGrid,
+  PET_PARAM,
+  type PetsGrid,
+} from "@/scripts/features/pets-grid";
+import { initPetSheet } from "@/scripts/pet-sheet";
+import { startTimeTicker } from "@/scripts/ui/time";
 import { showToast } from "@/lib/toast";
 
 /**

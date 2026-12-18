@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { ARCHIVE } from "@/consts";
-import { clearSelection, refreshSize } from "./map";
-import { isMobile, onBreakpointChange } from "./ui/breakpoint";
+import { clearSelection, refreshSize } from "@/scripts/map";
+import { isMobile, onBreakpointChange } from "@/scripts/ui/breakpoint";
 
 /**
  * Bottom sheet móvil: el panel (formulario + lista) se abre sobre el mapa a

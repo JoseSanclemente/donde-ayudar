@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { groupReports, type ReportGroup } from "../cluster";
+import { groupReports, type ReportGroup } from "@/scripts/cluster";
 import {
   getReports,
   onChange,
@@ -9,32 +9,32 @@ import {
   setReportStatus,
   setResourceCovered,
   type StoreState,
-} from "../data/reports";
-import { isMine } from "../data/session";
-import { latestUpdateFor, onUpdates } from "../data/updates";
+} from "@/scripts/data/reports";
+import { isMine } from "@/scripts/data/session";
+import { latestUpdateFor, onUpdates } from "@/scripts/data/updates";
 import {
   flyTo,
   getMarkerElement,
   markerKeyForReport,
   syncReportMarkers,
   type MarkerEntry,
-} from "../map";
-import { CHIP_OFF, chipOnClass } from "../resources";
-import { closeSheet } from "../sheet";
+} from "@/scripts/map";
+import { CHIP_OFF, chipOnClass } from "@/scripts/resources";
+import { closeSheet } from "@/scripts/sheet";
 import {
   DEFAULT_LIST_FILTER,
   isBlocked,
   statusInfo,
   STATUSES,
   type ReportStatus,
-} from "../status";
+} from "@/scripts/status";
 import { ARCHIVE } from "@/consts";
 import { buildResourceChip } from "@/scripts/ui/resource-chip";
 import { buildContactCta } from "@/scripts/ui/contact-cta";
-import { $, scheduleRender } from "../ui/dom";
-import { buildCaret, SELECT_CHIP } from "../ui/select";
-import { confirmClose } from "../ui/status-select";
-import { isStale, paintTime } from "../ui/time";
+import { $, scheduleRender } from "@/scripts/ui/dom";
+import { buildCaret, SELECT_CHIP } from "@/scripts/ui/select";
+import { confirmClose } from "@/scripts/features/status-select";
+import { isStale, paintTime } from "@/scripts/ui/time";
 
 const reduceMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
@@ -302,7 +302,8 @@ export function initReportList(): void {
     item.dataset.id = group.lead.id;
 
     for (const report of group.reports) {
-      if (!ARCHIVE && isMine(report)) actions.append(buildDeleteButton(report.id));
+      if (!ARCHIVE && isMine(report))
+        actions.append(buildDeleteButton(report.id));
     }
 
     meta.append(time, actions);

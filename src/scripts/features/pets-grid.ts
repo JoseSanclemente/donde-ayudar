@@ -9,24 +9,24 @@ import {
   type Pet,
   type PetContact,
   type PetContactType,
-} from "../data/pets";
+} from "@/scripts/data/pets";
 import {
   DEFAULT_PETS_FILTER,
   matchesPetsFilter,
   PET_KINDS,
   PET_SEXES,
   type PetsFilter,
-} from "../pets-filter";
-import { openPetSheet } from "../pet-sheet";
-import { isMobile, onBreakpointChange } from "../ui/breakpoint";
+} from "@/scripts/pets-filter";
+import { openPetSheet } from "@/scripts/pet-sheet";
+import { isMobile, onBreakpointChange } from "@/scripts/ui/breakpoint";
 import {
   buildInstagramPostCta,
   buildPendingCta,
   buildPhoneCta,
   buildUsernameCta,
 } from "@/scripts/ui/contact-cta";
-import { $, scheduleRender } from "../ui/dom";
-import { paintTime } from "../ui/time";
+import { $, scheduleRender } from "@/scripts/ui/dom";
+import { paintTime } from "@/scripts/ui/time";
 
 /**
  * La cuadrícula de mascotas encontradas y su ficha.

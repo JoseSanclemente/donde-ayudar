@@ -1,6 +1,6 @@
-import { onMarkerSelect } from "../map";
-import { closeDetailPanel, openDetailPanel } from "../sheet";
-import { $ } from "../ui/dom";
+import { onMarkerSelect } from "@/scripts/map";
+import { closeDetailPanel, openDetailPanel } from "@/scripts/sheet";
+import { $ } from "@/scripts/ui/dom";
 
 /**
  * El detalle de un punto en móvil. La burbuja de Leaflet queda debajo del header

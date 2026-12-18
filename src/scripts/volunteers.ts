@@ -16,14 +16,10 @@
  * literal, same rule as `resources.ts` — the Tailwind scanner reads this file as
  * plain text and an interpolated class never gets compiled.
  */
-import type { ChipOption } from "./ui/chip-group";
+import type { ChipOption } from "@/scripts/ui/chip-group";
 
 export type VolunteerKind =
-  | "salud_mental"
-  | "juridica"
-  | "construccion"
-  | "funeraria"
-  | "otra";
+  "salud_mental" | "juridica" | "construccion" | "funeraria" | "otra";
 
 export type VolunteerLabel = {
   label: string;

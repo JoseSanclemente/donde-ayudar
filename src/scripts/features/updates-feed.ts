@@ -1,23 +1,34 @@
-import { groupReports } from "../cluster";
+import { groupReports } from "@/scripts/cluster";
 import {
   getReports,
   onChange,
   reportFreshAt,
   reportLabel,
-} from "../data/reports";
-import { isMine } from "../data/session";
+} from "@/scripts/data/reports";
+import { isMine } from "@/scripts/data/session";
 import {
   addUpdate,
   getUpdates,
   onUpdates,
   removeUpdate,
-} from "../data/updates";
-import { flyTo } from "../map";
-import { closeSheet, isTabVisible, onTabChange, setTabDot } from "../sheet";
-import { $, clearError, maybe$, scheduleRender, showError } from "../ui/dom";
+} from "@/scripts/data/updates";
+import { flyTo } from "@/scripts/map";
+import {
+  closeSheet,
+  isTabVisible,
+  onTabChange,
+  setTabDot,
+} from "@/scripts/sheet";
+import {
+  $,
+  clearError,
+  maybe$,
+  scheduleRender,
+  showError,
+} from "@/scripts/ui/dom";
 import { ARCHIVE } from "@/consts";
 import { buildNewDot } from "@/scripts/ui/new-dot";
-import { isFresh, paintTime } from "../ui/time";
+import { isFresh, paintTime } from "@/scripts/ui/time";
 
 const PAGE = 20;
 

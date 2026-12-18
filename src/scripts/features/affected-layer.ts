@@ -1,5 +1,5 @@
-import { loadAffectedZones } from "../affected-zones";
-import { setAffectedZones } from "../map";
+import { loadAffectedZones } from "@/scripts/affected-zones";
+import { setAffectedZones } from "@/scripts/map";
 
 /**
  * Las zonas afectadas en el mapa.

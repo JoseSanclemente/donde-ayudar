@@ -1,9 +1,9 @@
 import { ARCHIVE } from "@/consts";
-import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
-import { createEmitter } from "./emitter";
-import { errorMessage, reportError } from "./errors";
-import { bindTable, type RealtimePayload } from "./live";
-import { getUserId } from "./session";
+import { MISSING_ENV_MESSAGE, supabase } from "@/scripts/supabase";
+import { createEmitter } from "@/scripts/data/emitter";
+import { errorMessage, reportError } from "@/scripts/data/errors";
+import { bindTable, type RealtimePayload } from "@/scripts/data/live";
+import { getUserId } from "@/scripts/data/session";
 import { fetchAll } from "@/scripts/data/fetch-all";
 
 /**
@@ -290,7 +290,7 @@ export async function loadOffers(): Promise<void> {
       .order("id")
       .range(from, to),
   );
-  cache = sorted((data).filter(isRow).map(fromRow));
+  cache = sorted(data.filter(isRow).map(fromRow));
   emit();
 }
 

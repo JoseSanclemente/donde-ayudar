@@ -1,4 +1,4 @@
-import { $ } from "../ui/dom";
+import { $ } from "@/scripts/ui/dom";
 
 /**
  * Publica la altura real del header en `--header-h`.

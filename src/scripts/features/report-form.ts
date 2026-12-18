@@ -1,23 +1,23 @@
 import gsap from "gsap";
-import { addReport } from "../data/reports";
-import { flyTo, getMarkerElement, isPicking } from "../map";
+import { addReport } from "@/scripts/data/reports";
+import { flyTo, getMarkerElement, isPicking } from "@/scripts/map";
 import {
   closeReportPanel,
   closeSheet,
   isTabVisible,
   onTabChange,
   openReportPanel,
-} from "../sheet";
+} from "@/scripts/sheet";
 import { isValidPhone } from "@/lib/contact";
-import { $, clearError, showError } from "../ui/dom";
-import { flashField } from "../ui/flash";
-import { createLocationPicker } from "./location-picker";
+import { $, clearError, showError } from "@/scripts/ui/dom";
+import { flashField } from "@/scripts/ui/flash";
+import { createLocationPicker } from "@/scripts/features/location-picker";
 import {
   currentReportTab,
   onReportTabChange,
   showReportTab,
-} from "./report-tabs";
-import { createResourcePicker } from "./resource-picker";
+} from "@/scripts/features/report-tabs";
+import { createResourcePicker } from "@/scripts/features/resource-picker";
 
 const reduceMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",

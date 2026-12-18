@@ -9,13 +9,13 @@
  * Medido contra esas 1.086 direcciones reales como referencia:
  * mediana 24 m, p75 86 m, p90 241 m — 65% por debajo de 50 m.
  */
-import type { CaliAddress } from "./address";
+import type { CaliAddress } from "@/scripts/address";
 import {
   unproject,
   type Point,
   type Polyline,
   type StreetIndex,
-} from "./geo-index";
+} from "@/scripts/geo-index";
 
 const MAX_CORNER_MISS = 80;
 

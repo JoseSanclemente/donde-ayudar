@@ -5,7 +5,7 @@
  * componente que dibuja las casillas lo lee para armarse, y la feature lo lee
  * para saber qué existe. Sin dominio de Supabase ni de DOM.
  */
-import type { CenterType } from "./centers";
+import type { CenterType } from "@/scripts/centers";
 
 /**
  * Un reporte no es un `Center`, pero en el mapa son la misma pregunta: qué pin.

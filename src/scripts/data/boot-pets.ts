@@ -1,7 +1,7 @@
 import { ARCHIVE } from "@/consts";
-import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
-import { onReconnect, startLive } from "./live";
-import { loadPets, setPetsState } from "./pets";
+import { MISSING_ENV_MESSAGE, supabase } from "@/scripts/supabase";
+import { onReconnect, startLive } from "@/scripts/data/live";
+import { loadPets, setPetsState } from "@/scripts/data/pets";
 
 /**
  * El arranque de `/mascotas`: carga inicial, realtime y relectura.

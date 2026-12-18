@@ -1,5 +1,5 @@
-import { flyToEmergency, mountControl } from "../map";
-import { $ } from "../ui/dom";
+import { flyToEmergency, mountControl } from "@/scripts/map";
+import { $ } from "@/scripts/ui/dom";
 
 type StatsCard = {
   reservedTop: () => number;

@@ -1,13 +1,13 @@
-import { supabase } from "../supabase";
-import { loadCenters } from "./centers";
-import { createEmitter } from "./emitter";
-import { reportError } from "./errors";
-import { loadOffers } from "./offers";
-import { loadPets } from "./pets";
-import { loadReports } from "./reports";
-import { loadStats } from "./stats";
-import { loadUpdates } from "./updates";
-import { loadVolunteers } from "./volunteers";
+import { supabase } from "@/scripts/supabase";
+import { loadCenters } from "@/scripts/data/centers";
+import { createEmitter } from "@/scripts/data/emitter";
+import { reportError } from "@/scripts/data/errors";
+import { loadOffers } from "@/scripts/data/offers";
+import { loadPets } from "@/scripts/data/pets";
+import { loadReports } from "@/scripts/data/reports";
+import { loadStats } from "@/scripts/data/stats";
+import { loadUpdates } from "@/scripts/data/updates";
+import { loadVolunteers } from "@/scripts/data/volunteers";
 
 /**
  * Frescura del dato: cuándo se leyó la base por última vez y si hay una lectura

@@ -1,17 +1,21 @@
-import { distanceMeters, groupZones, type ReportGroup } from "../cluster";
+import {
+  distanceMeters,
+  groupZones,
+  type ReportGroup,
+} from "@/scripts/cluster";
 import {
   getReports,
   onChange,
   reportFreshAt,
   type Report,
-} from "../data/reports";
-import { onUpdates } from "../data/updates";
-import { readCachedCoords, type Coords } from "../geolocation";
-import { isRetired } from "../status";
-import { $, scheduleRender } from "../ui/dom";
-import { paintTime } from "../ui/time";
-import { prefillReport } from "./report-form";
-import { getUserCoords } from "./user-location";
+} from "@/scripts/data/reports";
+import { onUpdates } from "@/scripts/data/updates";
+import { readCachedCoords, type Coords } from "@/scripts/geolocation";
+import { isRetired } from "@/scripts/status";
+import { $, scheduleRender } from "@/scripts/ui/dom";
+import { paintTime } from "@/scripts/ui/time";
+import { prefillReport } from "@/scripts/features/report-form";
+import { getUserCoords } from "@/scripts/features/user-location";
 
 /**
  * Los lugares ya reportados que ofrece el formulario de necesidad — la mitad en

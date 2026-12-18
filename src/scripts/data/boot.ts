@@ -1,15 +1,19 @@
 import { ARCHIVE } from "@/consts";
-import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
-import { loadCenters } from "./centers";
-import { onReconnect, startLive } from "./live";
-import { loadOffers } from "./offers";
-import { loadPets } from "./pets";
-import { loadReports, setReportsState, startRetireSweep } from "./reports";
-import { ensureSession, restoreSession } from "./session";
-import { loadStats } from "./stats";
-import { initSync, markSynced, resyncAll } from "./sync";
-import { loadUpdates } from "./updates";
-import { loadVolunteers } from "./volunteers";
+import { MISSING_ENV_MESSAGE, supabase } from "@/scripts/supabase";
+import { loadCenters } from "@/scripts/data/centers";
+import { onReconnect, startLive } from "@/scripts/data/live";
+import { loadOffers } from "@/scripts/data/offers";
+import { loadPets } from "@/scripts/data/pets";
+import {
+  loadReports,
+  setReportsState,
+  startRetireSweep,
+} from "@/scripts/data/reports";
+import { ensureSession, restoreSession } from "@/scripts/data/session";
+import { loadStats } from "@/scripts/data/stats";
+import { initSync, markSynced, resyncAll } from "@/scripts/data/sync";
+import { loadUpdates } from "@/scripts/data/updates";
+import { loadVolunteers } from "@/scripts/data/volunteers";
 
 /**
  * Sesión anónima, carga inicial y realtime. Va una sola vez, en el boot: el

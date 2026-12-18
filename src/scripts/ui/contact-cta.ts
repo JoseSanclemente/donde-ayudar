@@ -14,7 +14,10 @@ export const CONTACT_CTA =
 export const INSTAGRAM_CTA =
   "flex w-full text-center items-center justify-center gap-1.5 rounded-lg bg-linear-to-tr from-amber-500 via-pink-600 to-purple-600 p-4 text-sm font-semibold text-white no-underline shadow-sm transition hover:from-amber-600 hover:via-pink-700 hover:to-purple-700";
 
-export function contactHref(phone: string): { href: string; external: boolean } {
+export function contactHref(phone: string): {
+  href: string;
+  external: boolean;
+} {
   const wa = whatsappUrl(phone);
   return { href: wa ?? telUrl(phone), external: wa !== null };
 }
@@ -111,7 +114,9 @@ export function buildInstagramPostCta(url: string): HTMLAnchorElement {
   icon.innerHTML = INSTAGRAM_ICON;
 
   const label = document.createElement("span");
-  label.textContent = isInstagramPostUrl(url) ? "Ver publicación" : "Ver perfil";
+  label.textContent = isInstagramPostUrl(url)
+    ? "Ver publicación"
+    : "Ver perfil";
 
   post.append(icon, label);
   return post;

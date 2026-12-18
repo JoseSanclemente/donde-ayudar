@@ -1,7 +1,7 @@
-import type { Center } from "../centers";
-import { getCenters, onCenters } from "../data/centers";
-import { isMine } from "../data/session";
-import { setCenters } from "../map";
+import type { Center } from "@/scripts/centers";
+import { getCenters, onCenters } from "@/scripts/data/centers";
+import { isMine } from "@/scripts/data/session";
+import { setCenters } from "@/scripts/map";
 
 /**
  * The centers layer: this file only draws it.

@@ -1,7 +1,7 @@
-import { getUpdates, onUpdates } from "../data/updates";
-import { openUpdatesPanel } from "../sheet";
-import { $, scheduleRender } from "../ui/dom";
-import { isFresh, paintTime } from "../ui/time";
+import { getUpdates, onUpdates } from "@/scripts/data/updates";
+import { openUpdatesPanel } from "@/scripts/sheet";
+import { $, scheduleRender } from "@/scripts/ui/dom";
+import { isFresh, paintTime } from "@/scripts/ui/time";
 
 /**
  * The newest novedad, one line, at the top of the header.

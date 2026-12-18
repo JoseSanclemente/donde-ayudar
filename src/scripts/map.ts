@@ -22,9 +22,9 @@ import {
   centerPopupChipsTitle,
   renderCenterPopup,
   renderReportPopup,
+  statusSelectHtml,
 } from "@/scripts/popups";
 import { escapeHtml, SHARE_ICON, stripUrls } from "@/scripts/ui/html";
-import { statusSelectHtml } from "@/scripts/ui/status-select";
 import { relativeTime } from "@/scripts/ui/time";
 
 export const CALI_CENTER: [number, number] = [3.4516, -76.532];

@@ -7,14 +7,10 @@
  * reading them is `data/centers.ts`, and drawing them is `map.ts`.
  */
 import { ARCHIVE } from "@/consts";
-import { hoursSince } from "./ui/time";
+import { hoursSince } from "@/scripts/ui/time";
 
 export type CenterType =
-  | "acopio"
-  | "albergue"
-  | "sangre"
-  | "healthcare"
-  | "municipio";
+  "acopio" | "albergue" | "sangre" | "healthcare" | "municipio";
 
 export type Origin = "curado" | "comunidad";
 
@@ -71,7 +67,9 @@ export const EXPIRY_HOURS = 24;
 export function isExpired(center: Center): boolean {
   return (
     !ARCHIVE &&
-    center.type === "acopio" && isCommunity(center) && hoursSince(center.updatedAt) >= EXPIRY_HOURS
+    center.type === "acopio" &&
+    isCommunity(center) &&
+    hoursSince(center.updatedAt) >= EXPIRY_HOURS
   );
 }
 
@@ -96,6 +94,7 @@ export const MUNICIPIO_DAYS = 30;
 export function isLapsed(center: Center): boolean {
   return (
     !ARCHIVE &&
-    center.type === "municipio" && hoursSince(center.updatedAt) >= MUNICIPIO_DAYS * 24
+    center.type === "municipio" &&
+    hoursSince(center.updatedAt) >= MUNICIPIO_DAYS * 24
   );
 }

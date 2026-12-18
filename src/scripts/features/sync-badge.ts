@@ -1,6 +1,6 @@
-import { getSync, onSync, type SyncState } from "../data/sync";
-import { $ } from "../ui/dom";
-import { relativeTimeExact } from "../ui/time";
+import { getSync, onSync, type SyncState } from "@/scripts/data/sync";
+import { $ } from "@/scripts/ui/dom";
+import { relativeTimeExact } from "@/scripts/ui/time";
 
 /**
  * Insignia de frescura, al lado del título.

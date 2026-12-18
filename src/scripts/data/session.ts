@@ -1,4 +1,4 @@
-import { supabase } from "../supabase";
+import { supabase } from "@/scripts/supabase";
 
 let userId: string | null = null;
 

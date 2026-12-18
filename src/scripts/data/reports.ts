@@ -1,38 +1,16 @@
 import { ARCHIVE } from "@/consts";
-import { MISSING_ENV_MESSAGE, supabase } from "../supabase";
-import { createEmitter } from "./emitter";
-import { errorMessage, reportError } from "./errors";
-import { bindTable, type RealtimePayload } from "./live";
-import { getUserId } from "./session";
-import { latestUpdateFor, onUpdates } from "./updates";
-import { isRetired, isStatus, type ReportStatus } from "../status";
-import { newestIso } from "../ui/time";
+import { MISSING_ENV_MESSAGE, supabase } from "@/scripts/supabase";
+import { createEmitter } from "@/scripts/data/emitter";
+import { errorMessage, reportError } from "@/scripts/data/errors";
+import { bindTable, type RealtimePayload } from "@/scripts/data/live";
+import { getUserId } from "@/scripts/data/session";
+import { latestUpdateFor, onUpdates } from "@/scripts/data/updates";
+import { isRetired, isStatus, type ReportStatus } from "@/scripts/status";
+import type { Report } from "@/scripts/types";
+import { newestIso } from "@/scripts/ui/time";
 import { fetchAll } from "@/scripts/data/fetch-all";
 
-export type Report = {
-  id: string;
-
-  name: string;
-
-  placeName: string | null;
-  lat: number;
-  lng: number;
-  resources: string[];
-
-  covered: string[];
-
-  status: ReportStatus;
-
-  statusAt: string;
-
-  note: string | null;
-
-  contactName: string | null;
-  contactPhone: string | null;
-  createdAt: string;
-
-  userId: string;
-};
+export type { Report };
 
 /**
  * A report on a single line, for the selects that point at it. The venue name
@@ -375,7 +353,7 @@ export async function loadReports(): Promise<void> {
       .order("id")
       .range(from, to),
   );
-  cache = (data).filter(isRow).map(fromRow);
+  cache = data.filter(isRow).map(fromRow);
   emit();
 }
 

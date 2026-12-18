@@ -1,6 +1,15 @@
-import { locateUser, writeCachedCoords, type Coords } from "../geolocation";
-import { flyToUser, mountControl, setInitialView, setUserMarker } from "../map";
-import { $ } from "../ui/dom";
+import {
+  locateUser,
+  writeCachedCoords,
+  type Coords,
+} from "@/scripts/geolocation";
+import {
+  flyToUser,
+  mountControl,
+  setInitialView,
+  setUserMarker,
+} from "@/scripts/map";
+import { $ } from "@/scripts/ui/dom";
 import { showToast } from "@/lib/toast";
 
 /**

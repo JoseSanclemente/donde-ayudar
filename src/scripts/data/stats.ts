@@ -1,7 +1,7 @@
-import { hasDepartmental, type Snapshot } from "../stats";
-import { supabase } from "../supabase";
-import { createEmitter } from "./emitter";
-import { bindTable, type RealtimePayload } from "./live";
+import { hasDepartmental, type Snapshot } from "@/scripts/stats";
+import { supabase } from "@/scripts/supabase";
+import { createEmitter } from "@/scripts/data/emitter";
+import { bindTable, type RealtimePayload } from "@/scripts/data/live";
 
 /**
  * Stats — los balances de la emergencia, un corte por fila.

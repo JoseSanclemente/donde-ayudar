@@ -2,7 +2,7 @@ import { ARCHIVE } from "@/consts";
 import { isCommunity, isExpired, type Center } from "@/scripts/centers";
 import type { ReportGroup } from "@/scripts/cluster";
 import { byCategory } from "@/scripts/resources";
-import { statusInfo } from "@/scripts/status";
+import { statusInfo, STATUSES } from "@/scripts/status";
 import { chipStyle, resourceChipHtml } from "@/scripts/ui/resource-chip";
 import { contactCtaHtml, contactLinksHtml } from "@/scripts/ui/contact-cta";
 import {
@@ -11,6 +11,7 @@ import {
   linkifyHtml,
   NAV_ICON,
 } from "@/scripts/ui/html";
+import { caretHtml, SELECT_CHIP } from "@/scripts/ui/select";
 import { relativeTime } from "@/scripts/ui/time";
 
 export const CENTER_POPUP_KICKER: Record<
@@ -105,7 +106,9 @@ export function renderCenterPopup({
       : "";
   const notes = center.notes
     ? `<p class="text-sm wrap-break-word text-slate-500">${
-        isCommunity(center) ? escapeHtml(center.notes) : linkifyHtml(center.notes)
+        isCommunity(center)
+          ? escapeHtml(center.notes)
+          : linkifyHtml(center.notes)
       }</p>`
     : "";
   const confirm =
@@ -201,4 +204,29 @@ export function renderReportPopup({
     .join("");
 
   return `<div class="space-y-6">${statusHtml}<p class="text-xs ${stale ? "font-medium text-amber-700" : "text-slate-500"}">Actualizado ${escapeHtml(relativeTime(freshAt))}${stale ? " — confirma antes de ir" : ""}</p><div class="space-y-1 mt-3">${lead.placeName ? `<p class="text-base text-slate-600">${escapeHtml(lead.placeName)}</p>` : ""}<p class="text-lg font-semibold text-slate-900">${escapeHtml(lead.name)}</p></div>${group.reports.length > 1 ? `<p class="text-xs text-slate-500">${group.reports.length} reportes en este punto</p>` : ""}<div class="space-y-2">${resources}</div>${group.resources.length > 0 && group.pending === 0 ? `<p class="text-xs font-medium text-emerald-700">Necesidades cubiertas</p>` : ""}${updatesHtml}${contactsHtml}<div class="flex items-center justify-between gap-2"><p class="text-xs text-slate-500">Reportado el ${escapeHtml(date)}</p><div>${shareButtonHtml}</div></div></div>`;
+}
+
+export function statusSelectHtml(
+  status: string,
+  reportIds: string[],
+  name: string,
+): string {
+  const options = STATUSES.map(
+    (item) =>
+      `<option value="${item.id}"${item.id === status ? " selected" : ""}>${escapeHtml(item.label)}</option>`,
+  ).join("");
+
+  return `<span
+      class="inline-flex items-center gap-1 rounded-full border px-3 py-2 text-sm font-semibold ${statusInfo(status).chip}"
+      title="Cómo está el punto ahora mismo"
+    ><select
+        data-status-select
+        data-current="${escapeHtml(status)}"
+        data-report-ids="${escapeHtml(reportIds.join(","))}"
+        data-point-name="${escapeHtml(name)}"
+        class="${SELECT_CHIP}"
+        aria-label="Estado de ${escapeHtml(name)}"
+        title="Cómo está el punto ahora mismo"
+      >${options}</select
+      >${caretHtml("chip")}</span>`;
 }

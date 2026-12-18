@@ -1,4 +1,4 @@
-import { $ } from "./dom";
+import { $ } from "@/scripts/ui/dom";
 
 /**
  * The sidebar cards that fold: a `<section data-panel-card>` with its
@@ -9,7 +9,10 @@ import { $ } from "./dom";
  *
  * They all open closed: the sidebar opens on the map, not on a form.
  */
-export function initAccordion(prefix: string, cardId = `${prefix}-panel-card`): void {
+export function initAccordion(
+  prefix: string,
+  cardId = `${prefix}-panel-card`,
+): void {
   const card = $<HTMLElement>(cardId);
   const toggle = $<HTMLButtonElement>(`${prefix}-toggle`);
   const caret = $<HTMLSpanElement>(`${prefix}-caret`);

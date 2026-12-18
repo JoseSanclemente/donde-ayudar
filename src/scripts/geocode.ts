@@ -22,14 +22,18 @@
  * devuelve cero: el cero es la señal. Si ninguna de las dos encuentra la placa
  * queda el clic en el mapa, que de todos modos es la vía recomendada.
  */
-import { namesAnotherCity, parseAddress, type CaliAddress } from "./address";
+import {
+  namesAnotherCity,
+  parseAddress,
+  type CaliAddress,
+} from "@/scripts/address";
 import {
   addressKey,
   loadAddresses,
   loadStreets,
   type AddressEntry,
-} from "./geo-index";
-import { locate, locateStreet } from "./grid";
+} from "@/scripts/geo-index";
+import { locate, locateStreet } from "@/scripts/grid";
 
 export type GeocodeResult = {
   label: string;
