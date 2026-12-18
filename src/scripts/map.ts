@@ -23,11 +23,7 @@ import {
   renderCenterPopup,
 } from "@/components/CenterPopup";
 import { renderReportPopup } from "@/components/ReportPopup";
-import {
-  escapeHtml,
-  SHARE_ICON,
-  stripUrls,
-} from "@/scripts/ui/html";
+import { escapeHtml, SHARE_ICON, stripUrls } from "@/scripts/ui/html";
 import { statusSelectHtml } from "@/scripts/ui/status-select";
 import { relativeTime } from "@/scripts/ui/time";
 
@@ -206,7 +202,11 @@ function reportPopupHtml(group: ReportGroup, extra: MarkerExtra): string {
     lastUpdate: extra.lastUpdate,
     lastUpdateAt: extra.lastUpdateAt,
     stale: extra.stale,
-    statusSelectHtml: statusSelectHtml(group.status, group.reportIds, lead.name),
+    statusSelectHtml: statusSelectHtml(
+      group.status,
+      group.reportIds,
+      lead.name,
+    ),
     shareButtonHtml: shareButtonHtml(shareKey),
   });
 }
@@ -291,10 +291,9 @@ export function initMap(containerId: string): L.Map {
   );
 
   L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.PUBLIC_CARTO_KEY}`,
     {
       maxZoom: 20,
-      subdomains: "abcd",
 
       updateWhenZooming: false,
       attribution:

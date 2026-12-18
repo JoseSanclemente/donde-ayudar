@@ -156,9 +156,7 @@ const TILE_ZOOM = 16;
  */
 const TILE_DRAW = 512;
 
-const TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png";
-const SUBDOMAINS = ["a", "b", "c", "d"];
+const TILE_URL = `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}@2x.png?key=${import.meta.env.PUBLIC_CARTO_KEY}`;
 
 const TILE_TIMEOUT_MS = 6000;
 /**
@@ -224,17 +222,11 @@ function tileJobs(
   const lastY = Math.floor((top + mapHeight) / TILE_DRAW);
 
   const jobs: { x: number; y: number; url: string }[] = [];
-  let n = 0;
   for (let x = firstX; x <= lastX; x += 1) {
     for (let y = firstY; y <= lastY; y += 1) {
-      const url = TILE_URL.replace(
-        "{s}",
-        SUBDOMAINS[n % SUBDOMAINS.length] as string,
-      )
-        .replace("{z}", String(TILE_ZOOM))
+      const url = TILE_URL.replace("{z}", String(TILE_ZOOM))
         .replace("{x}", String(x))
         .replace("{y}", String(y));
-      n += 1;
       jobs.push({ x, y, url });
     }
   }

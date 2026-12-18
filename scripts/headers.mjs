@@ -29,7 +29,7 @@ function csp(supabaseUrl) {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
 
-    `img-src 'self' data: blob: ${rest} https://*.basemaps.cartocdn.com`,
+    `img-src 'self' data: blob: ${rest} https://basemaps.cartocdn.com`,
 
     `connect-src 'self' ${rest} ${realtime} https://nominatim.openstreetmap.org`,
   ].join("; ");
