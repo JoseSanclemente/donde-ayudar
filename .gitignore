@@ -29,3 +29,6 @@ scripts/.royi-photos/
 .idea/
 .vscode/
 .claude/
+
+# local MCP config
+.mcp.json
