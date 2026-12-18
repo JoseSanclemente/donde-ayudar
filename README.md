@@ -4,7 +4,7 @@ Mapa colaborativo de los edificios afectados por el sismo en Cali, los recursos 
 necesitan, y los puntos donde donar.
 
 Es un sitio estático con tres páginas: `/` (el mapa de Cali con Leaflet), `/mascotas`
-(mascotas encontradas) y `/privacidad`. Lee de Supabase las tablas `reports`, `updates`,
+(mascotas encontradas) y `/privacidad` (que publica un correo para pedir el retiro de un dato). Lee de Supabase las tablas `reports`, `updates`,
 `offers`, `volunteers`, `centers`, `pets` y `stats`. En el mapa los **reportes** y los
 **puntos de donación** son capas de datos que nunca se mezclan.
 
@@ -13,23 +13,34 @@ Es un sitio estático con tres páginas: `/` (el mapa de Cali con Leaflet), `/ma
 El sitio es un archivo de solo lectura del sismo del 10 de agosto de 2026. La bandera
 `ARCHIVE` en `src/consts.ts` (`true`) hace que el cliente:
 
-- lea cada tabla una sola vez, sin sesión anónima ni realtime;
+- lea cada tabla una sola vez (todas las filas, paginadas), sin sesión anónima, sin realtime
+  y sin guardar sesión en el navegador; en `/` no carga ofertas, voluntarios ni mascotas;
 - muestre todos los reportes (también los `cerrado`) y todos los puntos, sin vencimientos
   ni «Sin confirmar»;
-- oculte los datos de contacto (teléfono, WhatsApp, Instagram) y no renderice ningún
+- pida columnas explícitas (sin contacto), anule los datos de contacto (teléfono, WhatsApp,
+  Instagram) al mapear cada fila y no renderice ningún
   control de escritura (publicar, cubrir, confirmar, borrar, novedades, voluntarios);
 - muestre un aviso de archivo en todas las páginas, `/mascotas` incluida.
 
 La migración `supabase/migrations/20261218110000_archive_lockdown.sql` cierra la base: borra las
 policies de `insert` y `delete` (tablas y fotos de mascotas) y revoca los RPC comunales.
-Las policies de `select` y los datos no se tocan. El bot de WhatsApp
+Las policies de `select` y los datos no se tocan. Además, las migraciones
+`20261218120000_archive_hide_contacts.sql` y `20261218140000_archive_low.sql` revocan el
+`select` de tabla de `reports`, `offers`, `volunteers`, `centers` y `pets` y lo reemplazan por
+un `grant` por columnas que deja fuera todo `contact_*`, `pets.user_id` y `reports.status_by`,
+y sacan esas tablas de `supabase_realtime`; `20261218130000_archive_purge_intakes.sql` borra
+los `pet_intakes` pendientes. El bot de WhatsApp
 (`supabase/functions/whatsapp-pets`) solo responde que el servicio cerró.
 
 En un proyecto nuevo, correr `supabase/schema.sql` deja la base **abierta** (policies de
 escritura incluidas): para el modo archivo hay que correr después la migración de cierre.
 
 Para reabrir: poner `ARCHIVE = false`, volver a correr los bloques de policies y `grant`
-correspondientes de `supabase/schema.sql`, y quitar el aviso de cierre del bot.
+correspondientes de `supabase/schema.sql`, devolver `grant select on public.<tabla> to anon,
+authenticated` en `reports`, `offers`, `volunteers` y `centers` (`pets` recupera su `grant`
+por columnas de `schema.sql`, nunca el de tabla: su contacto sigue privado), volver a agregar las
+tablas a `supabase_realtime` (`alter publication supabase_realtime add table public.<tabla>`)
+y quitar el aviso de cierre del bot.
 
 ## Dos tipos de datos
 
@@ -83,7 +94,10 @@ base no está garantizado.
 Para montar el backend desde cero: correr `supabase/schema.sql` tal cual en el SQL Editor
 del proyecto y habilitar Authentication → Sign In / Providers → **Anonymous sign-ins**
 (sin eso nadie puede insertar). Eso deja el proyecto abierto a escritura: para el modo
-archivo, correr después `supabase/migrations/20261218110000_archive_lockdown.sql`.
+archivo, correr después, en orden, las cuatro migraciones `supabase/migrations/20261218*.sql`.
+
+Para que `pnpm check` corra solo antes de cada commit, activa el hook versionado una vez:
+`git config core.hooksPath .githooks`.
 
 ## 🧞 Comandos
 

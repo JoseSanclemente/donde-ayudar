@@ -13,7 +13,8 @@
   Manage via `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
 - **Typechecking**: Run `pnpm check` before committing, as Astro builds do not
-  typecheck.
+  typecheck. `.githooks/pre-commit` runs it; enable it once with
+  `git config core.hooksPath .githooks`.
 - **Imports**: Always use absolute imports with the `@/` alias (e.g. `@/scripts/...`,
   `@/components/...`) instead of relative paths (`../`, `./`).
 
@@ -25,17 +26,30 @@ disables, on the client:
 - Time-based hiding: `isRetired`, `isExpired`, `isLapsed`, `isStale` return false and
   `DEFAULT_LIST_FILTER` is `null`.
 - Data layer: `initData`/`initPetsData` skip session, realtime, sync and the retire
-  sweep; contact fields are nulled at row mapping; `fetchPetContact` returns null.
+  sweep; `boot.ts` does not load offers, volunteers or pets (`initPetsData` loads pets
+  on `/mascotas`). Stores select explicit column lists without contact fields and also
+  null them at row mapping; `fetchPetContact` returns null. The Supabase client does
+  not persist sessions (`persistSession`/`autoRefreshToken` off). `fetch-all.ts` pages
+  through every row.
 - UI: no FAB, report/center forms, Donaciones/Voluntarios tabs, composer, or
   delete/covered/status/confirm controls; `Base.astro` shows the archive banner.
 
 `supabase/migrations/20261218110000_archive_lockdown.sql` drops the insert/delete policies
-(tables and pet-photo storage) and revokes the communal RPCs and `pet_contact`. The
+(tables and pet-photo storage) and revokes the communal RPCs and `pet_contact`. Server side, row mapping is not the
+guard: `20261218120000_archive_hide_contacts.sql` replaces table-level `select` on
+`reports`, `offers`, `volunteers` and `centers` with column grants that omit every
+`contact_*`; `20261218140000_archive_low.sql` also omits `pets.user_id` and
+`reports.status_by` and drops all archive tables from `supabase_realtime`;
+`20261218130000_archive_purge_intakes.sql` deletes pending `pet_intakes`. The
 `whatsapp-pets` function replies that the service is closed and writes nothing.
 
 The sections below describe the live (non-archive) design. To reverse: set
 `ARCHIVE = false`, re-run the matching policy and grant blocks of `supabase/schema.sql`,
-and remove the closed reply in the bot.
+re-grant table-level `select ... to anon, authenticated` on `reports`, `offers`,
+`volunteers` and `centers` (`pets` gets back its column grant from `schema.sql`, never
+table-level: its contacts stay private), re-add the tables to `supabase_realtime`
+(`alter publication supabase_realtime add table public.<table>`), and remove the
+closed reply in the bot.
 
 ## Security Headers
 
@@ -106,7 +120,10 @@ Pages -> Features -> Data -> Domain Modules -> UI Helpers
 - **Data** (`data/`): Supabase integration layer. One store per table (e.g.,
   `reports.ts`, `centers.ts`), merged into a single realtime channel via
   `live.ts`. Includes `session.ts` and `sync.ts`.
-- **Domain Modules** (Root `src/scripts/`): Framework-agnostic logic.
+- **Domain Modules** (Root `src/scripts/`): Framework-agnostic logic. No React:
+  popups are string builders in `popups.ts`, toasts live in `ui/toast.ts`, and
+  `contact.ts` lives here (there is no `src/lib/`).
+  - `types.ts`: shared domain types.
   - `map.ts` & `cluster.ts`: Leaflet rendering and marker groupings.
   - `address.ts`, `grid.ts`, `geocode.ts`: Colombian address parsing and
     fallback geocoding.

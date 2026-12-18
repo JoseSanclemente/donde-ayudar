@@ -3,14 +3,22 @@
 **Estado actual: modo archivo.** El sitio es de solo lectura. La migración
 `migrations/20261218110000_archive_lockdown.sql` borró las policies de `insert` y `delete`
 (tablas y fotos de mascotas) y revocó los RPC comunales y `pet_contact`; el bot de
-WhatsApp solo responde que el servicio cerró. Lo que sigue en este archivo describe el
+WhatsApp solo responde que el servicio cerró. `20261218120000_archive_hide_contacts.sql`
+cambió el `select` de tabla de `reports`, `offers`, `volunteers` y `centers` por un `grant`
+por columnas sin `contact_*`; `20261218140000_archive_low.sql` hizo lo mismo en `pets` y
+`reports` (sin `pets.user_id` ni `reports.status_by`) y sacó las seis tablas de
+`supabase_realtime`; `20261218130000_archive_purge_intakes.sql` borró los `pet_intakes`
+pendientes. Para reabrir, además de las policies y grants de `schema.sql`: `grant select on
+public.<tabla> to anon, authenticated` en `reports`, `offers`, `volunteers` y `centers`
+(`pets` solo recupera su `grant` por columnas de `schema.sql`) y `alter publication
+supabase_realtime add table public.<tabla>` en cada una. Lo que sigue en este archivo describe el
 diseño vivo (no archivo), salvo donde se diga lo contrario.
 
 Dos archivos:
 
 - **`schema.sql`** — la fuente de verdad, la foto completa. Se corre tal cual, de un
   solo pegado, en el SQL Editor de un proyecto **nuevo**. Deja la base **abierta**: para
-  el modo archivo hay que correr después `20261218110000_archive_lockdown.sql`.
+  el modo archivo hay que correr después las cuatro migraciones `20261218*.sql`, en orden.
 - **`migrations/`** — deltas puntuales para el proyecto que **ya está arriba**. Los
   nombres son instantáneas parciales, no un historial completo, y no todos son
   idempotentes: el de cierre usa `drop policy` sin `if exists`, así que falla si una
